@@ -1,0 +1,133 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction_ui.gd" id="1_ui"]
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(0.87, 0.84, 0.75, 1)
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 10
+
+[sub_resource type="StyleBoxFlat" id="TextBack"]
+content_margin_left = 14.0
+content_margin_top = 4.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+bg_color = Color(0.05, 0.05, 0.07, 0.6)
+
+[sub_resource type="LabelSettings" id="HudText"]
+font_size = 22
+font_color = Color(0.95, 0.92, 0.84, 1)
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.8)
+
+[node name="InteractionUI" type="CanvasLayer"]
+script = ExtResource("1_ui")
+
+[node name="Hud" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+
+[node name="Dot" type="ColorRect" parent="Hud"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -2.0
+offset_top = -2.0
+offset_right = 2.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.95, 0.92, 0.84, 0.6)
+
+[node name="Prompt" type="Label" parent="Hud"]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = 40.0
+offset_bottom = 78.0
+grow_horizontal = 2
+theme_override_styles/normal = SubResource("TextBack")
+label_settings = SubResource("HudText")
+horizontal_alignment = 1
+
+[node name="Remark" type="Label" parent="Hud"]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -88.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/normal = SubResource("TextBack")
+label_settings = SubResource("HudText")
+horizontal_alignment = 1
+
+[node name="RemarkTimer" type="Timer" parent="."]
+one_shot = true
+
+[node name="Reader" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+
+[node name="Shade" type="ColorRect" parent="Reader"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.55)
+
+[node name="Center" type="CenterContainer" parent="Reader"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Sheet" type="PanelContainer" parent="Reader/Center"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="Margin" type="MarginContainer" parent="Reader/Center/Sheet"]
+layout_mode = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 24
+
+[node name="Content" type="VBoxContainer" parent="Reader/Center/Sheet/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Reader/Center/Sheet/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.11, 0.1, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="Reader/Center/Sheet/Margin/Content"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.17, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 2
+
+[node name="Hint" type="Label" parent="Reader/Center/Sheet/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.37, 0.32, 1)
+theme_override_font_sizes/font_size = 14
+text = "[E] Положить на место"
+horizontal_alignment = 1

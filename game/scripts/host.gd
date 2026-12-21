@@ -1,0 +1,24 @@
+class_name Host
+extends ModelParts
+## The TV host as the audience sees him. The origin is at the base of the neck.
+
+const STANDING_HEIGHT := 1.55
+const SITTING_HEIGHT := 1.18
+
+var talking := false
+
+var _time := 0.0
+var _energy := 0.0
+
+@onready var _head: Node3D = $Model/head_pivot
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	_energy = move_toward(_energy, 1.0 if talking else 0.0, delta * 4.0)
+	# Small nods while talking, almost still while silent.
+	_head.rotation_degrees = Vector3(
+		sin(_time * 5.1) * 2.2 * _energy + sin(_time * 0.9) * 0.6,
+		sin(_time * 1.3) * 5.0 * _energy,
+		sin(_time * 2.3) * 1.6 * _energy)
+	_head.scale.y = 1.0 + absf(sin(_time * 11.0)) * 0.025 * _energy

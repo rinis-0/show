@@ -1,20 +1,29 @@
-[gd_scene load_steps=79 format=3]
+[gd_scene load_steps=94 format=3 uid="uid://dtyilgfqj38ej"]
 
-[ext_resource type="PackedScene" path="res://assets/studio_test/studio_test.glb" id="studio"]
+[ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="6_vffho"]
+[ext_resource type="PackedScene" path="res://scenes/interaction_ui.tscn" id="interaction_ui"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player"]
 [ext_resource type="Script" path="res://scripts/retro_model.gd" id="retro_model"]
 [ext_resource type="Script" path="res://scripts/retro_viewport.gd" id="retro_viewport"]
 [ext_resource type="Shader" path="res://assets/shaders/retro_screen.gdshader" id="screen"]
-[ext_resource type="Texture2D" path="res://assets/textures/plaster.png" id="tex_plaster"]
-[ext_resource type="Texture2D" path="res://assets/textures/paint_green.png" id="tex_paint_green"]
-[ext_resource type="Texture2D" path="res://assets/textures/concrete.png" id="tex_concrete"]
-[ext_resource type="Texture2D" path="res://assets/textures/metal_dark.png" id="tex_metal_dark"]
-[ext_resource type="Texture2D" path="res://assets/textures/linoleum.png" id="tex_linoleum"]
-[ext_resource type="Texture2D" path="res://assets/textures/planks.png" id="tex_planks"]
-[ext_resource type="Texture2D" path="res://assets/textures/lamp.png" id="tex_lamp"]
+[ext_resource type="Script" path="res://scripts/script_sheet.gd" id="script_sheet"]
+[ext_resource type="PackedScene" uid="uid://cdxfwkco634rd" path="res://assets/studio_test/studio_test.glb" id="studio"]
+[ext_resource type="Texture2D" uid="uid://7ms63m3b1eqy" path="res://assets/textures/concrete.png" id="tex_concrete"]
+[ext_resource type="Texture2D" uid="uid://x2mhoc30yhyo" path="res://assets/textures/lamp.png" id="tex_lamp"]
+[ext_resource type="Texture2D" uid="uid://brwdutcs5ofx2" path="res://assets/textures/linoleum.png" id="tex_linoleum"]
+[ext_resource type="Texture2D" uid="uid://do5n8unqeulnq" path="res://assets/textures/metal_dark.png" id="tex_metal_dark"]
+[ext_resource type="Texture2D" uid="uid://clmk0hllre3wx" path="res://assets/textures/paint_green.png" id="tex_paint_green"]
+[ext_resource type="Texture2D" uid="uid://dhmmsedy37my1" path="res://assets/textures/planks.png" id="tex_planks"]
+[ext_resource type="Texture2D" uid="uid://cmxntmkvpalke" path="res://assets/textures/plaster.png" id="tex_plaster"]
+[ext_resource type="Texture2D" uid="uid://d21hpc611dh1d" path="res://assets/textures/script_page.png" id="tex_script_page"]
 
 [sub_resource type="ShaderMaterial" id="ScreenMaterial"]
 shader = ExtResource("screen")
+shader_parameter/glow = 0.35
+shader_parameter/saturation = 0.86
+shader_parameter/vignette = 0.22
+shader_parameter/grain = 0.02
+shader_parameter/color_steps = 47.0
 
 [sub_resource type="Environment" id="Environment"]
 background_mode = 1
@@ -23,21 +32,29 @@ ambient_light_source = 2
 ambient_light_color = Color(0.66, 0.68, 0.8, 1)
 ambient_light_energy = 0.28
 
-[sub_resource type="StandardMaterial3D" id="mat_plaster"]
-resource_name = "plaster"
-albedo_texture = ExtResource("tex_plaster")
-uv1_scale = Vector3(1, 1, 1)
+[sub_resource type="StandardMaterial3D" id="mat_linoleum"]
+resource_name = "linoleum"
+albedo_texture = ExtResource("tex_linoleum")
 uv1_triplanar = true
 uv1_world_triplanar = true
 texture_filter = 2
 
-[sub_resource type="StandardMaterial3D" id="mat_paint_green"]
-resource_name = "paint_green"
-albedo_texture = ExtResource("tex_paint_green")
-uv1_scale = Vector3(1, 1, 1)
-uv1_triplanar = true
-uv1_world_triplanar = true
-texture_filter = 2
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("mat_linoleum")
+size = Vector3(6.4, 0.2, 8)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hcyo4"]
+render_priority = 0
+shader = ExtResource("6_vffho")
+shader_parameter/pixelated = true
+shader_parameter/emission_color = Vector3(0, 0, 0)
+shader_parameter/jitter = 0.15
+shader_parameter/snap_grid = Vector2(160, 120)
+shader_parameter/world_tiles = 1.0
+shader_parameter/albedo_tex = ExtResource("tex_linoleum")
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(6.4, 0.2, 8)
 
 [sub_resource type="StandardMaterial3D" id="mat_concrete"]
 resource_name = "concrete"
@@ -47,65 +64,67 @@ uv1_triplanar = true
 uv1_world_triplanar = true
 texture_filter = 2
 
-[sub_resource type="StandardMaterial3D" id="mat_metal_dark"]
-resource_name = "metal_dark"
-albedo_texture = ExtResource("tex_metal_dark")
-uv1_scale = Vector3(1.5, 1.5, 1.5)
-uv1_triplanar = true
-uv1_world_triplanar = true
-texture_filter = 2
-
-[sub_resource type="StandardMaterial3D" id="mat_linoleum"]
-resource_name = "linoleum"
-albedo_texture = ExtResource("tex_linoleum")
-uv1_scale = Vector3(1, 1, 1)
-uv1_triplanar = true
-uv1_world_triplanar = true
-texture_filter = 2
-
-[sub_resource type="StandardMaterial3D" id="mat_planks"]
-resource_name = "planks"
-albedo_texture = ExtResource("tex_planks")
-uv1_scale = Vector3(1.2, 1.2, 1.2)
-uv1_triplanar = true
-uv1_world_triplanar = true
-texture_filter = 2
-
-[sub_resource type="StandardMaterial3D" id="mat_lamp"]
-resource_name = "lamp"
-albedo_texture = ExtResource("tex_lamp")
-emission_enabled = true
-emission = Color(1, 0.95, 0.82, 1)
-emission_energy_multiplier = 0.9
-uv1_scale = Vector3(1, 1, 1)
-uv1_triplanar = true
-uv1_world_triplanar = true
-texture_filter = 2
-
-[sub_resource type="BoxMesh" id="FloorMesh"]
-material = SubResource("mat_linoleum")
-size = Vector3(6.4, 0.2, 8)
-
-[sub_resource type="BoxShape3D" id="FloorShape"]
-size = Vector3(6.4, 0.2, 8)
-
 [sub_resource type="BoxMesh" id="CeilingMesh"]
 material = SubResource("mat_concrete")
 size = Vector3(6.4, 0.2, 8)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_huw5b"]
+render_priority = 0
+shader = ExtResource("6_vffho")
+shader_parameter/pixelated = true
+shader_parameter/emission_color = Vector3(0, 0, 0)
+shader_parameter/jitter = 0.15
+shader_parameter/snap_grid = Vector2(160, 120)
+shader_parameter/world_tiles = 0.7
+shader_parameter/albedo_tex = ExtResource("tex_concrete")
+
 [sub_resource type="BoxShape3D" id="CeilingShape"]
 size = Vector3(6.4, 0.2, 8)
+
+[sub_resource type="StandardMaterial3D" id="mat_paint_green"]
+resource_name = "paint_green"
+albedo_texture = ExtResource("tex_paint_green")
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 2
 
 [sub_resource type="BoxMesh" id="WallLeftLowMesh"]
 material = SubResource("mat_paint_green")
 size = Vector3(0.2, 1.4, 6.6)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nuvg2"]
+render_priority = 0
+shader = ExtResource("6_vffho")
+shader_parameter/pixelated = true
+shader_parameter/emission_color = Vector3(0, 0, 0)
+shader_parameter/jitter = 0.15
+shader_parameter/snap_grid = Vector2(160, 120)
+shader_parameter/world_tiles = 1.0
+shader_parameter/albedo_tex = ExtResource("tex_paint_green")
+
 [sub_resource type="BoxShape3D" id="WallLeftLowShape"]
 size = Vector3(0.2, 1.4, 6.6)
+
+[sub_resource type="StandardMaterial3D" id="mat_plaster"]
+resource_name = "plaster"
+albedo_texture = ExtResource("tex_plaster")
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 2
 
 [sub_resource type="BoxMesh" id="WallLeftHighMesh"]
 material = SubResource("mat_plaster")
 size = Vector3(0.2, 1.6, 6.6)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qs6wh"]
+render_priority = 0
+shader = ExtResource("6_vffho")
+shader_parameter/pixelated = true
+shader_parameter/emission_color = Vector3(0, 0, 0)
+shader_parameter/jitter = 0.15
+shader_parameter/snap_grid = Vector2(160, 120)
+shader_parameter/world_tiles = 1.0
+shader_parameter/albedo_tex = ExtResource("tex_plaster")
 
 [sub_resource type="BoxShape3D" id="WallLeftHighShape"]
 size = Vector3(0.2, 1.6, 6.6)
@@ -138,9 +157,27 @@ size = Vector3(6.4, 1.6, 0.2)
 [sub_resource type="BoxShape3D" id="WallBackHighShape"]
 size = Vector3(6.4, 1.6, 0.2)
 
+[sub_resource type="StandardMaterial3D" id="mat_metal_dark"]
+resource_name = "metal_dark"
+albedo_texture = ExtResource("tex_metal_dark")
+uv1_scale = Vector3(1.5, 1.5, 1.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 2
+
 [sub_resource type="BoxMesh" id="SetSideLeftMesh"]
 material = SubResource("mat_metal_dark")
 size = Vector3(1.5, 3, 0.5)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_l6kq8"]
+render_priority = 0
+shader = ExtResource("6_vffho")
+shader_parameter/pixelated = true
+shader_parameter/emission_color = Vector3(0, 0, 0)
+shader_parameter/jitter = 0.15
+shader_parameter/snap_grid = Vector2(160, 120)
+shader_parameter/world_tiles = 1.5
+shader_parameter/albedo_tex = ExtResource("tex_metal_dark")
 
 [sub_resource type="BoxShape3D" id="SetSideLeftShape"]
 size = Vector3(1.5, 3, 0.5)
@@ -159,9 +196,31 @@ size = Vector3(3.2, 1.16, 0.5)
 [sub_resource type="BoxShape3D" id="SetTopShape"]
 size = Vector3(3.2, 1.16, 0.5)
 
+[sub_resource type="BoxMesh" id="SetPlinthMesh"]
+material = SubResource("mat_metal_dark")
+size = Vector3(3.3, 0.4, 0.44)
+
+[sub_resource type="StandardMaterial3D" id="mat_planks"]
+resource_name = "planks"
+albedo_texture = ExtResource("tex_planks")
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 2
+
 [sub_resource type="BoxMesh" id="DeskFrontMesh"]
 material = SubResource("mat_planks")
 size = Vector3(2.3, 0.74, 0.04)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_en86m"]
+render_priority = 0
+shader = ExtResource("6_vffho")
+shader_parameter/pixelated = true
+shader_parameter/emission_color = Vector3(0, 0, 0)
+shader_parameter/jitter = 0.15
+shader_parameter/snap_grid = Vector2(160, 120)
+shader_parameter/world_tiles = 1.2
+shader_parameter/albedo_tex = ExtResource("tex_planks")
 
 [sub_resource type="BoxShape3D" id="DeskFrontShape"]
 size = Vector3(2.3, 0.74, 0.04)
@@ -275,9 +334,29 @@ size = Vector3(0.16, 2.9, 0.16)
 material = SubResource("mat_planks")
 size = Vector3(0.9, 0.1, 0.24)
 
+[sub_resource type="StandardMaterial3D" id="mat_lamp"]
+resource_name = "lamp"
+albedo_texture = ExtResource("tex_lamp")
+emission_enabled = true
+emission = Color(1, 0.95, 0.82, 1)
+emission_energy_multiplier = 0.9
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 2
+
 [sub_resource type="BoxMesh" id="Lamp1Mesh"]
 material = SubResource("mat_lamp")
 size = Vector3(1.3, 0.06, 0.28)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mb4jl"]
+render_priority = 0
+shader = ExtResource("6_vffho")
+shader_parameter/pixelated = true
+shader_parameter/emission_color = Vector3(0.9, 0.855, 0.738)
+shader_parameter/jitter = 0.15
+shader_parameter/snap_grid = Vector2(160, 120)
+shader_parameter/world_tiles = 1.0
+shader_parameter/albedo_tex = ExtResource("tex_lamp")
 
 [sub_resource type="BoxMesh" id="Lamp2Mesh"]
 material = SubResource("mat_lamp")
@@ -286,9 +365,26 @@ size = Vector3(1.3, 0.06, 0.28)
 [sub_resource type="BoxShape3D" id="BarrierShape"]
 size = Vector3(6.4, 3, 0.1)
 
-[sub_resource type="BoxMesh" id="SetPlinthMesh"]
-material = SubResource("mat_metal_dark")
-size = Vector3(3.3, 0.4, 0.44)
+[sub_resource type="StandardMaterial3D" id="mat_script_page"]
+resource_name = "script_page"
+albedo_texture = ExtResource("tex_script_page")
+
+[sub_resource type="PlaneMesh" id="ScriptSheetMesh"]
+material = SubResource("mat_script_page")
+size = Vector2(0.21, 0.3)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_asuu8"]
+render_priority = 0
+shader = ExtResource("6_vffho")
+shader_parameter/pixelated = true
+shader_parameter/emission_color = Vector3(0, 0, 0)
+shader_parameter/jitter = 0.15
+shader_parameter/snap_grid = Vector2(160, 120)
+shader_parameter/world_tiles = 0.0
+shader_parameter/albedo_tex = ExtResource("tex_script_page")
+
+[sub_resource type="BoxShape3D" id="ScriptSheetShape"]
+size = Vector3(0.32, 0.08, 0.4)
 
 [node name="PrototypeRoom" type="Node"]
 
@@ -305,6 +401,7 @@ script = ExtResource("retro_viewport")
 [node name="World" type="SubViewport" parent="Screen"]
 handle_input_locally = false
 positional_shadow_atlas_size = 4096
+size = Vector2i(576, 324)
 render_target_update_mode = 4
 
 [node name="Environment" type="WorldEnvironment" parent="Screen/World"]
@@ -313,107 +410,120 @@ environment = SubResource("Environment")
 [node name="Studio" type="Node3D" parent="Screen/World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 script = ExtResource("retro_model")
+smooth_materials = PackedStringArray("face", "hair", "ear", "paper")
 
 [node name="Model" parent="Screen/World/Studio" instance=ExtResource("studio")]
 
 [node name="Room" type="Node3D" parent="Screen/World"]
 script = ExtResource("retro_model")
+smooth_materials = PackedStringArray("face", "hair", "ear", "paper")
 
 [node name="Floor" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 0, -0.1, 1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 1.6)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/Floor"]
 mesh = SubResource("FloorMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_hcyo4")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/Floor"]
 shape = SubResource("FloorShape")
 
 [node name="Ceiling" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 0, 3.1, 1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 1.6)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/Ceiling"]
 mesh = SubResource("CeilingMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_huw5b")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/Ceiling"]
 shape = SubResource("CeilingShape")
 
 [node name="WallLeftLow" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, -3.1, 0.7, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 0.7, 2)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/WallLeftLow"]
 mesh = SubResource("WallLeftLowMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_nuvg2")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/WallLeftLow"]
 shape = SubResource("WallLeftLowShape")
 
 [node name="WallLeftHigh" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, -3.1, 2.2, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 2.2, 2)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/WallLeftHigh"]
 mesh = SubResource("WallLeftHighMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_qs6wh")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/WallLeftHigh"]
 shape = SubResource("WallLeftHighShape")
 
 [node name="WallRightLow" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 3.1, 0.7, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 0.7, 2)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/WallRightLow"]
 mesh = SubResource("WallRightLowMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_nuvg2")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/WallRightLow"]
 shape = SubResource("WallRightLowShape")
 
 [node name="WallRightHigh" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 3.1, 2.2, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 2.2, 2)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/WallRightHigh"]
 mesh = SubResource("WallRightHighMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_qs6wh")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/WallRightHigh"]
 shape = SubResource("WallRightHighShape")
 
 [node name="WallBackLow" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 0, 0.7, 5.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 5.3)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/WallBackLow"]
 mesh = SubResource("WallBackLowMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_nuvg2")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/WallBackLow"]
 shape = SubResource("WallBackLowShape")
 
 [node name="WallBackHigh" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 0, 2.2, 5.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 5.3)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/WallBackHigh"]
 mesh = SubResource("WallBackHighMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_qs6wh")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/WallBackHigh"]
 shape = SubResource("WallBackHighShape")
 
 [node name="SetSideLeft" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, -2.33, 1.5, -1.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.33, 1.5, -1.2)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/SetSideLeft"]
 mesh = SubResource("SetSideLeftMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_l6kq8")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/SetSideLeft"]
 shape = SubResource("SetSideLeftShape")
 
 [node name="SetSideRight" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 2.27, 1.5, -1.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.27, 1.5, -1.2)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/SetSideRight"]
 mesh = SubResource("SetSideRightMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_l6kq8")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/SetSideRight"]
 shape = SubResource("SetSideRightShape")
 
 [node name="SetTop" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 0, 2.42, -1.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.42, -1.2)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/SetTop"]
 mesh = SubResource("SetTopMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_l6kq8")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/SetTop"]
 shape = SubResource("SetTopShape")
@@ -421,146 +531,172 @@ shape = SubResource("SetTopShape")
 [node name="SetPlinth" type="MeshInstance3D" parent="Screen/World/Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.17)
 mesh = SubResource("SetPlinthMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_l6kq8")
 
 [node name="DeskFront" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 0, 0.37, 0.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0.7)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/DeskFront"]
 mesh = SubResource("DeskFrontMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_en86m")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/DeskFront"]
 shape = SubResource("DeskFrontShape")
 
 [node name="DeskSideLeft" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, -1.13, 0.37, 0.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.13, 0.37, 0.45)
 mesh = SubResource("DeskSideLeftMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_en86m")
 
 [node name="DeskSideRight" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 1.13, 0.37, 0.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.13, 0.37, 0.45)
 mesh = SubResource("DeskSideRightMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_en86m")
 
 [node name="BarrierRail" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 0, 0.78, 1.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 1.45)
 mesh = SubResource("BarrierRailMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_en86m")
 
 [node name="BarrierPost1" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, -2.9, 0.39, 1.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0.39, 1.45)
 mesh = SubResource("BarrierPost1Mesh")
+surface_material_override/0 = SubResource("ShaderMaterial_en86m")
 
 [node name="BarrierPost2" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, -1, 0.39, 1.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.39, 1.45)
 mesh = SubResource("BarrierPost2Mesh")
+surface_material_override/0 = SubResource("ShaderMaterial_en86m")
 
 [node name="BarrierPost3" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 1, 0.39, 1.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.39, 1.45)
 mesh = SubResource("BarrierPost3Mesh")
+surface_material_override/0 = SubResource("ShaderMaterial_en86m")
 
 [node name="BarrierPost4" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 2.9, 0.39, 1.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0.39, 1.45)
 mesh = SubResource("BarrierPost4Mesh")
+surface_material_override/0 = SubResource("ShaderMaterial_en86m")
 
 [node name="Door" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, -1.6, 1.02, 5.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.02, 5.18)
 mesh = SubResource("DoorMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_en86m")
 
 [node name="DoorHandle" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, -1.27, 1, 5.13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.27, 1, 5.13)
 mesh = SubResource("DoorHandleMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_l6kq8")
 
 [node name="CameraStand" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, -1, 0.6, 2.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.6, 2.35)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/CameraStand"]
 mesh = SubResource("CameraStandMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_l6kq8")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/CameraStand"]
 shape = SubResource("CameraStandShape")
 
 [node name="CameraBase" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(0.9135, -0, -0.4067, 0, 1, 0, 0.4067, -0, 0.9135, -1, 0.05, 2.35)
+transform = Transform3D(0.9135, 0, -0.4067, 0, 1, 0, 0.4067, 0, 0.9135, -1, 0.05, 2.35)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/CameraBase"]
 mesh = SubResource("CameraBaseMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_l6kq8")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/CameraBase"]
 shape = SubResource("CameraBaseShape")
 
 [node name="CameraBody" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(0.9135, -0, -0.4067, 0, 1, 0, 0.4067, -0, 0.9135, -1, 1.34, 2.35)
+transform = Transform3D(0.9135, 0, -0.4067, 0, 1, 0, 0.4067, 0, 0.9135, -1, 1.34, 2.35)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/CameraBody"]
 mesh = SubResource("CameraBodyMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_l6kq8")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/CameraBody"]
 shape = SubResource("CameraBodyShape")
 
 [node name="CameraLens" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(0.9135, -0, -0.4067, 0, 1, 0, 0.4067, -0, 0.9135, -0.8536, 1.35, 2.0211)
+transform = Transform3D(0.9135, 0, -0.4067, 0, 1, 0, 0.4067, 0, 0.9135, -0.8536, 1.35, 2.0211)
 mesh = SubResource("CameraLensMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_huw5b")
 
 [node name="CrateBig" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(0.9903, -0, 0.1392, 0, 1, 0, -0.1392, 0, 0.9903, 2.45, 0.35, 4.5)
+transform = Transform3D(0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, 0.9903, 2.45, 0.35, 4.5)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/CrateBig"]
 mesh = SubResource("CrateBigMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_en86m")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/CrateBig"]
 shape = SubResource("CrateBigShape")
 
 [node name="CrateSmall" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(0.9703, -0, -0.2419, 0, 1, 0, 0.2419, -0, 0.9703, 2.4, 0.9, 4.55)
+transform = Transform3D(0.9703, 0, -0.2419, 0, 1, 0, 0.2419, 0, 0.9703, 2.4, 0.9, 4.55)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/CrateSmall"]
 mesh = SubResource("CrateSmallMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_en86m")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/CrateSmall"]
 shape = SubResource("CrateSmallShape")
 
 [node name="TableTop" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, -2.55, 0.74, 3.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 0.74, 3.6)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/TableTop"]
 mesh = SubResource("TableTopMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_en86m")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/TableTop"]
 shape = SubResource("TableTopShape")
 
 [node name="TableLeg1" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, -2.85, 0.36, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 0.36, 3)
 mesh = SubResource("TableLeg1Mesh")
+surface_material_override/0 = SubResource("ShaderMaterial_l6kq8")
 
 [node name="TableLeg2" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, -2.25, 0.36, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.36, 3)
 mesh = SubResource("TableLeg2Mesh")
+surface_material_override/0 = SubResource("ShaderMaterial_l6kq8")
 
 [node name="TableLeg3" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, -2.85, 0.36, 4.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 0.36, 4.2)
 mesh = SubResource("TableLeg3Mesh")
+surface_material_override/0 = SubResource("ShaderMaterial_l6kq8")
 
 [node name="TableLeg4" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, -2.25, 0.36, 4.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.36, 4.2)
 mesh = SubResource("TableLeg4Mesh")
+surface_material_override/0 = SubResource("ShaderMaterial_l6kq8")
 
 [node name="Prop" type="StaticBody3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 2, 1.45, 2.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.45, 2.6)
 
 [node name="Mesh" type="MeshInstance3D" parent="Screen/World/Room/Prop"]
 mesh = SubResource("PropMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_en86m")
 
 [node name="Shape" type="CollisionShape3D" parent="Screen/World/Room/Prop"]
 shape = SubResource("PropShape")
 
 [node name="PropPlank" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 2, 2.95, 2.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.95, 2.6)
 mesh = SubResource("PropPlankMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_en86m")
 
 [node name="Lamp1" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 0, 2.97, 2.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.97, 2.4)
 mesh = SubResource("Lamp1Mesh")
+surface_material_override/0 = SubResource("ShaderMaterial_mb4jl")
 
 [node name="Lamp2" type="MeshInstance3D" parent="Screen/World/Room"]
-transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 0, 2.97, 4.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.97, 4.4)
 mesh = SubResource("Lamp2Mesh")
+surface_material_override/0 = SubResource("ShaderMaterial_mb4jl")
 
 [node name="BarrierBody" type="StaticBody3D" parent="Screen/World/Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 1.45)
@@ -572,13 +708,12 @@ shape = SubResource("BarrierShape")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 
 [node name="KeyLight" type="SpotLight3D" parent="Screen/World/StudioLights"]
-transform = Transform3D(0.83205, 0.2586, -0.49073, -0, 0.88468, 0.4662, 0.5547, -0.3879, 0.7361, -1, 1, 1.5)
+transform = Transform3D(0.83205, 0.2586, -0.49073, 0, 0.88468, 0.4662, 0.5547, -0.3879, 0.7361, -1, 1, 1.5)
 light_color = Color(1, 0.87, 0.72, 1)
 light_energy = 2.3
 shadow_enabled = true
-shadow_blur = 2.5
 shadow_opacity = 0.7
-spot_range = 5.0
+shadow_blur = 2.5
 spot_attenuation = 0.8
 spot_angle = 38.0
 
@@ -611,14 +746,38 @@ omni_range = 2.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 2.4)
 light_color = Color(1, 0.9, 0.74, 1)
 light_energy = 0.75
-omni_range = 5.0
 
 [node name="RoomLight2" type="OmniLight3D" parent="Screen/World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 4.4)
 light_color = Color(1, 0.9, 0.74, 1)
 light_energy = 0.75
-omni_range = 5.0
 shadow_enabled = true
 
 [node name="Player" parent="Screen/World" instance=ExtResource("player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 4.3)
+
+[node name="ScriptSheet" type="Area3D" parent="Screen/World"]
+transform = Transform3D(-0.1392, 0, 0.9903, 0, 1, 0, -0.9903, 0, -0.1392, -2.42, 0.772, 3.6)
+monitoring = false
+script = ExtResource("script_sheet")
+text_file = "res://dialogue/studio_script_sheet.json"
+prompt = "Прочитать сценарий"
+
+[node name="Page" type="Node3D" parent="Screen/World/ScriptSheet"]
+script = ExtResource("retro_model")
+smooth_materials = PackedStringArray("face", "hair", "ear", "paper")
+
+[node name="Mesh" type="MeshInstance3D" parent="Screen/World/ScriptSheet/Page"]
+mesh = SubResource("ScriptSheetMesh")
+surface_material_override/0 = SubResource("ShaderMaterial_asuu8")
+
+[node name="Shape" type="CollisionShape3D" parent="Screen/World/ScriptSheet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+shape = SubResource("ScriptSheetShape")
+
+[node name="InteractionUI" parent="." instance=ExtResource("interaction_ui")]
+
+[connection signal="target_changed" from="Screen/World/Player" to="InteractionUI" method="show_prompt"]
+[connection signal="read_requested" from="Screen/World/ScriptSheet" to="InteractionUI" method="open_text"]
+[connection signal="reading_finished" from="InteractionUI" to="Screen/World/Player" method="set_can_move" binds= [true]]
+[connection signal="reading_started" from="InteractionUI" to="Screen/World/Player" method="set_can_move" binds= [false]]

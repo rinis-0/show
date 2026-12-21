@@ -1,0 +1,23 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/host.gd" id="host"]
+[ext_resource type="PackedScene" path="res://assets/studio_test/studio_test.glb" id="model"]
+[ext_resource type="Texture2D" path="res://assets/textures/suit.png" id="tex_suit"]
+
+[sub_resource type="StandardMaterial3D" id="Suit"]
+resource_name = "legs"
+albedo_texture = ExtResource("tex_suit")
+
+[sub_resource type="BoxMesh" id="LegsMesh"]
+material = SubResource("Suit")
+size = Vector3(0.34, 0.86, 0.2)
+
+[node name="Host" type="Node3D"]
+script = ExtResource("host")
+parts = PackedStringArray("head_pivot", "neck", "torso", "shirt", "tie", "knot", "lapel", "lapel_001", "collar", "collar_001", "sleeve", "sleeve_001", "lav_mic")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Legs" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.12, 0)
+mesh = SubResource("LegsMesh")

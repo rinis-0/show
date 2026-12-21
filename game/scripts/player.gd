@@ -2,6 +2,11 @@ class_name Player
 extends CharacterBody3D
 ## First person walking. The pace is calm on purpose: this is a drama, not a shooter.
 
+## Emitted when the player starts or stops looking at an object. Null means nothing is in reach.
+signal target_changed(target: Interactable)
+## Emitted when the player presses the button while sitting and looking at nothing.
+signal stand_requested
+
 @export var walk_speed := 2.2
 ## How fast the player reaches the walking speed and stops, in m/s per second.
 @export var acceleration := 9.0
@@ -11,14 +16,18 @@ extends CharacterBody3D
 ## Soft camera sway while walking, in meters. Set to 0 to turn it off.
 @export var sway_height := 0.012
 @export var sway_step_length := 1.5
+@export var sitting_eye_height := 1.24
 
 ## Turn off during dialogues and broadcasts.
 var can_move := true
 
+var _sitting := false
+var _target: Interactable
 var _walked := 0.0
 var _sway := 0.0
 
 @onready var _head: Node3D = $Head
+@onready var _reach: RayCast3D = $Head/Reach
 @onready var _head_height := _head.position.y
 
 
@@ -33,9 +42,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and can_move:
 		_look(event.screen_relative)
+	elif event.is_action_pressed("interact") and can_move and _target != null:
+		get_viewport().set_input_as_handled()
+		_target.interact()
+		# The object may have a new prompt now, for example a door that was just opened.
+		target_changed.emit(_target)
+	elif event.is_action_pressed("interact") and can_move and _sitting:
+		stand_requested.emit()
 
 
 func _physics_process(delta: float) -> void:
+	if _sitting:
+		_update_target()
+		return
 	var input := Vector2.ZERO
 	if can_move:
 		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -47,6 +66,38 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 	move_and_slide()
 	_update_sway(delta)
+	_update_target()
+
+
+## Puts the player on a seat: they can look around and use objects, but not walk.
+func sit(seat: Node3D) -> void:
+	_sitting = true
+	velocity = Vector3.ZERO
+	global_transform = seat.global_transform
+	_head.position.y = sitting_eye_height
+	_head.rotation = Vector3.ZERO
+
+
+## Switches the picture back to the player after another camera was used.
+func look_through_own_eyes() -> void:
+	$Head/Camera.make_current()
+
+
+func stand(place: Node3D) -> void:
+	_sitting = false
+	global_position = place.global_position
+	_head.position.y = _head_height
+
+
+func set_can_move(value: bool) -> void:
+	can_move = value
+
+
+func _update_target() -> void:
+	var target := _reach.get_collider() as Interactable
+	if target != _target:
+		_target = target
+		target_changed.emit(_target)
 
 
 func _look(motion: Vector2) -> void:
