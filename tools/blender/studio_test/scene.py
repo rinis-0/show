@@ -187,6 +187,9 @@ tube('mug', [((-.36, -.36, D), .036), ((-.36, -.36, D + .085), .039)], 'shirt', 
 # ---------------- set
 quad('city', -1.35, -.34, -.62, .80, 1.55, 'city')
 box('column', (-.29, 1.12, .1), (.20, .22, 1.9), 'wall')
+# side columns close the set in wide 16:9 windows
+box('column_right', (1.32, 1.12, .1), (.40, .22, 1.9), 'wall')
+box('column_left', (-1.50, 1.30, .1), (.34, .22, 1.9), 'wall')
 quad('panel', -.19, 1.12, -.30, .6825, 1.20, 'panel')
 box('ledge', (.62, 1.12, -.335), (1.62, .20, .07), 'wall')
 box('low_wall', (.62, 1.20, -.75), (1.62, .06, .8), 'suit')

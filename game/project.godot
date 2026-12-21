@@ -7,7 +7,8 @@ config_version=5
 [application]
 
 config/name="Efir"
-config/features=PackedStringArray("4.3", "Forward Plus")
+run/main_scene="res://scenes/studio_test.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [rendering]
 

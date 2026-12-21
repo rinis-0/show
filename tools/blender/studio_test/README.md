@@ -13,3 +13,5 @@ python post.py out/raw.png out/frame.png
 
 `scene.py` also exports `studio_test.glb` (copy it to `game/assets/studio_test/`).
 The light, glow and grain in `preview.png` come from Blender and `post.py`, they are not in the GLB.
+
+The same set with game light and shaders is in `game/scenes/studio_test.tscn` (open it in Godot 4.3 and press F6).
