@@ -37,6 +37,8 @@ func _convert(source: BaseMaterial3D) -> ShaderMaterial:
 	material.set_shader_parameter("albedo_tex", source.albedo_texture)
 	material.set_shader_parameter("pixelated", not smooth_materials.has(source.resource_name))
 	material.set_shader_parameter("jitter", jitter)
+	if source.uv1_triplanar:
+		material.set_shader_parameter("world_tiles", source.uv1_scale.x)
 	if source.emission_enabled:
 		var strength := source.emission_energy_multiplier
 		var color := source.emission
