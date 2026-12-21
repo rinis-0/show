@@ -1,0 +1,29 @@
+# Project: Efir, kotorogo net (working title)
+
+3D narrative game in the style of Mouthwashing. Engine: Godot 4, language: GDScript.
+Look: low-poly, PS1-style shaders, first person view. Linear story, small locations.
+
+Story: docs/story.md. Design: docs/design.md. Scene list: docs/scenes.md.
+Read only the part you need for the current task. Do not load whole files without a reason.
+
+## Rules
+- Never use long dashes (em dashes) anywhere: not in code, comments, text, or files.
+- Code and comments in English. In-game text in Russian.
+- Work only on your task. Do not touch files outside it. Do not rename scenes or move folders without a request.
+- One task per branch (feat/..., fix/...). Small commits. Merge through pull requests.
+- Before a big change, write a short plan first.
+- Two people and two AI assistants work here (Claude and GPT). Keep the code simple and readable so either one can continue it.
+
+## Ownership (to avoid merge conflicts)
+- Shared code (autoloads, event bus, save system): change only after agreeing, through a PR.
+- Each scene (.tscn) is edited by one person at a time. Say in chat which scene you are taking.
+
+## Structure
+- docs/ : story and design documents
+- game/ : the Godot project
+  - scenes/, scripts/, assets/, dialogue/
+
+## Godot notes
+- Use signals and an autoload event bus instead of hard links between nodes.
+- Dialogue lives in data files (JSON) in game/dialogue/, not in code.
+- Do not commit the .godot/ folder.

@@ -1,0 +1,15 @@
+# Godot 4
+.godot/
+.import/
+*.translation
+export.cfg
+export_presets.cfg
+.mono/
+data_*/
+mono_crash.*.json
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
