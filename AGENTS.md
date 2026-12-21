@@ -3,8 +3,12 @@
 3D narrative game in the style of Mouthwashing. Engine: Godot 4, language: GDScript.
 Look: low-poly, PS1-style shaders, first person view. Linear story, small locations.
 
-Story: docs/story.md. Design: docs/design.md. Scene list: docs/scenes.md.
-Read only the part you need for the current task. Do not load whole files without a reason.
+Docs (all in Russian, in docs/):
+- story.md: main plot
+- design.md: gameplay, style, MVP
+- scenes.md: scene list and owners
+- characters.md, producers-scheme.md, scripts-and-broadcasts.md, contract.md, endings.md, open-questions.md
+Read only the file you need for the current task. Do not load all docs without a reason.
 
 ## Rules
 - Never use long dashes (em dashes) anywhere: not in code, comments, text, or files.
