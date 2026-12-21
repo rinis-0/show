@@ -1,7 +1,7 @@
 # Project: Efir, kotorogo net (working title)
 
 3D narrative game in the style of Mouthwashing. Engine: Godot 4, language: GDScript.
-Look: low-poly, PS1-style shaders, first person view. Linear story, small locations.
+Look: low-poly, PS1 and PS2 hybrid (PS1 models and textures, soft PS2 light and haze; see docs/design.md), first person view. Linear story, small locations.
 
 Docs (all in Russian, in docs/):
 - story.md: main plot
