@@ -18,7 +18,8 @@ def mat(name, tex, emit=0, two=False):
     if emit:
         n.links.new(t.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = emit
     return m
-M = {k: mat(k, k) for k in 'face skin hair suit lapel shirt tie wall desk metal paper'.split()}
+M = {k: mat(k, k) for k in 'face skin ear hair suit lapel shirt tie wall desk metal paper'.split()}
+M['face'].node_tree.nodes['Image Texture'].interpolation = 'Linear'
 M['city'] = mat('city', 'city', .75); M['panel'] = mat('panel', 'panel', .22)
 
 def mesh(name, verts, faces, m, uv=None, smooth=False, rot=None):
@@ -62,8 +63,8 @@ for r, (z, w, f, b) in enumerate(ROWS):
     ring = [hp(z, w, f, b, t) for t in TH]
     ring[0].y -= NOSE.get(r, 0)
     for i in (1, 15): ring[i].y -= {5: .004}.get(r, 0)
-    if r == 7:
-        for i in (2, 14): ring[i].y += .005
+    for i in (2, 14): ring[i].y += {7: .004, 8: -.002}.get(r, 0)
+    for i in (3, 13): ring[i].y -= {6: .004, 7: .002, 3: -.003, 4: -.002}.get(r, 0)
     rings.append(ring)
 v, f = loft(rings); n = len(v); v += [Vector((0, .005, .238)), Vector((0, -.02, .004))]
 k = len(TH); last = n - k
@@ -71,29 +72,56 @@ f += [(last + i, last + (i + 1) % k, n) for i in range(k)] + [((i + 1) % k, i, n
 def fuv(p): return (.5 + (p[0] + np.sign(p[0]) * .35 * max(0, p[1] + .045)) / .24, p[2] / .24)
 head = [mesh('head', v, f, 'face', [fuv(p) for p in v], True)]
 for s in (1, -1):
-    e = [(s * .070, -.004, .082), (s * .077, .014, .080), (s * .086, .022, .100), (s * .089, .020, .126), (s * .077, .004, .134), (s * .070, -.006, .118), (s * .080, .008, .105)]
-    head.append(mesh('ear', e + [(s * .070, .02, .105)], [(0, 1, 6), (1, 2, 6), (2, 3, 6), (3, 4, 6), (4, 5, 6), (5, 0, 6), (1, 7, 2), (2, 7, 3), (3, 7, 4)], 'skin'))
-# hair: a chunky shell with a side part
-LOW = {0: .204, 13: .203, 28: .199, 47: .176, 70: .120, 94: .112, 120: .055, 150: .036, 180: .030}
+    e = [(s * .070, -.004, .082), (s * .077, .014, .080), (s * .086, .022, .100), (s * .089, .020, .126), (s * .077, .004, .134), (s * .070, -.006, .118), (s * .074, .010, .105)]
+    head.append(mesh('ear', e + [(s * .070, .02, .105)], [(0, 1, 6), (1, 2, 6), (2, 3, 6), (3, 4, 6), (4, 5, 6), (5, 0, 6), (1, 7, 2), (2, 7, 3), (3, 7, 4)], 'ear', [(.5 + .5 * cos(q * pi / 3), .5 + .5 * sin(q * pi / 3)) for q in range(6)] + [(.5, .5), (1, 1)]))
+# hair: a tight cap plus separate chunky locks combed over from a side part
+def low(a): return np.interp(a, [0, 20, 40, 55, 68, 80, 96, 120, 150, 180], [.203, .203, .198, .182, .150, .112, .108, .055, .038, .032])
 def radius(z):
     zs = [r[0] for r in ROWS]; return [np.interp(z, zs, [r[c] for r in ROWS]) for c in (1, 2, 3)]
-HR = []
-STEPS = [0, .16, .4, .68, 1]
-for si, s in enumerate(STEPS):
-    ring = []
-    for i, t in enumerate(TH):
-        a = round(abs(np.degrees(t))); lo = LOW[a]; z = lo + (.222 - lo) * s; w, ff, b = radius(z)
-        th = ([.002, .013, .021, .026, .026] if a < 60 else [.001, .004, .008, .014, .019])[si]
-        if a < 60 and sin(t) < -.2: th *= .75  # the parted side lies flatter
-        p = hp(z, w + th, ff + th + (.006 if a < 50 and si in (1, 2) else 0), b + th, t)
-        p.z += ((.012 if a < 100 else .006) if sin(t) > -.3 else .001) * (si > 2) + rng.normal(0, .0022)
-        if i in (1, 3, 14, 6, 10) and si == 0: p.z -= .007
-        ring.append(p + Vector((*rng.normal(0, .0015, 2), 0)))
-    HR.append(ring)
-v, f = loft(HR); n = len(v); v.append(Vector((.012, .004, .256))); last = n - k
-f += [(last + i, last + (i + 1) % k, n) for i in range(k)]
-head.append(mesh('hair', v, f, 'hair', [(i % k / k * 2, STEPS[i // k] * .9) for i in range(n)] + [(.5, 1)], False))
+def scalp(deg, s, off):
+    """Point over the skull: deg from the front, s = 0 hairline .. 1 crown."""
+    t = radians(deg); lo = low(abs((deg + 180) % 360 - 180)); z = lo + (.236 - lo) * s; w, ff, b = radius(min(z, .226))
+    q = hp(z, w, ff, b, t); k = np.interp(z, [.17, .226, .238], [0, .35, 1.2]); nn = Vector((q.x, q.y, 0)).normalized() * (1 - min(k, 1) * .5) + Vector((0, 0, k))
+    return q * 1 + nn * off if s < .99 else Vector((q.x * .8, q.y * .8, .238 + off))
+hv, hf, hu = [], [], []
+STEPS = [0, .2, .45, .72, 1]
+cols = 20
+for s in STEPS:
+    for i in range(cols): hv.append(scalp(i * 360 / cols, s, .0015 + .008 * min(1, s * 3))); hu.append((i / cols * 2, s * .8))
+for r in range(len(STEPS) - 1):
+    for i in range(cols): hf.append((r * cols + i, r * cols + (i + 1) % cols, (r + 1) * cols + (i + 1) % cols, (r + 1) * cols + i))
+hv.append(Vector((0, .008, .250))); hu.append((.5, .9)); hf += [(4 * cols + i, 4 * cols + (i + 1) % cols, 5 * cols) for i in range(cols)]
+def lock(path, w0, th):
+    """A tapered strip with a raised middle, three vertices across."""
+    b = len(hv); m = len(path); uo = rng.random()
+    for j, p in enumerate(path):
+        k = j / (m - 1); d = (path[min(j + 1, m - 1)] - path[max(j - 1, 0)]).normalized(); up = (p - Vector((0, .01, .13))).normalized()
+        sd = d.cross(up).normalized(); w = w0 * (.55 + 1.2 * k * (1 - k) * 1.5) * (1 - k ** 5 * .97)
+        hv.extend([p - sd * w - up * th * .4, p + up * th * (1 - k * .8), p + sd * w - up * th * .4]); hu.extend([(uo, 1 - k * .8), (uo + .1, 1 - k * .8), (uo + .2, 1 - k * .8)])
+        if j: 
+            for c in (0, 1): hf.append((b + (j - 1) * 3 + c, b + (j - 1) * 3 + c + 1, b + j * 3 + c + 1, b + j * 3 + c))
+PART = -34
+J = lambda v: float(rng.normal(0, v))
+for i in range(9):                       # front, swept from the part to the far side
+    a0 = PART + 4 + i * 9; e = i / 8
+    lock([scalp(a0 + J(1), .62 + .1 * e, .010), scalp(a0 + 8, .40, .024 + .003 * e), scalp(a0 + 20, .20, .025), scalp(a0 + 34, .06 + J(.03), .016), scalp(a0 + 44 + J(3), -.10 - .10 * e + J(.05), .007)], .016, .007)
+for i in range(8):                       # top layer going back
+    a0 = PART + i * 11
+    lock([scalp(a0, .50, .016), scalp(a0 + 6, .74, .022), scalp(a0 + 12, .97, .012), scalp(180 - a0 * .6, .86, .016), scalp(180 - a0 * .7, .55 + J(.05), .014)], .018, .006)
+for i in range(4):                       # short side of the part
+    a0 = PART - 4 - i * 10
+    lock([scalp(a0 + 3, .66, .010), scalp(a0 - 8, .42, .016), scalp(a0 - 20, .20, .013), scalp(a0 - 32, .0 + J(.03), .006)], .015, .005)
+for s in (1, -1):                        # sides and sideburns
+    for i in range(6):
+        a0 = 66 + i * 13
+        lock([scalp(s * (a0 - 6), .85, .013), scalp(s * a0, .55, .016), scalp(s * (a0 + 5), .25, .012), scalp(s * (a0 + 8 + J(2)), -.03 + J(.03), .003)], .016, .004)
+for i in range(9):                       # back
+    a0 = 140 + i * 10
+    lock([scalp(a0, .85, .014), scalp(a0 + J(2), .55, .017), scalp(a0, .25, .012), scalp(a0 + J(3), -.05 + J(.03), .003)], .018, .004)
+M['hair'].use_backface_culling = False
+hair = mesh('hair', hv, hf, 'hair', hu); 
 for o in head: fix(o)
+head.append(hair)
 piv = bpy.data.objects.new('head_pivot', None); sc.collection.objects.link(piv); piv.location = (0, .01, -.024)
 for o in head:
     o.parent = piv; o.matrix_parent_inverse = piv.matrix_world.inverted(); 
@@ -189,6 +217,12 @@ cam = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cam); sc.col
 cam.lens = 54; co.location = (.05, -1.90, .08); co.rotation_euler = (Vector((.05, 0, -.15)) - co.location).to_track_quat('-Z', 'Y').to_euler()
 r = sc.render; r.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 400; sc.cycles.use_denoising = False
 sc.cycles.pixel_filter_type = 'BOX'; r.filter_size = .01; sc.cycles.filter_width = .01  # hard pixel edges
-r.resolution_x, r.resolution_y, r.resolution_percentage = 400, 300, 100
+r.resolution_x, r.resolution_y, r.resolution_percentage = 512, 384, 100
 sc.view_settings.view_transform = 'Standard'
 r.filepath = os.path.abspath(f'{OUT}/raw.png'); bpy.ops.render.render(write_still=True)
+
+# close portrait and a three-quarter check view
+r.resolution_x, r.resolution_y = 320, 320
+for name, loc in (('close', (.02, -1.1, .10)), ('side', (.80, -.80, .12))):
+    cam.lens = 90; co.location = loc; co.rotation_euler = (Vector((0, .01, .085)) - co.location).to_track_quat('-Z', 'Y').to_euler()
+    r.filepath = os.path.abspath(f'{OUT}/{name}_raw.png'); bpy.ops.render.render(write_still=True)

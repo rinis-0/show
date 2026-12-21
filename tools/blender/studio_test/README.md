@@ -6,6 +6,7 @@ Needs Python 3.11 with `bpy==4.5.17`, `pillow`, `numpy`, and the FreeSans font (
 ```bash
 mkdir -p tex out
 python textures.py tex
+python face.py tex
 python scene.py tex out
 python post.py out/raw.png out/frame.png
 ```
