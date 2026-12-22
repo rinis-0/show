@@ -14,8 +14,6 @@ def from_blender(p): p = np.asarray(p); return np.stack([p[..., 0], p[..., 2], -
 
 def start():
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 48; s.cycles.use_denoising = False
-    p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'METAL'; p.get_devices()
-    for d in p.devices: d.use = d.type == 'METAL'
     s.cycles.device = 'CPU'; s.render.bake.margin = 8; s.render.bake.margin_type = 'EXTEND'; s.world = bpy.data.worlds.new('World'); return s
 
 

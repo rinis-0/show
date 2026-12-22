@@ -11,7 +11,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 LOW, STEP, COUNT = np.array((-4.4, 0.05, -7.2)), .1, (186, 30, 97)  # the same numbers are in room_shadows.gd
-REACH, RAYS, COLUMNS = .75, 44, 6                                  # how far a neighbour still makes a shadow
+REACH, RAYS, COLUMNS = .75, 96, 6                                  # how far a neighbour still makes a shadow
 
 
 def part(room, index, workers, out):
@@ -34,7 +34,7 @@ if __name__ == '__main__':
     args = sys.argv[sys.argv.index('--') + 1:]
     if args[0] == 'part': part(args[1], int(args[2]), int(args[3]), args[4]); sys.exit()
     room, picture, workers = args[0], args[1], int(args[2]) if len(args) > 2 else 6
-    files = [f'{room}.{i}.npy' for i in range(workers)]; jobs = [subprocess.Popen([bpy.app.binary_path, '-b', '--python', __file__, '--', 'part', room, str(i), str(workers), f], stdout=subprocess.DEVNULL) for i, f in enumerate(files)]
+    files = [f'{room}.{i}.npy' for i in range(workers)]; jobs = [subprocess.Popen([bpy.app.binary_path, '-b', '--factory-startup', '--threads', '1', '--python-exit-code', '1', '--python', __file__, '--', 'part', room, str(i), str(workers), f], stdout=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) for i, f in enumerate(files)]
     assert not any(j.wait() for j in jobs); a = np.full(COUNT, np.nan, np.float32)
     for f in files: b = np.load(f); a = np.where(np.isnan(a), b, a); Path(f).unlink()
     print('inside of things:', round(float(np.isnan(a).mean()), 2))
