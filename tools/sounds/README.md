@@ -1,6 +1,7 @@
 # Studio sounds
 
 The canned sounds of the show: the hum of the empty studio, recorded applause and laughter.
+Also `pour.ogg`: tea that is poured into a cup.
 Everything is synthesized, there are no samples. Needs Python with `numpy` and `soundfile`.
 
 ```bash
