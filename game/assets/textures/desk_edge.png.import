@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://h72xtisho6b2"
-path="res://.godot/imported/globe.png-83de9408ad36172ab328de15d2529235.ctex"
+uid="uid://bff0kfyjtpsf8"
+path="res://.godot/imported/desk_edge.png-63835d39fce4d05dc31da4cf2f1f368f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/globe.png"
-dest_files=["res://.godot/imported/globe.png-83de9408ad36172ab328de15d2529235.ctex"]
+source_file="res://assets/textures/desk_edge.png"
+dest_files=["res://.godot/imported/desk_edge.png-63835d39fce4d05dc31da4cf2f1f368f.ctex"]
 
 [params]
 
