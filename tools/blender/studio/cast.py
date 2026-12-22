@@ -254,7 +254,7 @@ def preview_walk(rig):
             turns['Leg'+name] = nod(-18*swing - bend*.42)
             turns['Leg'+name+'Bend'] = nod(bend)
             turns['Leg'+name+'End'] = nod(18*swing - bend*.58)
-            turns['Arm'+name] = nod(16*swing + 6,0,6 if name=='Right' else -6)
+            turns['Arm'+name] = nod(16*swing + 6,0,-12 if name=='Right' else 12)
             turns['Arm'+name+'Bend'] = nod(-14 + 5*swing)
         return turns, np.array([.015*sin(tau*t),-.018*cos(tau*t)**2,0])
     rig.movement('Walk',1.0,pose,step=2)
@@ -300,10 +300,11 @@ def build(actor):
         if area.type == 'VIEW_3D':
             space = area.spaces.active
             space.shading.color_type = 'TEXTURE'
+            space.shading.show_specular_highlight = False
             space.overlay.show_overlays = False
             space.region_3d.view_distance = 2.85
             space.region_3d.view_location = (0,0,-.62)
-            space.region_3d.view_rotation = Quaternion((1,0,0),1.52)
+            space.region_3d.view_rotation = Quaternion((0,0,1),.3) @ Quaternion((1,0,0),1.48)
             space.region_3d.view_perspective = 'ORTHO'
     save(GAME/'assets'/'crew'/f'{actor}.glb', list(bpy.context.scene.objects))
     preview_walk(rig)
