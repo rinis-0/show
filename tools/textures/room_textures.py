@@ -76,3 +76,4 @@ im = Image.fromarray(np.clip(d, 0, 255).astype('uint8')); pen = ImageDraw.Draw(i
 for x0, y0, x1, y1 in ((82, 28, 90, 20), (108, 24, 113, 26), (110, 34, 118, 26), (20, 70, 27, 66), (56, 92, 58, 101)): pen.line((x0, y0, x1, y1), (176, 98, 58))
 save('desk_panel', np.array(im, float))
 save('host_sheet', paint((178, 164, 172), 2, 1.5))
+save('host_skin', paint((176, 126, 96), 3, 1.5, 32))

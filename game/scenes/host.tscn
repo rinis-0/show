@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/host.gd" id="host"]
 [ext_resource type="Script" path="res://scripts/low_poly_tube.gd" id="tube"]
@@ -7,7 +7,9 @@
 [ext_resource type="Texture2D" path="res://assets/textures/host_suit.png" id="tex_host_suit"]
 [ext_resource type="Texture2D" path="res://assets/textures/host_lapel.png" id="tex_host_lapel"]
 [ext_resource type="Texture2D" path="res://assets/textures/host_tie.png" id="tex_host_tie"]
-[ext_resource type="Texture2D" path="res://assets/textures/skin.png" id="tex_skin"]
+[ext_resource type="Texture2D" path="res://assets/textures/host_skin.png" id="tex_skin"]
+[ext_resource type="PackedScene" path="res://assets/host_head/host_head.glb" id="head"]
+[ext_resource type="Texture2D" path="res://assets/host_head/host_head.png" id="tex_head"]
 [ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="tex_paper"]
 [ext_resource type="Texture2D" path="res://assets/textures/host_sheet.png" id="tex_host_sheet"]
 
@@ -49,14 +51,23 @@ size = Vector3(0.245, 0.17, 0.003)
 
 [node name="Host" type="Node3D"]
 script = ExtResource("host")
-parts = PackedStringArray("head_pivot", "neck", "torso", "shirt", "tie", "knot", "lapel", "lapel_001", "collar", "collar_001", "sleeve", "sleeve_001", "lav_mic")
+smooth_materials = PackedStringArray("host_head")
+parts = PackedStringArray("neck", "torso", "shirt", "tie", "knot", "lapel", "lapel_001", "collar", "collar_001", "sleeve", "sleeve_001", "lav_mic")
 textures = {
+"host_head": ExtResource("tex_head"),
 "lapel": ExtResource("tex_host_lapel"),
+"skin": ExtResource("tex_skin"),
 "suit": ExtResource("tex_host_suit"),
 "tie": ExtResource("tex_host_tie")
 }
 
 [node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, -0.01)
+
+[node name="Model" parent="Head" instance=ExtResource("head")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 0.126, 0.012)
 
 [node name="Legs" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.12, 0)
