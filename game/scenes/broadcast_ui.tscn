@@ -1,8 +1,9 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/broadcast_ui.gd" id="1_ui"]
 [ext_resource type="Script" path="res://scripts/viewfinder.gd" id="2_viewfinder"]
 [ext_resource type="Shader" path="res://assets/shaders/scanlines.gdshader" id="3_scanlines"]
+[ext_resource type="Script" path="res://scripts/title_card.gd" id="4_title"]
 
 [sub_resource type="SystemFont" id="ChannelFont"]
 font_names = PackedStringArray("Georgia", "Times New Roman", "Liberation Serif", "serif")
@@ -35,9 +36,78 @@ font_color = Color(0.97, 0.97, 0.98, 1)
 [sub_resource type="SystemFont" id="CaptionFont"]
 font_names = PackedStringArray("Menlo", "Consolas", "DejaVu Sans Mono", "monospace")
 
+[sub_resource type="SystemFont" id="TitleFont"]
+font_names = PackedStringArray("Georgia", "Times New Roman", "Liberation Serif", "serif")
+font_italic = true
+font_weight = 700
+
+[sub_resource type="StyleBoxFlat" id="PhotoFrame"]
+bg_color = Color(0.9, 0.88, 0.82, 1)
+
+[sub_resource type="LabelSettings" id="CreditsText"]
+line_spacing = 2.0
+font = SubResource("TitleFont")
+font_size = 30
+font_color = Color(0.97, 0.92, 0.8, 1)
+outline_size = 8
+outline_color = Color(0.05, 0.01, 0.03, 0.75)
+
 [node name="BroadcastUI" type="CanvasLayer"]
 script = ExtResource("1_ui")
 bar_settings = SubResource("BarText")
+
+[node name="Pictures" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+
+[node name="Photo" type="Panel" parent="Pictures"]
+visible = false
+offset_left = 54.0
+offset_top = 92.0
+offset_right = 474.0
+offset_bottom = 426.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PhotoFrame")
+
+[node name="Picture" type="TextureRect" parent="Pictures/Photo"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 412.0
+offset_bottom = 300.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Place" type="Label" parent="Pictures/Photo"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 302.0
+offset_right = 406.0
+offset_bottom = 332.0
+theme_override_colors/font_color = Color(0.13, 0.11, 0.1, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="Title" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+script = ExtResource("4_title")
+font = SubResource("TitleFont")
+
+[node name="Credits" type="Label" parent="Pictures"]
+visible = false
+offset_left = 60.0
+offset_right = 520.0
+offset_bottom = 40.0
+label_settings = SubResource("CreditsText")
 
 [node name="Viewfinder" type="Control" parent="."]
 layout_mode = 3

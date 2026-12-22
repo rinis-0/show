@@ -1,4 +1,4 @@
-"""Make the canned sounds of the show: hum, applause and laughter.
+"""Make the canned sounds of the show (hum, applause and laughter) and the tea that is poured after it.
 Usage: python studio_sounds.py ../../game/assets/sounds
 Needs numpy and soundfile. Everything is synthesized, no samples are used.
 """
@@ -71,7 +71,18 @@ def laughter(seconds=5.5, people=26):
     return fade(tape(wet), .12, 1.4)
 
 
+
+def pour(seconds=2.0):
+    """Water into a cup: bubbles, every next one a little higher while the cup fills."""
+    n = int(seconds * RATE); t = np.arange(n) / RATE; out = band(rng.normal(0, 1, n), 700, 5200) * .22 * (1 + .3 * np.interp(t, np.linspace(0, seconds, 40), rng.normal(0, 1, 40)))
+    at = 0.0
+    while at < seconds - .06:
+        size = int(rng.uniform(.012, .035) * RATE); b = np.arange(size) / RATE; f = rng.uniform(420, 900) * (1 + .7 * at / seconds)
+        i = int(at * RATE); m = min(size, n - i); out[i:i + m] += (np.sin(2 * np.pi * f * b * (1 + b * 6)) * np.exp(-b / .009) * rng.uniform(.2, 1))[:m]; at += rng.exponential(.011)
+    return fade(out, .08, .18)
+
+
 if __name__ == '__main__':
-    for name, x, peak in (('hum', hum(), .35), ('applause', applause(), .7), ('laughter', laughter(), .7)):
+    for name, x, peak in (('hum', hum(), .35), ('applause', applause(), .7), ('laughter', laughter(), .7), ('pour', pour(), .5)):
         x = x / np.abs(x).max() * peak; sf.write(f'{sys.argv[1]}/{name}.ogg', x.astype('float32'), RATE, format='OGG', subtype='VORBIS')
         print(name, round(len(x) / RATE, 1), 's, level', round(20 * np.log10(np.sqrt((x ** 2).mean())), 1), 'dB')

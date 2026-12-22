@@ -4,17 +4,17 @@ extends Node3D
 ## Esc skips the whole opening.
 
 signal finished
-signal cue_requested(stream: AudioStream)
+signal music_requested(part: AudioStream)
 
 ## {"shots": [{"name": "...", "caption": "...", "sound": "...", "hush": "...", "seconds": 5, "line": "..."}]}
 @export_file("*.json") var speech_file := ""
 @export var on_air: OnAir
 
-## Music of the pictures. The empty studio stays quiet, the title theme greets the audience.
-const CUES := {
-	"enter": preload("res://assets/music/broadcast/02_host.wav"),
-	"wide": preload("res://assets/music/broadcast/01_on_air.wav"),
-	"desk": preload("res://assets/music/broadcast/03_desk.wav"),
+## Music that begins with a picture. The one of the desk goes on under the news.
+const MUSIC := {
+	"empty": preload("res://assets/music/show/opening.ogg"),
+	"wide": preload("res://assets/music/show/host.ogg"),
+	"desk": preload("res://assets/music/show/news.ogg"),
 }
 
 var _shots: Array = []
@@ -46,14 +46,24 @@ func _input(event: InputEvent) -> void:
 
 
 func _play() -> void:
-	on_air.start()
+	await play_shots()
+	_finish()
+
+
+## A recording begins with the same pictures.
+func play_shots(recorded := false) -> void:
+	set_process_input(true)
+	on_air.start(recorded)
 	on_air.host.hide()
 	on_air.ui.fade(false, 1.2)
+	on_air.ui.warm_up()
 	for shot: Dictionary in _shots:
 		if on_air.ui.skipping:
 			break
 		await _show(shot)
-	_finish()
+	set_process_input(false)
+	for sound in ["Hum", "Applause", "Laughter"]:
+		on_air.hush(sound, 0.8)
 
 
 func _show(shot: Dictionary) -> void:
@@ -63,8 +73,8 @@ func _show(shot: Dictionary) -> void:
 		on_air.hush(shot["hush"], 2.5)
 	if shot.has("sound"):
 		on_air.sound(shot["sound"])
-	if CUES.has(shot["name"]):
-		cue_requested.emit(CUES[shot["name"]])
+	if MUSIC.has(shot["name"]):
+		music_requested.emit(MUSIC[shot["name"]])
 	if shot.has("line"):
 		on_air.host.loud = shot.get("loud", false)
 		await on_air.say(shot["line"])
@@ -113,12 +123,9 @@ func _stage(shot: String) -> void:
 
 
 func _finish() -> void:
-	set_process_input(false)
 	on_air.ui.skipping = false
 	on_air.ui.show_caption("")
 	on_air.ui.fade(false, 0.3)
-	for sound in ["Hum", "Applause", "Laughter"]:
-		on_air.hush(sound, 0.8)
 	finished.emit()
 
 

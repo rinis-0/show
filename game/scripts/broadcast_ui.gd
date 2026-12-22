@@ -20,6 +20,9 @@ var _speaking := false
 var _next := false
 
 @onready var viewfinder: Control = $Viewfinder
+@onready var _photo: Control = $Pictures/Photo
+@onready var _title: TitleCard = $Title
+@onready var _credits: Label = $Pictures/Credits
 @onready var _line: Label = $Text/Line
 @onready var _hint: Label = $Text/Hint
 @onready var _fade: ColorRect = $Fade
@@ -49,10 +52,15 @@ func speak(line: String) -> void:
 		_line.visible_characters = int(shown)
 	_line.visible_characters = -1
 	line_spoken.emit()
+	await wait(line_pause + line.length() * 0.02)
+
+
+## A pause. E makes it shorter.
+func wait(seconds: float) -> void:
+	_speaking = true
 	_next = false
-	var pause := line_pause + line.length() * 0.02
-	while pause > 0.0 and not _next and not skipping:
-		pause -= await _next_frame()
+	while seconds > 0.0 and not _next and not skipping:
+		seconds -= await _next_frame()
 	_speaking = false
 
 
@@ -76,16 +84,56 @@ func fade(to_black: bool, time: float) -> void:
 	create_tween().tween_property(_fade, "color:a", 1.0 if to_black else 0.0, time)
 
 
+## A picture next to the host, like in the news. Null hides it.
+func show_photo(picture: Texture2D, place := "") -> void:
+	_photo.visible = picture != null
+	_photo.get_node("Picture").texture = picture
+	_photo.get_node("Place").text = place
+
+
+## The title of a part of the show over the whole picture. An empty one hides it.
+func show_title(text: String) -> void:
+	_title.show_text(text)
+
+
+## [["who", "name"], ...] go up on the left of the picture. E ends them at once.
+func roll_credits(credits: Array, seconds := 11.0) -> void:
+	var text := ""
+	for row: Array in credits:
+		text += ("%s\n%s\n\n" % row) if row[0] != "" else "%s\n\n" % row[1]
+	_credits.text = text.strip_edges()
+	_credits.size.y = 0.0
+	_credits.position.y = ScaledLayer.BASE_HEIGHT - 150.0
+	_credits.show()
+	_speaking = true
+	_next = false
+	var end := -_credits.get_minimum_size().y
+	var speed := (_credits.position.y - end) / seconds
+	while _credits.position.y > end and not _next and not skipping:
+		_credits.position.y -= speed * await _next_frame()
+	_speaking = false
+	_credits.hide()
+
+
 ## The small yellow line above the speech: what is heard.
 func show_caption(text: String) -> void:
 	_caption.text = text
 
 
+## The TV set has just been turned on: a little noise that calms down.
+func warm_up() -> void:
+	var screen: ShaderMaterial = $Viewfinder/Scanlines.material
+	create_tween().tween_method(func(noise: float) -> void: screen.set_shader_parameter("noise", noise), 1.0, 0.0, 3.5)
+
+
 ## On air: the picture of a TV set and the dark bar. Off air: what the host sees.
-func show_on_air(on: bool) -> void:
+func show_on_air(on: bool, recorded := false) -> void:
 	viewfinder.visible = on
+	viewfinder.recorded = recorded
 	_bar.visible = on
 	_caption.text = ""
+	show_photo(null)
+	show_title("")
 	_line.label_settings = bar_settings if on else _floating_settings
 	_line.add_theme_stylebox_override("normal", StyleBoxEmpty.new() if on else _floating_style)
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if on else HORIZONTAL_ALIGNMENT_CENTER

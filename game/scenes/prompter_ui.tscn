@@ -1,6 +1,7 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/prompter_ui.gd" id="ui"]
+[ext_resource type="Script" path="res://scripts/time_ring.gd" id="time_ring"]
 
 [sub_resource type="StyleBoxFlat" id="Card"]
 content_margin_left = 16.0
@@ -93,17 +94,18 @@ label_settings = SubResource("PrompterText")
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="TimeLeft" type="ColorRect" parent="View/Prompter"]
+[node name="TimeLeft" type="Control" parent="View/Prompter"]
 layout_mode = 1
+anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 6.0
-offset_top = -10.0
-offset_right = -6.0
-offset_bottom = -6.0
+offset_left = -36.0
+offset_top = -36.0
+offset_right = 20.0
+offset_bottom = 20.0
 mouse_filter = 2
-color = Color(0.86, 0.96, 0.93, 0.75)
+script = ExtResource("time_ring")
 
 [node name="Answers" type="HBoxContainer" parent="View"]
 layout_mode = 1
@@ -114,76 +116,77 @@ anchor_bottom = 1.0
 offset_top = -196.0
 offset_bottom = -72.0
 grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="Read" type="PanelContainer" parent="View/Answers"]
+[node name="First" type="PanelContainer" parent="View/Answers"]
 custom_minimum_size = Vector2(330, 118)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Card")
 
-[node name="Content" type="VBoxContainer" parent="View/Answers/Read"]
+[node name="Content" type="VBoxContainer" parent="View/Answers/First"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Kind" type="Label" parent="View/Answers/Read/Content"]
+[node name="Kind" type="Label" parent="View/Answers/First/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.82, 0.86, 1)
 theme_override_font_sizes/font_size = 15
 text = "ЗАЧИТАТЬ"
 
-[node name="Line" type="Label" parent="View/Answers/Read/Content"]
+[node name="Line" type="Label" parent="View/Answers/First/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
 theme_override_font_sizes/font_size = 19
 text = "Так, как написано на суфлере."
 autowrap_mode = 2
 
-[node name="Joke" type="PanelContainer" parent="View/Answers"]
+[node name="Second" type="PanelContainer" parent="View/Answers"]
 custom_minimum_size = Vector2(330, 118)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Card")
 
-[node name="Content" type="VBoxContainer" parent="View/Answers/Joke"]
+[node name="Content" type="VBoxContainer" parent="View/Answers/Second"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Kind" type="Label" parent="View/Answers/Joke/Content"]
+[node name="Kind" type="Label" parent="View/Answers/Second/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.78, 0.45, 1)
 theme_override_font_sizes/font_size = 15
 text = "СГЛАДИТЬ ШУТКОЙ"
 
-[node name="Line" type="Label" parent="View/Answers/Joke/Content"]
+[node name="Line" type="Label" parent="View/Answers/Second/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
 theme_override_font_sizes/font_size = 19
 text = ""
 autowrap_mode = 2
 
-[node name="Snap" type="PanelContainer" parent="View/Answers"]
+[node name="Third" type="PanelContainer" parent="View/Answers"]
 custom_minimum_size = Vector2(330, 118)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Card")
 
-[node name="Content" type="VBoxContainer" parent="View/Answers/Snap"]
+[node name="Content" type="VBoxContainer" parent="View/Answers/Third"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Kind" type="Label" parent="View/Answers/Snap/Content"]
+[node name="Kind" type="Label" parent="View/Answers/Third/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.93, 0.45, 0.38, 1)
 theme_override_font_sizes/font_size = 15
 text = "СОРВАТЬСЯ"
 
-[node name="Line" type="Label" parent="View/Answers/Snap/Content"]
+[node name="Line" type="Label" parent="View/Answers/Third/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
 theme_override_font_sizes/font_size = 19

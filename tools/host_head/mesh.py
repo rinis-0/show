@@ -114,7 +114,9 @@ def arrays(m, hard):
     return v, normal, uv, f
 
 
-def save(parts, path):
+def save(parts, path, materials=None):
+    """materials: name of the part to name of its material, host_head by default."""
+    materials = materials or {}; names = sorted({materials.get(k, 'host_head') for k in parts})
     blob = b''; views, accessors, meshes, nodes = [], [], [], []
     def put(a, kind, target, comp):
         nonlocal blob
@@ -123,10 +125,10 @@ def save(parts, path):
         return len(accessors) - 1
     for name, (v, n, uv, f) in parts.items():
         at = {'POSITION': put(v.astype('<f4'), 'VEC3', 34962, 5126), 'NORMAL': put(n.astype('<f4'), 'VEC3', 34962, 5126), 'TEXCOORD_0': put(uv.astype('<f4'), 'VEC2', 34962, 5126)}
-        meshes.append({'name': name, 'primitives': [{'attributes': at, 'indices': put(f.astype('<u2').reshape(-1), 'SCALAR', 34963, 5123), 'material': 0}]}); nodes.append({'name': name, 'mesh': len(meshes) - 1})
+        meshes.append({'name': name, 'primitives': [{'attributes': at, 'indices': put(f.astype('<u2').reshape(-1), 'SCALAR', 34963, 5123), 'material': names.index(materials.get(name, 'host_head'))}]}); nodes.append({'name': name, 'mesh': len(meshes) - 1})
         print(name, len(f), 'triangles')
     j = json.dumps({'asset': {'version': '2.0'}, 'scene': 0, 'scenes': [{'nodes': list(range(len(nodes)))}], 'nodes': nodes, 'meshes': meshes,
-                    'materials': [{'name': 'host_head', 'pbrMetallicRoughness': {'metallicFactor': 0}}], 'bufferViews': views, 'accessors': accessors, 'buffers': [{'byteLength': len(blob)}]}).encode()
+                    'materials': [{'name': n, 'pbrMetallicRoughness': {'metallicFactor': 0}} for n in names], 'bufferViews': views, 'accessors': accessors, 'buffers': [{'byteLength': len(blob)}]}).encode()
     j += b' ' * (-len(j) % 4)
     open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(j) + len(blob)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(blob), b'BIN\0') + blob)
 
