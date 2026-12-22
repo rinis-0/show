@@ -324,6 +324,11 @@ stream = ExtResource("studio_theme")
 bus = &"Music"
 script = ExtResource("music")
 
+[node name="Cue" type="AudioStreamPlayer" parent="Music"]
+process_mode = 1
+volume_db = -10.0
+bus = &"Music"
+
 [node name="BroadcastUI" parent="." instance=ExtResource("broadcast_ui")]
 
 [node name="PrompterUI" parent="." instance=ExtResource("prompter_ui")]
@@ -333,7 +338,9 @@ visible = false
 
 [node name="PauseMenu" parent="." instance=ExtResource("pause_menu")]
 
+[connection signal="cue_requested" from="Screen/World/Intro" to="Music" method="play_cue"]
 [connection signal="finished" from="Screen/World/Intro" to="." method="_on_intro_finished"]
+[connection signal="cue_requested" from="Screen/World/Broadcast" to="Music" method="play_cue"]
 [connection signal="finished" from="Screen/World/Broadcast" to="." method="_on_broadcast_finished"]
 [connection signal="remark_requested" from="Screen/World/Objects/Operator" to="InteractionUI" method="show_remark"]
 [connection signal="stand_requested" from="Screen/World/Location/Player" to="." method="_on_player_stand_requested"]

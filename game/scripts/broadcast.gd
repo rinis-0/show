@@ -5,6 +5,7 @@ extends Node3D
 
 ## What the host said at every choice, in order: "read", "joke" or "snap".
 signal finished(said: Array[String])
+signal cue_requested(stream: AudioStream)
 
 ## {"fragment": [{"prompter": "...", "takes": [{...}, {...}]}], "jam": [...], "ending": [...],
 ## "reaction": {"snap": [...], "joke": [...], "read": [...], "after": [...]}}
@@ -18,6 +19,9 @@ const TAKES := 2
 const ON_AIR := 42.0
 const OPERATOR := 30.0
 const OWN_EYES := 60.0
+const NEWS := preload("res://assets/music/broadcast/04_news.wav")
+const JAM := preload("res://assets/music/broadcast/05_jam.wav")
+const OFF_AIR := preload("res://assets/music/broadcast/06_off_air.wav")
 const SPEECH_HINT := "[E] дальше     [Esc] меню"
 const CHOICE_HINT := "Мышь: выбрать ответ     Клик или [E]: сказать"
 
@@ -40,16 +44,20 @@ func play() -> void:
 	_camera.make_current()
 	ui.show_hint(SPEECH_HINT)
 	prompter.open()
+	cue_requested.emit(NEWS)
 	await _wait(1.2)
 	for take in TAKES:
 		if take > 0:
 			prompter.jam()
+			cue_requested.emit(JAM)
+			await _wait(JAM.get_length())
 			await _say(_script.get("jam", []))
 		for beat: Dictionary in _script.get("fragment", []):
 			await _play_beat(beat, take)
 	prompter.close()
 	await _say(_script.get("ending", []))
 	tally.hide()
+	cue_requested.emit(OFF_AIR)
 	await _wait(0.8)
 	await _react()
 	ui.show_hint("")

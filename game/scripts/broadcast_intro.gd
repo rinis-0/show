@@ -5,6 +5,7 @@ extends Node3D
 ## Esc skips the whole opening.
 
 signal finished
+signal cue_requested(stream: AudioStream)
 
 ## {"off_screen": [...], "greeting": [...], "sitting": [...]}
 @export_file("*.json") var speech_file := ""
@@ -17,6 +18,9 @@ signal finished
 const WIDE := 34.0
 const CLOSE := 9.0
 const SEATED := 21.0
+const OPENING := preload("res://assets/music/broadcast/01_on_air.wav")
+const HOST_ENTRANCE := preload("res://assets/music/broadcast/02_host.wav")
+const SIT_DOWN := preload("res://assets/music/broadcast/03_desk.wav")
 
 var _speech: Dictionary
 var _aim := Vector3.ZERO
@@ -60,12 +64,15 @@ func _input(event: InputEvent) -> void:
 
 func _play() -> void:
 	_camera.make_current()
+	cue_requested.emit(OPENING)
 	ui.fade(false, 1.5)
 	_frame(28.0, _wall.position, 9.0)
 	await _wait(7.5)
 	await _say("off_screen")
 	await _wait(1.0)
 	_host.show()
+	if not ui.skipping:
+		cue_requested.emit(HOST_ENTRANCE)
 	_move_host(_stand.position, 2.2)
 	_frame(16.0, _stand.position + Vector3.UP * 0.02, 2.2)
 	await _wait(2.4)
@@ -73,6 +80,8 @@ func _play() -> void:
 	await _wait(1.2)
 	await _say("greeting")
 	_host.sit()
+	if not ui.skipping:
+		cue_requested.emit(SIT_DOWN)
 	_move_host(_seat.position, 1.5)
 	_frame(SEATED, _seat.position + Vector3(-0.17, -0.22, 0.0), 2.4)
 	await _wait(1.3)
