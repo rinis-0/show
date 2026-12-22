@@ -134,7 +134,8 @@ def chalkboard():
 def clock():
     im, d = drawing(64, 64, (222, 212, 186)); d.ellipse((1, 1, 62, 62), outline=(60, 34, 24), width=3)
     for i in range(12): a = i * np.pi / 6; d.line((32 + 23 * np.sin(a), 32 - 23 * np.cos(a), 32 + 27 * np.sin(a), 32 - 27 * np.cos(a)), (50, 40, 36), 2)
-    d.line((32, 32, 32 + 15 * np.sin(5.6), 32 - 15 * np.cos(5.6)), (40, 30, 28), 3); d.line((32, 32, 32 + 22 * np.sin(1.1), 32 - 22 * np.cos(1.1)), (40, 30, 28), 2); return np.asarray(im, float)
+    # The hands are in the scene: they move.
+    return np.asarray(im, float)
 
 
 def sign(w, h, back, ink, rows):
@@ -166,3 +167,8 @@ g = paint((150, 146, 138), 7, 4); g[::32] *= .72; g[:, ::32] *= .72; save('pavem
 for name, color in (('hedge', (92, 112, 44)), ('leaf_yellow', (196, 146, 44)), ('leaf_orange', (182, 92, 36))):
     a = paint(color, 14, 12); a[rng.random((64, 64)) > .9] *= 1.3; a[rng.random((64, 64)) > .86] *= .6; save(name, a)
 save('grass', paint((104, 112, 56), 9, 8))
+
+# On the table
+im, d = drawing(48, 48, (232, 226, 212)); d.line((0, 24, 47, 24), (214, 206, 190)); d.line((24, 0, 24, 47), (214, 206, 190))      # a napkin with a phone number
+for y, w in ((14, 26), (22, 34), (31, 22)): d.line([(7 + x, y + rng.integers(-2, 3)) for x in range(0, w, 2)], (38, 48, 120))
+save('napkin', np.asarray(im, float))
