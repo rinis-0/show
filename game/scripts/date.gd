@@ -23,6 +23,8 @@ const HEAD_LIMIT := Vector2(75.0, 40.0)
 ## The remote control in the palm, along the fingers.
 const IN_HAND := Transform3D(Vector3.BACK, Vector3.RIGHT, Vector3.UP, Vector3(0.028, -0.07, 0.0))
 const LATER := ["Полчаса спустя", "Двадцать минут спустя"]
+## From seven o'clock on everybody answers a little later.
+const LATE := 0.5
 const HINT_LOOK := "Мышь: осмотреться"
 
 @export var ui: BroadcastUI
@@ -174,6 +176,7 @@ func _wait_for_show() -> void:
 
 
 func _see_fishing() -> void:
+	_talk.delay = LATE
 	tv.show_time("18:59")
 	_cut_to_tv(TV_ANGLE)
 	_zoom(TV_ANGLE - 0.6, 0.0, 6.0)
@@ -193,7 +196,9 @@ func _see_fishing() -> void:
 
 func _get_dark() -> void:
 	evening.hour = 2.0
-	clock.show_time(19, 20)
+	evening.is_empty = true
+	# Nobody notices that it still shows seven.
+	clock.show_time(19, 0)
 	for food: Node3D in _dishes.find_children("Food*", "", true, false):
 		food.hide()
 	_cut_to_tv(TV_ANGLE + 1.5)

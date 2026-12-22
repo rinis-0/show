@@ -12,6 +12,10 @@ const AMBIENT_ENERGY := [0.42, 0.34, 0.2]
 const LAMPS := [1.0, 1.5, 2.3]
 const AWNING := [0.42, 0.2, 0.03]
 
+## Lights of the empty places, and the parts of their lamps that glow.
+const EMPTY_LIGHTS := ["BoothLight1", "BoothLight3", "BoothLight4", "CounterLight2"]
+const GLOWING := ["Bulb", "ShadeIn", "Bulb3", "ShadeIn3", "Bulb4", "ShadeIn4", "Bulb7", "ShadeIn7"]
+
 @export var sun: DirectionalLight3D
 @export var environment: WorldEnvironment
 @export var lamps: Node3D
@@ -25,10 +29,20 @@ var hour := 0.0:
 		hour = value
 		_show()
 
+## The lamps over the empty tables and the far end of the counter go out. Light stays where people are.
+var is_empty := false:
+	set(value):
+		is_empty = value
+		for part: String in GLOWING:
+			(lamps.get_node(part) as MeshInstance3D).material_override = _dark if value else null
+		_show()
+
 var _lamp_energy := {}
+var _dark := StandardMaterial3D.new()
 
 
 func _ready() -> void:
+	_dark.albedo_color = Color(0.2, 0.17, 0.14)
 	for lamp in lamps.get_children():
 		if lamp is OmniLight3D:
 			_lamp_energy[lamp] = lamp.light_energy
@@ -48,6 +62,7 @@ func _show() -> void:
 	sky.ground_horizon_color = _between(SKY_LOW)
 	for lamp: OmniLight3D in _lamp_energy:
 		lamp.light_energy = _lamp_energy[lamp] * _between(LAMPS)
+		lamp.visible = not (is_empty and String(lamp.name) in EMPTY_LIGHTS)
 	for part: MeshInstance3D in awning.get_children():
 		var cloth := part.get_active_material(0) as ShaderMaterial
 		if cloth and cloth.get_shader_parameter("emission_color") != null:
