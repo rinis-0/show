@@ -29,12 +29,13 @@ var _next := false
 
 
 func _ready() -> void:
+	# Esc belongs to the menu until the opening plays.
+	set_process_input(false)
 	var data = JSON.parse_string(FileAccess.get_file_as_string(speech_file))
 	if data is Dictionary:
 		_shots = data.get("shots", [])
 	else:
 		push_error("Bad or missing speech: " + speech_file)
-	_play.call_deferred()
 
 
 func _input(event: InputEvent) -> void:
@@ -45,7 +46,7 @@ func _input(event: InputEvent) -> void:
 		_next = true
 
 
-func _play() -> void:
+func play() -> void:
 	await play_shots()
 	_finish()
 

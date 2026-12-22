@@ -65,6 +65,12 @@ func play(said: Array[String]) -> void:
 	finished.emit(_eyes)
 
 
+## She has given the zucchini and sits on the sofa already.
+func skip() -> void:
+	gift.show()
+	tea.start_seated(_lera)
+
+
 func _come_up() -> void:
 	_lera.listener = _camera
 	_lera.holding = Reporter.Thing.ZUCCHINI
