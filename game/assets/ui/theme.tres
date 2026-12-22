@@ -1,0 +1,167 @@
+[gd_resource type="Theme" load_steps=30 format=3]
+
+[ext_resource type="Script" path="res://scripts/painted_box.gd" id="box"]
+[ext_resource type="Script" path="res://scripts/painted_icon.gd" id="icon"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_sans_bold.ttf" id="bold"]
+[ext_resource type="Texture2D" path="res://assets/ui/key_dark.png" id="key_dark"]
+[ext_resource type="Texture2D" path="res://assets/ui/key_dark_hover.png" id="key_dark_hover"]
+[ext_resource type="Texture2D" path="res://assets/ui/key_dark_pressed.png" id="key_dark_pressed"]
+[ext_resource type="Texture2D" path="res://assets/ui/key_off.png" id="key_off"]
+[ext_resource type="Texture2D" path="res://assets/ui/key_focus.png" id="key_focus"]
+[ext_resource type="Texture2D" path="res://assets/ui/key_light.png" id="key_light"]
+[ext_resource type="Texture2D" path="res://assets/ui/key_light_hover.png" id="key_light_hover"]
+[ext_resource type="Texture2D" path="res://assets/ui/key_light_pressed.png" id="key_light_pressed"]
+[ext_resource type="Texture2D" path="res://assets/ui/slot.png" id="slot"]
+[ext_resource type="Texture2D" path="res://assets/ui/slot_lit.png" id="slot_lit"]
+[ext_resource type="Texture2D" path="res://assets/ui/slot_lit_hover.png" id="slot_lit_hover"]
+[ext_resource type="Texture2D" path="res://assets/ui/fader.png" id="fader"]
+[ext_resource type="Texture2D" path="res://assets/ui/fader_hover.png" id="fader_hover"]
+
+[sub_resource type="StyleBox" id="Key"]
+script = ExtResource("box")
+picture = ExtResource("key_dark")
+corner = 12.0
+beyond = Vector4(0, 0, 0, 0)
+content_margin_left = 30.0
+content_margin_top = 6.0
+content_margin_right = 30.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBox" id="KeyHover"]
+script = ExtResource("box")
+picture = ExtResource("key_dark_hover")
+corner = 12.0
+beyond = Vector4(0, 0, 0, 0)
+content_margin_left = 30.0
+content_margin_top = 6.0
+content_margin_right = 30.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBox" id="KeyPressed"]
+script = ExtResource("box")
+picture = ExtResource("key_dark_pressed")
+corner = 12.0
+beyond = Vector4(0, 0, 0, 0)
+content_margin_left = 30.0
+content_margin_top = 9.0
+content_margin_right = 30.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBox" id="KeyOff"]
+script = ExtResource("box")
+picture = ExtResource("key_off")
+corner = 12.0
+beyond = Vector4(0, 0, 0, 0)
+content_margin_left = 30.0
+content_margin_top = 6.0
+content_margin_right = 30.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBox" id="KeyFocus"]
+script = ExtResource("box")
+picture = ExtResource("key_focus")
+corner = 26.0
+beyond = Vector4(0, 0, 0, 0)
+content_margin_left = 30.0
+content_margin_top = 6.0
+content_margin_right = 30.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBox" id="Main"]
+script = ExtResource("box")
+picture = ExtResource("key_light")
+corner = 12.0
+beyond = Vector4(0, 0, 0, 0)
+content_margin_left = 30.0
+content_margin_top = 6.0
+content_margin_right = 30.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBox" id="MainHover"]
+script = ExtResource("box")
+picture = ExtResource("key_light_hover")
+corner = 12.0
+beyond = Vector4(0, 0, 0, 0)
+content_margin_left = 30.0
+content_margin_top = 6.0
+content_margin_right = 30.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBox" id="MainPressed"]
+script = ExtResource("box")
+picture = ExtResource("key_light_pressed")
+corner = 12.0
+beyond = Vector4(0, 0, 0, 0)
+content_margin_left = 30.0
+content_margin_top = 9.0
+content_margin_right = 30.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBox" id="Slot"]
+script = ExtResource("box")
+picture = ExtResource("slot")
+corner = 5.0
+beyond = Vector4(0, 0, 0, 0)
+content_margin_left = 0.0
+content_margin_top = 5.0
+content_margin_right = 0.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBox" id="Lit"]
+script = ExtResource("box")
+picture = ExtResource("slot_lit")
+corner = 5.0
+beyond = Vector4(0, 0, 0, 0)
+content_margin_left = 0.0
+content_margin_top = 5.0
+content_margin_right = 0.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBox" id="LitHover"]
+script = ExtResource("box")
+picture = ExtResource("slot_lit_hover")
+corner = 5.0
+beyond = Vector4(0, 0, 0, 0)
+content_margin_left = 0.0
+content_margin_top = 5.0
+content_margin_right = 0.0
+content_margin_bottom = 5.0
+
+[sub_resource type="Texture2D" id="Fader"]
+script = ExtResource("icon")
+picture = ExtResource("fader")
+
+[sub_resource type="Texture2D" id="FaderHover"]
+script = ExtResource("icon")
+picture = ExtResource("fader_hover")
+
+[resource]
+Button/colors/font_color = Color(0.95, 0.92, 0.84, 1)
+Button/colors/font_focus_color = Color(0.95, 0.92, 0.84, 1)
+Button/colors/font_hover_color = Color(0.95, 0.92, 0.84, 1)
+Button/colors/font_hover_pressed_color = Color(0.95, 0.92, 0.84, 1)
+Button/colors/font_pressed_color = Color(0.95, 0.92, 0.84, 0.85)
+Button/colors/font_disabled_color = Color(0.95, 0.92, 0.84, 0.35)
+Button/font_sizes/font_size = 19
+Button/fonts/font = ExtResource("bold")
+Button/styles/disabled = SubResource("KeyOff")
+Button/styles/focus = SubResource("KeyFocus")
+Button/styles/hover = SubResource("KeyHover")
+Button/styles/normal = SubResource("Key")
+Button/styles/pressed = SubResource("KeyPressed")
+HSlider/icons/grabber = SubResource("Fader")
+HSlider/icons/grabber_highlight = SubResource("FaderHover")
+HSlider/styles/grabber_area = SubResource("Lit")
+HSlider/styles/grabber_area_highlight = SubResource("LitHover")
+HSlider/styles/slider = SubResource("Slot")
+Label/colors/font_color = Color(0.95, 0.92, 0.84, 1)
+Label/font_sizes/font_size = 18
+MainButton/base_type = &"Button"
+MainButton/colors/font_color = Color(0.16, 0.12, 0.1, 1)
+MainButton/colors/font_focus_color = Color(0.16, 0.12, 0.1, 1)
+MainButton/colors/font_hover_color = Color(0.16, 0.12, 0.1, 1)
+MainButton/colors/font_hover_pressed_color = Color(0.16, 0.12, 0.1, 1)
+MainButton/colors/font_pressed_color = Color(0.16, 0.12, 0.1, 1)
+MainButton/styles/hover = SubResource("MainHover")
+MainButton/styles/normal = SubResource("Main")
+MainButton/styles/pressed = SubResource("MainPressed")

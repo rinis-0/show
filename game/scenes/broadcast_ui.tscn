@@ -1,9 +1,10 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/broadcast_ui.gd" id="1_ui"]
 [ext_resource type="Script" path="res://scripts/viewfinder.gd" id="2_viewfinder"]
 [ext_resource type="Shader" path="res://assets/shaders/scanlines.gdshader" id="3_scanlines"]
 [ext_resource type="Script" path="res://scripts/title_card.gd" id="4_title"]
+[ext_resource type="PackedScene" path="res://scenes/soft_press.tscn" id="soft_press"]
 
 [sub_resource type="SystemFont" id="ChannelFont"]
 font_names = PackedStringArray("Georgia", "Times New Roman", "Liberation Serif", "serif")
@@ -201,3 +202,5 @@ offset_right = 1152.0
 offset_bottom = 648.0
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
+
+[node name="SoftPress" parent="." instance=ExtResource("soft_press")]

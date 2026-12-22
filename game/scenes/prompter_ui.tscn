@@ -1,31 +1,34 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/prompter_ui.gd" id="ui"]
 [ext_resource type="Script" path="res://scripts/time_ring.gd" id="time_ring"]
+[ext_resource type="Script" path="res://scripts/answer_cards.gd" id="cards"]
+[ext_resource type="PackedScene" path="res://scenes/soft_press.tscn" id="soft_press"]
+[ext_resource type="Script" path="res://scripts/painted_box.gd" id="box"]
+[ext_resource type="Texture2D" path="res://assets/ui/card.png" id="card"]
+[ext_resource type="Texture2D" path="res://assets/ui/card_active.png" id="card_active"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="serif"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_sans_bold.ttf" id="bold"]
 
-[sub_resource type="StyleBoxFlat" id="Card"]
-content_margin_left = 16.0
+[sub_resource type="StyleBox" id="Card"]
+script = ExtResource("box")
+picture = ExtResource("card")
+corner = 16.0
+beyond = Vector4(6, 4, 6, 8)
+content_margin_left = 20.0
 content_margin_top = 10.0
-content_margin_right = 16.0
-content_margin_bottom = 10.0
-bg_color = Color(0.05, 0.05, 0.07, 0.78)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.95, 0.92, 0.84, 0.18)
+content_margin_right = 20.0
+content_margin_bottom = 12.0
 
-[sub_resource type="StyleBoxFlat" id="CardActive"]
-content_margin_left = 16.0
+[sub_resource type="StyleBox" id="CardActive"]
+script = ExtResource("box")
+picture = ExtResource("card_active")
+corner = 16.0
+beyond = Vector4(6, 4, 6, 8)
+content_margin_left = 20.0
 content_margin_top = 10.0
-content_margin_right = 16.0
-content_margin_bottom = 10.0
-bg_color = Color(0.13, 0.13, 0.17, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.95, 0.92, 0.84, 0.9)
+content_margin_right = 20.0
+content_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxFlat" id="Glass"]
 bg_color = Color(0.03, 0.045, 0.05, 0.94)
@@ -42,7 +45,7 @@ border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
 border_color = Color(1, 0.97, 0.88, 1)
-shadow_color = Color(0, 0, 0, 0.5)
+shadow_color = Color(0.1, 0.05, 0.03, 0.9)
 shadow_size = 3
 corner_radius_top_left = 9
 corner_radius_top_right = 9
@@ -56,8 +59,6 @@ font_color = Color(0.86, 0.96, 0.93, 1)
 
 [node name="PrompterUI" type="CanvasLayer"]
 script = ExtResource("ui")
-card_style = SubResource("Card")
-card_style_active = SubResource("CardActive")
 
 [node name="View" type="Control" parent="."]
 layout_mode = 3
@@ -107,7 +108,7 @@ offset_bottom = 20.0
 mouse_filter = 2
 script = ExtResource("time_ring")
 
-[node name="Answers" type="HBoxContainer" parent="View"]
+[node name="Answers" type="HBoxContainer" parent="View" node_paths=PackedStringArray("feel")]
 layout_mode = 1
 anchor_left = 0.5
 anchor_top = 1.0
@@ -120,6 +121,10 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 20
 alignment = 1
+script = ExtResource("cards")
+style = SubResource("Card")
+style_active = SubResource("CardActive")
+feel = NodePath("../../SoftPress")
 
 [node name="First" type="PanelContainer" parent="View/Answers"]
 custom_minimum_size = Vector2(330, 118)
@@ -135,12 +140,14 @@ theme_override_constants/separation = 6
 [node name="Kind" type="Label" parent="View/Answers/First/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.82, 0.86, 1)
+theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 15
 text = "ЗАЧИТАТЬ"
 
 [node name="Line" type="Label" parent="View/Answers/First/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_colors/font_color = Color(0.16, 0.12, 0.1, 1)
+theme_override_fonts/font = ExtResource("serif")
 theme_override_font_sizes/font_size = 19
 text = "Так, как написано на суфлере."
 autowrap_mode = 2
@@ -159,12 +166,14 @@ theme_override_constants/separation = 6
 [node name="Kind" type="Label" parent="View/Answers/Second/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.78, 0.45, 1)
+theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 15
 text = "СГЛАДИТЬ ШУТКОЙ"
 
 [node name="Line" type="Label" parent="View/Answers/Second/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_colors/font_color = Color(0.16, 0.12, 0.1, 1)
+theme_override_fonts/font = ExtResource("serif")
 theme_override_font_sizes/font_size = 19
 text = ""
 autowrap_mode = 2
@@ -183,12 +192,14 @@ theme_override_constants/separation = 6
 [node name="Kind" type="Label" parent="View/Answers/Third/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.93, 0.45, 0.38, 1)
+theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 15
 text = "СОРВАТЬСЯ"
 
 [node name="Line" type="Label" parent="View/Answers/Third/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_colors/font_color = Color(0.16, 0.12, 0.1, 1)
+theme_override_fonts/font = ExtResource("serif")
 theme_override_font_sizes/font_size = 19
 text = ""
 autowrap_mode = 2
@@ -205,3 +216,5 @@ offset_right = 9.0
 offset_bottom = 9.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("CursorRing")
+
+[node name="SoftPress" parent="." instance=ExtResource("soft_press")]

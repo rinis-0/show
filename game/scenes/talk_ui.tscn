@@ -1,30 +1,32 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/talk_ui.gd" id="ui"]
+[ext_resource type="Script" path="res://scripts/answer_cards.gd" id="cards"]
+[ext_resource type="PackedScene" path="res://scenes/soft_press.tscn" id="soft_press"]
+[ext_resource type="Script" path="res://scripts/painted_box.gd" id="box"]
+[ext_resource type="Texture2D" path="res://assets/ui/card.png" id="card"]
+[ext_resource type="Texture2D" path="res://assets/ui/card_active.png" id="card_active"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="serif"]
 
-[sub_resource type="StyleBoxFlat" id="Card"]
-content_margin_left = 16.0
+[sub_resource type="StyleBox" id="Card"]
+script = ExtResource("box")
+picture = ExtResource("card")
+corner = 16.0
+beyond = Vector4(6, 4, 6, 8)
+content_margin_left = 20.0
 content_margin_top = 10.0
-content_margin_right = 16.0
-content_margin_bottom = 10.0
-bg_color = Color(0.05, 0.05, 0.07, 0.78)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.95, 0.92, 0.84, 0.18)
+content_margin_right = 20.0
+content_margin_bottom = 12.0
 
-[sub_resource type="StyleBoxFlat" id="CardActive"]
-content_margin_left = 16.0
+[sub_resource type="StyleBox" id="CardActive"]
+script = ExtResource("box")
+picture = ExtResource("card_active")
+corner = 16.0
+beyond = Vector4(6, 4, 6, 8)
+content_margin_left = 20.0
 content_margin_top = 10.0
-content_margin_right = 16.0
-content_margin_bottom = 10.0
-bg_color = Color(0.13, 0.13, 0.17, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.95, 0.92, 0.84, 0.9)
+content_margin_right = 20.0
+content_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxFlat" id="CursorRing"]
 draw_center = false
@@ -33,7 +35,7 @@ border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
 border_color = Color(1, 0.97, 0.88, 1)
-shadow_color = Color(0, 0, 0, 0.5)
+shadow_color = Color(0.1, 0.05, 0.03, 0.9)
 shadow_size = 3
 corner_radius_top_left = 9
 corner_radius_top_right = 9
@@ -42,8 +44,6 @@ corner_radius_bottom_left = 9
 
 [node name="TalkUI" type="CanvasLayer"]
 script = ExtResource("ui")
-card_style = SubResource("Card")
-card_style_active = SubResource("CardActive")
 
 [node name="View" type="Control" parent="."]
 layout_mode = 3
@@ -52,7 +52,7 @@ offset_right = 1152.0
 offset_bottom = 648.0
 mouse_filter = 2
 
-[node name="Answers" type="HBoxContainer" parent="View"]
+[node name="Answers" type="HBoxContainer" parent="View" node_paths=PackedStringArray("feel")]
 layout_mode = 1
 anchor_left = 0.5
 anchor_top = 1.0
@@ -64,6 +64,10 @@ grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/separation = 20
 alignment = 1
+script = ExtResource("cards")
+style = SubResource("Card")
+style_active = SubResource("CardActive")
+feel = NodePath("../../SoftPress")
 
 [node name="First" type="PanelContainer" parent="View/Answers"]
 custom_minimum_size = Vector2(350, 92)
@@ -73,7 +77,8 @@ theme_override_styles/panel = SubResource("Card")
 
 [node name="Line" type="Label" parent="View/Answers/First"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_colors/font_color = Color(0.16, 0.12, 0.1, 1)
+theme_override_fonts/font = ExtResource("serif")
 theme_override_font_sizes/font_size = 20
 vertical_alignment = 1
 autowrap_mode = 2
@@ -86,7 +91,8 @@ theme_override_styles/panel = SubResource("Card")
 
 [node name="Line" type="Label" parent="View/Answers/Second"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_colors/font_color = Color(0.16, 0.12, 0.1, 1)
+theme_override_fonts/font = ExtResource("serif")
 theme_override_font_sizes/font_size = 20
 vertical_alignment = 1
 autowrap_mode = 2
@@ -99,7 +105,8 @@ theme_override_styles/panel = SubResource("Card")
 
 [node name="Line" type="Label" parent="View/Answers/Third"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_colors/font_color = Color(0.16, 0.12, 0.1, 1)
+theme_override_fonts/font = ExtResource("serif")
 theme_override_font_sizes/font_size = 20
 vertical_alignment = 1
 autowrap_mode = 2
@@ -116,3 +123,5 @@ offset_right = 9.0
 offset_bottom = 9.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("CursorRing")
+
+[node name="SoftPress" parent="." instance=ExtResource("soft_press")]
