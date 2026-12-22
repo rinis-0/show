@@ -16,6 +16,7 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [gui]
 
+theme/custom_font="res://assets/fonts/pt_sans.ttf"
 theme/default_font_multichannel_signed_distance_field=true
 
 [input]

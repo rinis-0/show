@@ -9,6 +9,7 @@ signal reading_finished
 ## Offered when the player looks at nothing in particular, for example to stand up.
 var idle_hint := ""
 
+@onready var _feel: SoftPress = $SoftPress
 @onready var _hud: Control = $Hud
 @onready var _prompt: Label = $Hud/Prompt
 @onready var _remark: Label = $Hud/Remark
@@ -26,6 +27,8 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	if not _reader.visible:
+		if event.is_action_pressed("interact") and visible and _prompt.is_visible_in_tree():
+			_feel.tap(_prompt)
 		return
 	if event.is_action_pressed("interact") or event.is_action_pressed("ui_cancel"):
 		# Handled here so that Esc closes the sheet and does not free the mouse.
@@ -52,6 +55,7 @@ func open_text(title: String, text: String) -> void:
 	_text.text = text
 	_hud.hide()
 	_reader.show()
+	_feel.pop($Reader/Center/Sheet)
 	reading_started.emit()
 
 
@@ -64,6 +68,7 @@ func fade(to_black: bool, time: float) -> void:
 
 
 func _close() -> void:
+	_feel.tap(_prompt)
 	_reader.hide()
 	_hud.show()
 	reading_finished.emit()

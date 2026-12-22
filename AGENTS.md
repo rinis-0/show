@@ -60,14 +60,14 @@ The game begins cozy and turns into this step by step. The turning point is the 
 
 ## Interface
 
-**The feeling: iOS.** A button is so pleasant to press that the hand wants to do it again. We take the feeling from Apple, not the look: the look belongs to our world (paper, prompter, old TV).
+**The feeling: iOS.** A button is so pleasant to press that the hand wants to do it again. We take the feeling from Apple, not the look: the look belongs to our world (paper, prompter, old TV). The menu is the desk of the studio with worn keys and faders, the answers are paper cards of the host. Nothing flat and nothing that looks like an app or a web page.
 
 - Instant: the control reacts in the same frame the finger or the mouse goes down. Animation follows the hand, the hand never waits for animation.
 - Physical: pressed, it gets a little smaller (about 0.97) and comes back like a soft spring, in 0.15 to 0.3 s. No linear motion, no sudden jumps.
 - It has a voice: a short, soft, low click on press and a lighter one on release, quieter than speech, slightly different every time. On a gamepad, a light tap of vibration.
 - Forgiving: a menu button works on release, and sliding off it cancels. Answers against the clock work on press. The area to hit is larger than the picture, at least 44 px at the base height of 648.
 - Every control has all its states: normal, under the cursor, pressed, focused, disabled. Mouse, keyboard and gamepad feel equally good.
-- Calm: one main thing on the screen, a lot of air, the same margins, one typeface, few words. Everything that can be removed is removed.
+- Calm: one main thing on the screen, a lot of air, the same margins, one family of type (PT Sans on machines, PT Serif on paper), few words. Everything that can be removed is removed.
 - One family: the same action feels the same everywhere. Use the shared style and timings, do not tune every button by hand.
 - Always readable, also at stage 4. Text is never sacrificed to the mood.
 

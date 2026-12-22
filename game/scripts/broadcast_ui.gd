@@ -19,6 +19,7 @@ var skipping := false
 var _speaking := false
 var _next := false
 
+@onready var _feel: SoftPress = $SoftPress
 @onready var viewfinder: Control = $Viewfinder
 @onready var _photo: Control = $Pictures/Photo
 @onready var _title: TitleCard = $Title
@@ -34,6 +35,7 @@ var _next := false
 func _input(event: InputEvent) -> void:
 	if _speaking and event.is_action_pressed("interact"):
 		_next = true
+		_feel.tap(_hint)
 		get_viewport().set_input_as_handled()
 
 

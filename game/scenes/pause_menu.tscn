@@ -1,22 +1,36 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/pause_menu.gd" id="menu"]
+[ext_resource type="PackedScene" path="res://scenes/soft_press.tscn" id="soft_press"]
+[ext_resource type="Theme" path="res://assets/ui/theme.tres" id="theme"]
+[ext_resource type="Script" path="res://scripts/painted_box.gd" id="box"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel.png" id="panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/tape.png" id="tape"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_sans_bold.ttf" id="bold"]
 
-[sub_resource type="StyleBoxFlat" id="Panel"]
-content_margin_left = 40.0
-content_margin_top = 28.0
-content_margin_right = 40.0
-content_margin_bottom = 32.0
-bg_color = Color(0.08, 0.08, 0.1, 0.96)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.95, 0.92, 0.84, 0.25)
+[sub_resource type="StyleBox" id="Panel"]
+script = ExtResource("box")
+picture = ExtResource("panel")
+corner = 34.0
+beyond = Vector4(7, 5, 7, 9)
+content_margin_left = 48.0
+content_margin_top = 26.0
+content_margin_right = 48.0
+content_margin_bottom = 38.0
 
 [sub_resource type="LabelSettings" id="Title"]
-font_size = 30
-font_color = Color(0.95, 0.92, 0.84, 1)
+font = ExtResource("bold")
+font_size = 25
+font_color = Color(0.16, 0.12, 0.1, 1)
+
+[sub_resource type="StyleBox" id="Tape"]
+script = ExtResource("box")
+picture = ExtResource("tape")
+corner = 12.0
+content_margin_left = 34.0
+content_margin_top = 4.0
+content_margin_right = 34.0
+content_margin_bottom = 8.0
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -26,6 +40,7 @@ script = ExtResource("menu")
 [node name="View" type="Control" parent="."]
 visible = false
 layout_mode = 3
+theme = ExtResource("theme")
 anchors_preset = 0
 offset_right = 1152.0
 offset_bottom = 648.0
@@ -49,10 +64,12 @@ theme_override_styles/panel = SubResource("Panel")
 
 [node name="Content" type="VBoxContainer" parent="View/Center/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="View/Center/Panel/Content"]
 layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("Tape")
 text = "Пауза"
 label_settings = SubResource("Title")
 horizontal_alignment = 1
@@ -67,9 +84,8 @@ layout_mode = 2
 text = "Музыка"
 
 [node name="Slider" type="HSlider" parent="View/Center/Panel/Content/Music"]
-custom_minimum_size = Vector2(240, 0)
+custom_minimum_size = Vector2(240, 44)
 layout_mode = 2
-size_flags_vertical = 4
 max_value = 1.0
 step = 0.05
 value = 0.7
@@ -89,9 +105,8 @@ layout_mode = 2
 text = "Весь звук"
 
 [node name="Slider" type="HSlider" parent="View/Center/Panel/Content/Master"]
-custom_minimum_size = Vector2(240, 0)
+custom_minimum_size = Vector2(240, 44)
 layout_mode = 2
-size_flags_vertical = 4
 max_value = 1.0
 step = 0.05
 value = 1.0
@@ -102,16 +117,19 @@ layout_mode = 2
 horizontal_alignment = 2
 
 [node name="Resume" type="Button" parent="View/Center/Panel/Content"]
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
+theme_type_variation = &"MainButton"
 text = "Продолжить"
 
 [node name="Skip" type="Button" parent="View/Center/Panel/Content"]
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 text = "Пропустить все диалоги"
 
 [node name="Quit" type="Button" parent="View/Center/Panel/Content"]
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 text = "Выйти из игры"
+
+[node name="SoftPress" parent="." instance=ExtResource("soft_press")]

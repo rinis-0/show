@@ -19,6 +19,9 @@ const BREATH := 0.35
 @export var ui: BroadcastUI
 @export var answers_ui: TalkUI
 
+## People answer later than one expects.
+var delay := 0.0
+
 var _parts: Dictionary
 
 
@@ -48,7 +51,7 @@ func play(part_name: String) -> void:
 				texts.append(answer["text"])
 			var chosen: Dictionary = answers[await answers_ui.choose(texts)]
 			ui.show_hint(SPEECH_HINT)
-			await ui.wait(BREATH)
+			await ui.wait(BREATH + delay)
 			next = chosen.get("next", "")
 		part_name = next
 	ui.hide_line()

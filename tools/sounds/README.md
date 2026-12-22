@@ -12,3 +12,5 @@ python studio_sounds.py ../../game/assets/sounds
 
 `cafe_sounds.py` makes the air of the cafe (a fridge, a far kitchen, cars) in the same way.
 `cafe.ogg` is a loop too. It also makes `bell.ogg`, the bell over the door.
+
+`interface_sounds.py` makes the sounds of the buttons (press, release, the tick of a slider) in the same way.

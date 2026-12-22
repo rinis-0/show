@@ -14,17 +14,16 @@ signal _chosen(index: int)
 const LATE := -1
 ## Kinds of answers: the title of the card and its color.
 const KINDS := {
-	"read": ["ЗАЧИТАТЬ", Color(0.7, 0.82, 0.86)],
-	"joke": ["СГЛАДИТЬ ШУТКОЙ", Color(0.92, 0.78, 0.45)],
-	"snap": ["СОРВАТЬСЯ", Color(0.93, 0.45, 0.38)],
-	"improvise": ["ПОШУТИТЬ", Color(0.92, 0.78, 0.45)],
-	"news": ["ЭТО ЛОЖЬ", Color(0.7, 0.82, 0.86)],
+	"read": ["ЗАЧИТАТЬ", Color(0.13, 0.34, 0.42)],
+	"joke": ["СГЛАДИТЬ ШУТКОЙ", Color(0.56, 0.34, 0.04)],
+	"snap": ["СОРВАТЬСЯ", Color(0.66, 0.13, 0.08)],
+	"improvise": ["ПОШУТИТЬ", Color(0.56, 0.34, 0.04)],
+	"news": ["ЭТО ЛОЖЬ", Color(0.13, 0.34, 0.42)],
 }
 
 const START := Vector2(576, 385)
 ## Cursor speed for the movement keys, in pixels per second.
 const KEY_SPEED := 480.0
-const DIM := Color(1, 1, 1, 0.86)
 
 ## The steady pull starts only above this stress.
 const PULL_FROM := 0.35
@@ -33,9 +32,6 @@ const PULL_SPEED := 280.0
 ## The cursor jumps back a moment after a jerk, but not all the way.
 const JERK_TIME := 0.09
 const JERK_RETURN := 0.6
-
-@export var card_style: StyleBox
-@export var card_style_active: StyleBox
 
 var _choosing := false
 var _time := 0.0
@@ -54,7 +50,7 @@ var _kinds: Array[String] = []
 @onready var _screen: Control = $View/Prompter/Screen
 @onready var _text: Label = $View/Prompter/Screen/Text
 @onready var _time_left: TimeRing = $View/Prompter/TimeLeft
-@onready var _answers: Control = $View/Answers
+@onready var _answers: AnswerCards = $View/Answers
 @onready var _cursor: Control = $View/Cursor
 @onready var _cards: Array[Node] = _answers.get_children()
 
@@ -103,7 +99,7 @@ func choose(choice: Dictionary) -> int:
 	_plan_jerk()
 	_time = 0.0
 	_cursor.position = Vector2(_view.size.x / 2.0, START.y)
-	_answers.show()
+	_answers.appear()
 	_cursor.show()
 	_time_left.show()
 	# The cards get their places one frame later.
@@ -175,20 +171,15 @@ func _plan_jerk() -> void:
 
 func _choose(index: int) -> void:
 	_choosing = false
-	hide()
+	_cursor.hide()
+	_time_left.hide()
+	_answers.leave(index, hide)
 	_chosen.emit(index)
 
 
 func _move_cursor(by: Vector2) -> void:
 	_cursor.position = (_cursor.position + by).clamp(Vector2.ZERO, _view.size)
-	_hovered = LATE
-	for i in _cards.size():
-		var card: Control = _cards[i]
-		var active := card.visible and card.get_global_rect().has_point(_cursor.position)
-		card.add_theme_stylebox_override("panel", card_style_active if active else card_style)
-		card.modulate = Color.WHITE if active else DIM
-		if active:
-			_hovered = i
+	_hovered = _answers.point_at(_cursor.position)
 
 
 func _slide(progress: float) -> void:
