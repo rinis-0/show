@@ -1,4 +1,4 @@
-[gd_scene load_steps=43 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/studio_whitebox.tscn" id="location"]
 [ext_resource type="Script" path="res://scripts/retro_viewport.gd" id="retro_viewport"]
@@ -14,7 +14,6 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/hum.ogg" id="sound_hum"]
 [ext_resource type="AudioStream" path="res://assets/sounds/applause.ogg" id="sound_applause"]
 [ext_resource type="AudioStream" path="res://assets/sounds/laughter.ogg" id="sound_laughter"]
-[ext_resource type="AudioStream" path="res://assets/sounds/news_sting.ogg" id="sound_news_sting"]
 [ext_resource type="Script" path="res://scripts/broadcast_intro.gd" id="intro"]
 [ext_resource type="PackedScene" path="res://scenes/host.tscn" id="host"]
 [ext_resource type="PackedScene" path="res://scenes/broadcast_ui.tscn" id="broadcast_ui"]
@@ -227,10 +226,6 @@ metadata/level = -9.0
 stream = ExtResource("sound_laughter")
 metadata/level = -8.0
 
-[node name="NewsSting" type="AudioStreamPlayer" parent="Screen/World/OnAir/Sounds"]
-stream = ExtResource("sound_news_sting")
-metadata/level = -9.0
-
 [node name="Intro" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("on_air")]
 script = ExtResource("intro")
 speech_file = "res://dialogue/act1_intro.json"
@@ -368,6 +363,11 @@ stream = ExtResource("studio_theme")
 bus = &"Music"
 script = ExtResource("music")
 
+[node name="Cue" type="AudioStreamPlayer" parent="Music"]
+process_mode = 1
+volume_db = -10.0
+bus = &"Music"
+
 [node name="BroadcastUI" parent="." instance=ExtResource("broadcast_ui")]
 
 [node name="PrompterUI" parent="." instance=ExtResource("prompter_ui")]
@@ -377,7 +377,9 @@ visible = false
 
 [node name="PauseMenu" parent="." instance=ExtResource("pause_menu")]
 
+[connection signal="cue_requested" from="Screen/World/Intro" to="Music" method="play_cue"]
 [connection signal="finished" from="Screen/World/Intro" to="." method="_on_intro_finished"]
+[connection signal="cue_requested" from="Screen/World/Broadcast" to="Music" method="play_cue"]
 [connection signal="finished" from="Screen/World/Broadcast" to="." method="_on_broadcast_finished"]
 [connection signal="remark_requested" from="Screen/World/Objects/Operator" to="InteractionUI" method="show_remark"]
 [connection signal="stand_requested" from="Screen/World/Location/Player" to="." method="_on_player_stand_requested"]

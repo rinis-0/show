@@ -6,6 +6,7 @@ extends Node3D
 
 ## What the host said at every choice, in order: "read", "joke" or "snap".
 signal finished(said: Array[String])
+signal cue_requested(stream: AudioStream)
 
 ## {"fragment": [{"prompter": "...", "takes": [{...}, {...}]}], "jam": [...], "ending": [...],
 ## "reaction": {"snap": [...], "joke": [...], "read": [...], "after": [...]}}
@@ -22,6 +23,9 @@ const TAKE_VIEW: Array[float] = [20.0, 17.5]
 const FIRST_LOOK := 42.0
 const OPERATOR := 30.0
 const OWN_EYES := 60.0
+const NEWS := preload("res://assets/music/broadcast/04_news.wav")
+const JAM := preload("res://assets/music/broadcast/05_jam.wav")
+const OFF_AIR := preload("res://assets/music/broadcast/06_off_air.wav")
 const SPEECH_HINT := "[E] дальше     [Esc] меню"
 const CHOICE_HINT := "Мышь: выбрать ответ     Клик или [E]: сказать"
 
@@ -43,10 +47,13 @@ func play() -> void:
 	on_air.show_desk(TAKE_VIEW[0])
 	ui.show_hint(SPEECH_HINT)
 	prompter.open()
+	cue_requested.emit(NEWS)
 	await _wait(1.2)
 	for take in TAKES:
 		if take > 0:
 			prompter.jam()
+			cue_requested.emit(JAM)
+			await _wait(JAM.get_length())
 			await _say(_script.get("jam", []))
 			on_air.show_desk(TAKE_VIEW[take])
 		for beat: Dictionary in _script.get("fragment", []):
@@ -79,6 +86,7 @@ func _play_beat(beat: Dictionary, take: int) -> void:
 
 ## The show is over: from here on the player looks out of the host again.
 func _open_eyes() -> void:
+	cue_requested.emit(OFF_AIR)
 	ui.fade(true, 0.25)
 	await _wait(0.5)
 	on_air.stop()
