@@ -11,7 +11,7 @@ var _tilt := 0.0
 var _time := 0.0
 var _energy := 0.0
 
-@onready var _head: Node3D = $Model/head_pivot
+@onready var _head: Node3D = $Head
 
 
 ## Elbows on the desk, the script in both hands, the head a little to one side.
@@ -29,7 +29,7 @@ func _process(delta: float) -> void:
 	_energy = move_toward(_energy, 1.0 if talking else 0.0, delta * 4.0)
 	# Small nods while talking, almost still while silent.
 	_head.rotation_degrees = Vector3(
-		sin(_time * 5.1) * 2.2 * _energy + sin(_time * 0.9) * 0.6 + _tilt * 3.0,
-		sin(_time * 1.3) * 5.0 * _energy,
-		sin(_time * 2.3) * 1.6 * _energy + _tilt * 5.0)
+		sin(_time * 5.1) * 2.2 * _energy + sin(_time * 0.9) * 0.6 + _tilt * 1.5,
+		sin(_time * 1.3) * 5.0 * _energy + _tilt * 7.0,
+		sin(_time * 2.3) * 1.6 * _energy - _tilt * 9.0)
 	_head.scale.y = 1.0 + absf(sin(_time * 11.0)) * 0.025 * _energy
