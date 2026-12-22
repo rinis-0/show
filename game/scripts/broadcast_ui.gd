@@ -1,32 +1,70 @@
 class_name BroadcastUI
 extends ScaledLayer
-## What is drawn over the studio camera picture: the viewfinder, the speech and the fade.
+## What is drawn over the broadcast: the viewfinder, the speech and the fade.
+## E finishes the current line, then goes to the next one.
+
+## All letters of the current line are on screen.
+signal line_spoken
+
+@export var letters_per_second := 26.0
+## Pause after a finished line, plus a bit more for long lines.
+@export var line_pause := 1.1
+
+## Lines are passed over at once while this is on.
+var skipping := false
+
+var _speaking := false
+var _next := false
 
 @onready var viewfinder: Control = $Viewfinder
 @onready var _line: Label = $Text/Line
+@onready var _hint: Label = $Text/Hint
 @onready var _fade: ColorRect = $Fade
 
 
-func show_line(text: String) -> void:
-	_line.text = text
+func _input(event: InputEvent) -> void:
+	if _speaking and event.is_action_pressed("interact"):
+		_next = true
+		get_viewport().set_input_as_handled()
+
+
+## Types the line letter by letter and waits until it is over.
+func speak(line: String) -> void:
+	if skipping:
+		return
+	_speaking = true
+	_next = false
+	_line.text = line
 	_line.visible_characters = 0
 	_line.show()
-
-
-## Shows the first letters of the line. -1 shows all of it.
-func reveal(letters: int) -> void:
-	_line.visible_characters = letters
+	var shown := 0.0
+	while shown < line.length() and not _next and not skipping:
+		await get_tree().process_frame
+		shown += letters_per_second * get_process_delta_time()
+		_line.visible_characters = int(shown)
+	_line.visible_characters = -1
+	line_spoken.emit()
+	_next = false
+	var pause := line_pause + line.length() * 0.02
+	while pause > 0.0 and not _next and not skipping:
+		await get_tree().process_frame
+		pause -= get_process_delta_time()
+	_speaking = false
 
 
 func hide_line() -> void:
 	_line.hide()
 
 
+## The small line about the keys at the bottom of the screen.
+func show_hint(text: String) -> void:
+	_hint.text = text
+
+
 func fade(to_black: bool, time: float) -> void:
 	create_tween().tween_property(_fade, "color:a", 1.0 if to_black else 0.0, time)
 
 
-## Leaves only the fade, for the moment when the player gets control.
-func hide_camera_picture() -> void:
+## From here on the picture is what the host sees, not what the camera sees.
+func hide_viewfinder() -> void:
 	viewfinder.hide()
-	$Text.hide()
