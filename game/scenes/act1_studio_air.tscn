@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/studio_whitebox.tscn" id="location"]
 [ext_resource type="Script" path="res://scripts/retro_viewport.gd" id="retro_viewport"]
@@ -15,6 +15,12 @@
 [ext_resource type="PackedScene" path="res://scenes/broadcast_ui.tscn" id="broadcast_ui"]
 [ext_resource type="PackedScene" path="res://assets/studio_test/studio_test.glb" id="studio_model"]
 [ext_resource type="Texture2D" path="res://assets/textures/suit.png" id="tex_suit"]
+
+[ext_resource type="Script" path="res://scripts/broadcast.gd" id="broadcast"]
+[ext_resource type="PackedScene" path="res://scenes/prompter_ui.tscn" id="prompter_ui"]
+[ext_resource type="PackedScene" path="res://scenes/operator.tscn" id="operator"]
+[ext_resource type="Script" path="res://scripts/music.gd" id="music"]
+[ext_resource type="AudioStream" path="res://assets/music/studio_theme.ogg" id="studio_theme"]
 
 [sub_resource type="ShaderMaterial" id="ScreenMaterial"]
 shader = ExtResource("screen")
@@ -53,6 +59,37 @@ size = Vector3(1.24, 0.84, 0.12)
 
 [sub_resource type="BoxShape3D" id="ExitReach"]
 size = Vector3(0.12, 2.1, 1.5)
+
+[sub_resource type="CylinderShape3D" id="OperatorReach"]
+height = 1.8
+radius = 0.32
+
+[sub_resource type="StandardMaterial3D" id="PrompterGlass"]
+albedo_color = Color(0.05, 0.08, 0.09, 1)
+emission_enabled = true
+emission = Color(0.3, 0.5, 0.5, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="TallyRed"]
+albedo_color = Color(0.3, 0.03, 0.02, 1)
+emission_enabled = true
+emission = Color(1, 0.16, 0.1, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="BoxMesh" id="TallyMesh"]
+material = SubResource("TallyRed")
+size = Vector3(0.05, 0.04, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="PrompterPlastic"]
+albedo_color = Color(0.06, 0.06, 0.07, 1)
+
+[sub_resource type="BoxMesh" id="PrompterFrameMesh"]
+material = SubResource("PrompterPlastic")
+size = Vector3(0.48, 0.42, 0.05)
+
+[sub_resource type="BoxMesh" id="TallyPostMesh"]
+material = SubResource("PrompterPlastic")
+size = Vector3(0.02, 0.12, 0.02)
 
 [node name="Act1StudioAir" type="Node"]
 script = ExtResource("episode")
@@ -106,6 +143,9 @@ visible = false
 [node name="Mic" parent="Screen/World/Location/Studio/Set"]
 visible = false
 
+[node name="Teleprompter" parent="Screen/World/Location/Studio/Camera1"]
+material = SubResource("PrompterGlass")
+
 [node name="SetModel" type="Node3D" parent="Screen/World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.2, -5)
 script = ExtResource("model_parts")
@@ -155,7 +195,46 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.18, -5.35)
 [node name="WallAim" type="Marker3D" parent="Screen/World/Intro"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45, 1.62, -6)
 
+[node name="Broadcast" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui", "prompter", "tally")]
+script = ExtResource("broadcast")
+script_file = "res://dialogue/act1_broadcast.json"
+ui = NodePath("../../../BroadcastUI")
+prompter = NodePath("../../../PrompterUI")
+tally = NodePath("Tally")
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Broadcast"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.3, 1.24, -5.35)
+fov = 42.0
+near = 0.05
+far = 40.0
+
+[node name="Tally" type="MeshInstance3D" parent="Screen/World/Broadcast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.55, -2.3)
+mesh = SubResource("TallyMesh")
+
+[node name="PrompterFrame" type="MeshInstance3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 0.9063, 0.4226, 0, -0.4226, 0.9063, 3.3, 1.3, -2.52)
+mesh = SubResource("PrompterFrameMesh")
+
+[node name="TallyPost" type="MeshInstance3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.48, -2.3)
+mesh = SubResource("TallyPostMesh")
+
+[node name="Operator" parent="Screen/World" instance=ExtResource("operator")]
+transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, 3.72, 0, -1.8)
+
 [node name="Objects" type="Node3D" parent="Screen/World"]
+
+[node name="Operator" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.72, 0.9, -1.8)
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_studio_remarks.json"
+key = "operator"
+prompt = "Поговорить с оператором"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Operator"]
+shape = SubResource("OperatorReach")
 
 [node name="ScriptSheet" type="Area3D" parent="Screen/World/Objects"]
 transform = Transform3D(-0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, -0.9903, 3.27, 0.768, -4.78)
@@ -226,11 +305,20 @@ prompt = "Выйти на улицу"
 [node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Exit"]
 shape = SubResource("ExitReach")
 
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("studio_theme")
+script = ExtResource("music")
+
 [node name="BroadcastUI" parent="." instance=ExtResource("broadcast_ui")]
+
+[node name="PrompterUI" parent="." instance=ExtResource("prompter_ui")]
+visible = false
 
 [node name="InteractionUI" parent="." instance=ExtResource("interaction_ui")]
 
 [connection signal="finished" from="Screen/World/Intro" to="." method="_on_intro_finished"]
+[connection signal="finished" from="Screen/World/Broadcast" to="." method="_on_broadcast_finished"]
+[connection signal="remark_requested" from="Screen/World/Objects/Operator" to="InteractionUI" method="show_remark"]
 [connection signal="stand_requested" from="Screen/World/Location/Player" to="." method="_on_player_stand_requested"]
 [connection signal="target_changed" from="Screen/World/Location/Player" to="InteractionUI" method="show_prompt"]
 [connection signal="read_requested" from="Screen/World/Objects/ScriptSheet" to="InteractionUI" method="open_text"]

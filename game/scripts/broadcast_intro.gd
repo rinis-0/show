@@ -2,23 +2,18 @@ class_name BroadcastIntro
 extends Node3D
 ## The opening of the game, seen through the studio camera: a slow zoom to the empty set,
 ## the host walks in, jokes in close-up, sits down and gets to the news.
-## E shows the next line at once, Esc skips the whole opening.
+## Esc skips the whole opening.
 
 signal finished
 
 ## {"off_screen": [...], "greeting": [...], "sitting": [...]}
 @export_file("*.json") var speech_file := ""
 @export var ui: BroadcastUI
-@export var letters_per_second := 26.0
-## Pause after a finished line, plus a bit more for long lines.
-@export var line_pause := 1.1
 
 const WIDE := 58.0
 const CLOSE := 11.5
 
 var _speech: Dictionary
-var _next := false
-var _skip := false
 var _aim := Vector3.ZERO
 var _time := 0.0
 
@@ -36,6 +31,7 @@ func _ready() -> void:
 		_speech = data
 	else:
 		push_error("Bad or missing speech: " + speech_file)
+	ui.line_spoken.connect(func() -> void: _host.talking = false)
 	_host.position = _offstage.position
 	_host.hide()
 	_aim = _wall.position + Vector3(-0.3, -0.35, 0.0)
@@ -52,11 +48,8 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("interact"):
-		_next = true
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("ui_cancel"):
-		_skip = true
+	if event.is_action_pressed("ui_cancel"):
+		ui.skipping = true
 		get_viewport().set_input_as_handled()
 
 
@@ -88,36 +81,23 @@ func _finish() -> void:
 	set_process(false)
 	set_process_input(false)
 	_host.hide()
-	ui.hide_camera_picture()
+	ui.skipping = false
+	ui.hide_viewfinder()
 	ui.fade(false, 0.8)
 	finished.emit()
 
 
 func _wait(seconds: float) -> void:
-	while seconds > 0.0 and not _skip:
+	while seconds > 0.0 and not ui.skipping:
 		await get_tree().process_frame
 		seconds -= get_process_delta_time()
 
 
 func _say(part: String) -> void:
 	for line: String in _speech.get(part, []):
-		if _skip:
-			break
-		ui.show_line(line)
 		_host.talking = part != "off_screen"
-		_next = false
-		var shown := 0.0
-		while shown < line.length() and not _next and not _skip:
-			await get_tree().process_frame
-			shown += letters_per_second * get_process_delta_time()
-			ui.reveal(int(shown))
-		ui.reveal(-1)
-		_host.talking = false
-		_next = false
-		var pause := line_pause + line.length() * 0.02
-		while pause > 0.0 and not _next and not _skip:
-			await get_tree().process_frame
-			pause -= get_process_delta_time()
+		await ui.speak(line)
+	_host.talking = false
 	ui.hide_line()
 
 

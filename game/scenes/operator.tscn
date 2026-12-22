@@ -1,0 +1,157 @@
+[gd_scene load_steps=25 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
+[ext_resource type="Texture2D" path="res://assets/textures/skin.png" id="tex_skin"]
+[ext_resource type="Texture2D" path="res://assets/textures/fabric.png" id="tex_cloth"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal_dark.png" id="tex_dark"]
+[ext_resource type="Texture2D" path="res://assets/textures/suit.png" id="tex_trousers"]
+
+[sub_resource type="ShaderMaterial" id="skin"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_skin")
+shader_parameter/pixelated = true
+shader_parameter/jitter = 0.1
+shader_parameter/world_tiles = 4.0
+
+[sub_resource type="ShaderMaterial" id="cloth"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_cloth")
+shader_parameter/pixelated = true
+shader_parameter/jitter = 0.1
+shader_parameter/world_tiles = 2.0
+
+[sub_resource type="ShaderMaterial" id="dark"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_dark")
+shader_parameter/pixelated = true
+shader_parameter/jitter = 0.1
+shader_parameter/world_tiles = 2.0
+
+[sub_resource type="ShaderMaterial" id="trousers"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_trousers")
+shader_parameter/pixelated = true
+shader_parameter/jitter = 0.1
+shader_parameter/world_tiles = 2.0
+
+[sub_resource type="BoxMesh" id="LegsMesh"]
+material = SubResource("trousers")
+size = Vector3(0.3, 0.84, 0.2)
+
+[sub_resource type="BoxMesh" id="TorsoMesh"]
+material = SubResource("cloth")
+size = Vector3(0.44, 0.6, 0.24)
+
+[sub_resource type="BoxMesh" id="NeckMesh"]
+material = SubResource("skin")
+size = Vector3(0.11, 0.1, 0.11)
+
+[sub_resource type="BoxMesh" id="HeadMesh"]
+material = SubResource("skin")
+size = Vector3(0.19, 0.24, 0.21)
+
+[sub_resource type="BoxMesh" id="NoseMesh"]
+material = SubResource("skin")
+size = Vector3(0.035, 0.06, 0.03)
+
+[sub_resource type="BoxMesh" id="EyeLMesh"]
+material = SubResource("dark")
+size = Vector3(0.03, 0.012, 0.004)
+
+[sub_resource type="BoxMesh" id="EyeRMesh"]
+material = SubResource("dark")
+size = Vector3(0.03, 0.012, 0.004)
+
+[sub_resource type="BoxMesh" id="MouthMesh"]
+material = SubResource("dark")
+size = Vector3(0.06, 0.008, 0.004)
+
+[sub_resource type="BoxMesh" id="CapMesh"]
+material = SubResource("trousers")
+size = Vector3(0.2, 0.06, 0.22)
+
+[sub_resource type="BoxMesh" id="VisorMesh"]
+material = SubResource("trousers")
+size = Vector3(0.17, 0.014, 0.09)
+
+[sub_resource type="BoxMesh" id="PhoneLMesh"]
+material = SubResource("dark")
+size = Vector3(0.04, 0.09, 0.08)
+
+[sub_resource type="BoxMesh" id="PhoneRMesh"]
+material = SubResource("dark")
+size = Vector3(0.04, 0.09, 0.08)
+
+[sub_resource type="BoxMesh" id="ArmLMesh"]
+material = SubResource("cloth")
+size = Vector3(0.1, 0.46, 0.12)
+
+[sub_resource type="BoxMesh" id="ArmRMesh"]
+material = SubResource("cloth")
+size = Vector3(0.1, 0.46, 0.12)
+
+[sub_resource type="CapsuleShape3D" id="BodyShape"]
+radius = 0.22
+height = 1.75
+
+[node name="Operator" type="StaticBody3D"]
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
+shape = SubResource("BodyShape")
+
+[node name="Legs" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0, -0.0, 0, 0.0, 1.0, 0, 0.42, 0)
+mesh = SubResource("LegsMesh")
+
+[node name="Torso" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0, -0.0, 0, 0.0, 1.0, 0, 1.12, 0)
+mesh = SubResource("TorsoMesh")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0, -0.0, 0, 0.0, 1.0, 0, 1.45, 0)
+mesh = SubResource("NeckMesh")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0, -0.0, 0, 0.0, 1.0, 0, 1.6, 0)
+mesh = SubResource("HeadMesh")
+
+[node name="Nose" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0, -0.0, 0, 0.0, 1.0, 0, 1.585, -0.115)
+mesh = SubResource("NoseMesh")
+
+[node name="EyeL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0, -0.0, 0, 0.0, 1.0, -0.045, 1.625, -0.106)
+mesh = SubResource("EyeLMesh")
+
+[node name="EyeR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0, -0.0, 0, 0.0, 1.0, 0.045, 1.625, -0.106)
+mesh = SubResource("EyeRMesh")
+
+[node name="Mouth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0, -0.0, 0, 0.0, 1.0, 0, 1.53, -0.106)
+mesh = SubResource("MouthMesh")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0, -0.0, 0, 0.0, 1.0, 0, 1.73, 0.005)
+mesh = SubResource("CapMesh")
+
+[node name="Visor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0, -0.0, 0, 0.0, 1.0, 0, 1.708, -0.14)
+mesh = SubResource("VisorMesh")
+
+[node name="PhoneL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0, -0.0, 0, 0.0, 1.0, -0.108, 1.6, 0)
+mesh = SubResource("PhoneLMesh")
+
+[node name="PhoneR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0, -0.0, 0, 0.0, 1.0, 0.108, 1.6, 0)
+mesh = SubResource("PhoneRMesh")
+
+[node name="ArmL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.8192, -0.5736, 0, 0.5736, 0.8192, -0.24, 1.16, -0.1)
+mesh = SubResource("ArmLMesh")
+
+[node name="ArmR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.8192, -0.5736, 0, 0.5736, 0.8192, 0.24, 1.16, -0.1)
+mesh = SubResource("ArmRMesh")

@@ -1,0 +1,206 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/prompter_ui.gd" id="ui"]
+
+[sub_resource type="StyleBoxFlat" id="Card"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.05, 0.05, 0.07, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.92, 0.84, 0.18)
+
+[sub_resource type="StyleBoxFlat" id="CardActive"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.13, 0.13, 0.17, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.92, 0.84, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="Glass"]
+bg_color = Color(0.03, 0.045, 0.05, 0.94)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.13, 0.13, 0.14, 1)
+
+[sub_resource type="StyleBoxFlat" id="CursorRing"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.97, 0.88, 1)
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 3
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="LabelSettings" id="PrompterText"]
+line_spacing = 4.0
+font_size = 29
+font_color = Color(0.86, 0.96, 0.93, 1)
+
+[node name="PrompterUI" type="CanvasLayer"]
+script = ExtResource("ui")
+card_style = SubResource("Card")
+card_style_active = SubResource("CardActive")
+
+[node name="View" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+
+[node name="Prompter" type="Panel" parent="View"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -330.0
+offset_top = 22.0
+offset_right = 330.0
+offset_bottom = 190.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Glass")
+
+[node name="Screen" type="Control" parent="View/Prompter"]
+clip_contents = true
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 26.0
+offset_top = 8.0
+offset_right = -26.0
+offset_bottom = -12.0
+mouse_filter = 2
+
+[node name="Text" type="Label" parent="View/Prompter/Screen"]
+layout_mode = 0
+offset_right = 608.0
+offset_bottom = 40.0
+label_settings = SubResource("PrompterText")
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="TimeLeft" type="ColorRect" parent="View/Prompter"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -10.0
+offset_right = -6.0
+offset_bottom = -6.0
+mouse_filter = 2
+color = Color(0.86, 0.96, 0.93, 0.75)
+
+[node name="Answers" type="HBoxContainer" parent="View"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -196.0
+offset_bottom = -72.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Read" type="PanelContainer" parent="View/Answers"]
+custom_minimum_size = Vector2(330, 118)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Card")
+
+[node name="Content" type="VBoxContainer" parent="View/Answers/Read"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Kind" type="Label" parent="View/Answers/Read/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.82, 0.86, 1)
+theme_override_font_sizes/font_size = 15
+text = "ЗАЧИТАТЬ"
+
+[node name="Line" type="Label" parent="View/Answers/Read/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 19
+text = "Так, как написано на суфлере."
+autowrap_mode = 2
+
+[node name="Joke" type="PanelContainer" parent="View/Answers"]
+custom_minimum_size = Vector2(330, 118)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Card")
+
+[node name="Content" type="VBoxContainer" parent="View/Answers/Joke"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Kind" type="Label" parent="View/Answers/Joke/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.78, 0.45, 1)
+theme_override_font_sizes/font_size = 15
+text = "СГЛАДИТЬ ШУТКОЙ"
+
+[node name="Line" type="Label" parent="View/Answers/Joke/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 19
+text = ""
+autowrap_mode = 2
+
+[node name="Snap" type="PanelContainer" parent="View/Answers"]
+custom_minimum_size = Vector2(330, 118)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Card")
+
+[node name="Content" type="VBoxContainer" parent="View/Answers/Snap"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Kind" type="Label" parent="View/Answers/Snap/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.45, 0.38, 1)
+theme_override_font_sizes/font_size = 15
+text = "СОРВАТЬСЯ"
+
+[node name="Line" type="Label" parent="View/Answers/Snap/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 19
+text = ""
+autowrap_mode = 2
+
+[node name="Cursor" type="Control" parent="View"]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Ring" type="Panel" parent="View/Cursor"]
+layout_mode = 0
+offset_left = -9.0
+offset_top = -9.0
+offset_right = 9.0
+offset_bottom = 9.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("CursorRing")
