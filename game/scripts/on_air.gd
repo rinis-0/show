@@ -3,6 +3,9 @@ extends Node3D
 ## The show as the audience sees it: the camera, the host, the lamps of the set and the canned sounds.
 ## The opening and the news both happen here.
 
+## Somebody begins to say a line: the name, or empty for the host. "-" when nobody talks.
+signal speaker_changed(who: String)
+
 @export var ui: BroadcastUI
 ## Off while the audience is watching: only the lamps of the set are left.
 @export var room_lights: Array[Light3D] = []
@@ -28,7 +31,7 @@ var _hushed := {}
 
 
 func _ready() -> void:
-	ui.line_spoken.connect(func() -> void: host.talking = false)
+	ui.line_spoken.connect(_on_line_spoken)
 
 
 ## A recorded show looks the same, but nothing is live.
@@ -57,8 +60,14 @@ func show_desk(view := "desk") -> void:
 ## The host says the line, or somebody else if the line begins with a name.
 func say(line: String) -> void:
 	host.talking = speaker_of(line) == "" and not ui.skipping
+	speaker_changed.emit("-" if ui.skipping else speaker_of(line))
 	await ui.speak(line)
+	_on_line_spoken()
+
+
+func _on_line_spoken() -> void:
 	host.talking = false
+	speaker_changed.emit("-")
 
 
 ## The host says what the player has just chosen. It is not written again.
