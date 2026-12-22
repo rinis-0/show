@@ -1,7 +1,8 @@
 class_name Broadcast
 extends Node3D
-## The news on air, seen by the host from the desk. The same fragment is read twice:
-## calm at first, then again under stress, when a third answer appears.
+## The news on air. The player sees the host through the studio camera and answers for him.
+## The same fragment is read twice: calm at first, then again under stress, when a third
+## answer appears. After the broadcast the picture is what the host himself sees.
 
 ## What the host said at every choice, in order: "read", "joke" or "snap".
 signal finished(said: Array[String])
@@ -11,11 +12,14 @@ signal finished(said: Array[String])
 @export_file("*.json") var script_file := ""
 @export var ui: BroadcastUI
 @export var prompter: PrompterUI
+@export var on_air: OnAir
 ## Lit while the studio is on air.
 @export var tally: Node3D
 
 const TAKES := 2
-const ON_AIR := 42.0
+## The camera comes closer when the same text is read again.
+const TAKE_VIEW: Array[float] = [20.0, 17.5]
+const FIRST_LOOK := 42.0
 const OPERATOR := 30.0
 const OWN_EYES := 60.0
 const SPEECH_HINT := "[E] дальше     [Esc] меню"
@@ -36,8 +40,7 @@ func _ready() -> void:
 
 
 func play() -> void:
-	_camera.fov = ON_AIR
-	_camera.make_current()
+	on_air.show_desk(TAKE_VIEW[0])
 	ui.show_hint(SPEECH_HINT)
 	prompter.open()
 	await _wait(1.2)
@@ -45,12 +48,12 @@ func play() -> void:
 		if take > 0:
 			prompter.jam()
 			await _say(_script.get("jam", []))
+			on_air.show_desk(TAKE_VIEW[take])
 		for beat: Dictionary in _script.get("fragment", []):
 			await _play_beat(beat, take)
 	prompter.close()
 	await _say(_script.get("ending", []))
-	tally.hide()
-	await _wait(0.8)
+	await _open_eyes()
 	await _react()
 	ui.show_hint("")
 	_look(OWN_EYES, 0.0, 1.0)
@@ -68,10 +71,22 @@ func _play_beat(beat: Dictionary, take: int) -> void:
 		ui.show_hint(SPEECH_HINT)
 		_said.append(kind)
 		line = answers.get(kind, line)
-	await ui.speak(line)
+	await on_air.say(line)
 	ui.hide_line()
 	# Nobody in the studio laughs. The silence after a joke is a part of it.
 	await _wait(0.5)
+
+
+## The show is over: from here on the player looks out of the host again.
+func _open_eyes() -> void:
+	ui.fade(true, 0.25)
+	await _wait(0.5)
+	on_air.stop()
+	tally.hide()
+	_camera.fov = FIRST_LOOK
+	_camera.make_current()
+	ui.fade(false, 0.9)
+	await _wait(0.9)
 
 
 ## The operator looks up from the camera and says what he thinks.
@@ -90,7 +105,7 @@ func _react() -> void:
 
 func _say(lines: Array) -> void:
 	for line: String in lines:
-		await ui.speak(line)
+		await on_air.say(line)
 	ui.hide_line()
 
 

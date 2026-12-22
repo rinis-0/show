@@ -1,4 +1,4 @@
-[gd_scene load_steps=61 format=3]
+[gd_scene load_steps=66 format=3]
 
 [ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
 [ext_resource type="Shader" path="res://assets/shaders/curtain.gdshader" id="cloth"]
@@ -84,7 +84,7 @@ radial_segments = 6
 rings = 1
 
 [sub_resource type="BoxShape3D" id="CurtainShape"]
-size = Vector3(5.6, 2.6, 0.12)
+size = Vector3(4.65, 2.6, 0.12)
 
 [sub_resource type="BoxMesh" id="SeatMesh"]
 material = SubResource("armchair")
@@ -232,6 +232,28 @@ size = Vector3(0.25, 0.014, 0.31)
 material = SubResource("paper")
 size = Vector3(0.24, 0.006, 0.3)
 
+[sub_resource type="StandardMaterial3D" id="black"]
+albedo_color = Color(0.022, 0.018, 0.026, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="DrapeSideMesh"]
+material = SubResource("black")
+size = Vector3(0.04, 2.95, 2.5)
+
+[sub_resource type="BoxMesh" id="DrapeBackMesh"]
+material = SubResource("black")
+size = Vector3(2.4, 2.95, 0.04)
+
+[sub_resource type="StandardMaterial3D" id="bulb"]
+albedo_color = Color(0.5, 0.25, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.5, 0.2, 1)
+emission_energy_multiplier = 1.4
+
+[sub_resource type="BoxMesh" id="BulbMesh"]
+material = SubResource("bulb")
+size = Vector3(0.07, 0.05, 0.05)
+
 [node name="CurtainSet" type="Node3D"]
 
 [node name="Curtains" type="StaticBody3D" parent="."]
@@ -241,12 +263,12 @@ transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.3, 2.68, -0.04)
 mesh = SubResource("RailMesh")
 
 [node name="Curtain1" type="MeshInstance3D" parent="Curtains"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 2.68, -0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 2.68, -0.04)
 material_override = SubResource("curtain")
 script = ExtResource("curtain")
-width = 1.2
+width = 0.28
 height = 2.64
-folds = 8
+folds = 4
 slipped = 0
 variant = 3
 
@@ -291,11 +313,11 @@ slipped = 0.14
 variant = 7
 
 [node name="Shape" type="CollisionShape3D" parent="Curtains"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 1.3, -0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.3, -0.04)
 shape = SubResource("CurtainShape")
 
 [node name="Armchair" type="StaticBody3D" parent="."]
-transform = Transform3D(0.9613, 0, 0.2756, 0, 1, 0, -0.2756, 0, 0.9613, -2.3, 0, 0.8)
+transform = Transform3D(0.9613, 0, 0.2756, 0, 1, 0, -0.2756, 0, 0.9613, -2.75, 0, 2.7)
 
 [node name="Seat" type="MeshInstance3D" parent="Armchair"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0.03)
@@ -326,7 +348,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.04)
 shape = SubResource("ArmchairShape")
 
 [node name="PlantTable" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.92, 0, 0.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.95, 0, 1.95)
 
 [node name="TableTop" type="MeshInstance3D" parent="PlantTable"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
@@ -487,3 +509,17 @@ radii = PackedFloat32Array(0.03, 0.03)
 sides = 5
 up = Vector3(0, 0, 1)
 thickness = 1.0
+
+[node name="Backstage" type="Node3D" parent="."]
+
+[node name="DrapeSide" type="MeshInstance3D" parent="Backstage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.27, 1.5, 0.15)
+mesh = SubResource("DrapeSideMesh")
+
+[node name="DrapeBack" type="MeshInstance3D" parent="Backstage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 1.5, -0.88)
+mesh = SubResource("DrapeBackMesh")
+
+[node name="Bulb" type="MeshInstance3D" parent="Backstage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.72, 1.72, -0.84)
+mesh = SubResource("BulbMesh")
