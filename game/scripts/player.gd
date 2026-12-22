@@ -83,6 +83,13 @@ func look_through_own_eyes() -> void:
 	$Head/Camera.make_current()
 
 
+## Turns the eyes to a point at once.
+func look_at_point(point: Vector3) -> void:
+	var to := point - _head.global_position
+	rotation = Vector3(0.0, atan2(-to.x, -to.z), 0.0)
+	_head.rotation.x = atan2(to.y, Vector2(to.x, to.z).length())
+
+
 func stand(place: Node3D) -> void:
 	_sitting = false
 	global_position = place.global_position

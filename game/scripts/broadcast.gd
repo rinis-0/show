@@ -1,38 +1,64 @@
 class_name Broadcast
 extends Node3D
-## The news on air. The player sees the host through the studio camera and answers for him.
-## The same fragment is read twice: calm at first, then again under stress, when a third
-## answer appears. After the broadcast the picture is what the host himself sees.
+## The first show, step by step from a data file. The player sees the host through the studio
+## camera and answers for him. While a report runs and after the show the picture is what
+## the host himself sees.
 
-## What the host said at every choice, in order: "read", "joke" or "snap".
+## How the host dealt with the doubtful texts, in order: "read", "joke" or "snap".
 signal finished(said: Array[String])
-signal cue_requested(stream: AudioStream)
+signal music_requested(part: AudioStream)
+## 0 is as usual, less is quieter.
+signal music_level_requested(db: float)
 
-## {"fragment": [{"prompter": "...", "takes": [{...}, {...}]}], "jam": [...], "ending": [...],
-## "reaction": {"snap": [...], "joke": [...], "read": [...], "after": [...]}}
+## {"show": [step, ...], "after": {"start": [...], "read": [...], "joke": [...], "snap": [...], "end": [...]}}
+## A step may have, in the order they happen: "music", "silence" instead of it, "title" over the picture, "view" of the
+## camera, "photo" with its "place", "caption" and "sound" of the audience, "look_up" of the host,
+## "line" (and "loud"), "seconds" of waiting, "choice", "report" with "backstage", "credits".
+## In a recording the answers are heard as "aired", or as they were on the card. "aired" of a choice is
+## what the host says before he answers. "report_rest" was on air while the host had his coffee.
 @export_file("*.json") var script_file := ""
 @export var ui: BroadcastUI
 @export var prompter: PrompterUI
 @export var on_air: OnAir
-## Lit while the studio is on air.
+@export var fair: FairReport
+## Lit while the camera is on.
 @export var tally: Node3D
+## Goes up to the eyes for a sip. All parts share one origin.
+@export var mug: Array[Node3D] = []
 
-const TAKES := 2
-## The camera comes closer when the same text is read again.
-const TAKE_VIEW: Array[float] = [20.0, 17.5]
 const FIRST_LOOK := 42.0
 const OPERATOR := 30.0
+const RELAXED := 46.0
 const OWN_EYES := 60.0
-const NEWS := preload("res://assets/music/broadcast/04_news.wav")
-const JAM := preload("res://assets/music/broadcast/05_jam.wav")
+const MUSIC := {
+	"news": preload("res://assets/music/show/news.ogg"),
+	"quiz": preload("res://assets/music/show/quiz.ogg"),
+	"fair": preload("res://assets/music/show/fair.ogg"),
+	"pigeons": preload("res://assets/music/show/pigeons.ogg"),
+	"finale": preload("res://assets/music/show/finale.ogg"),
+}
+## The music of the report from the monitor in the studio.
+const FROM_MONITOR := -9.0
+const NO_MUSIC := -60.0
 const OFF_AIR := preload("res://assets/music/broadcast/06_off_air.wav")
+const PHOTOS := "res://assets/photos/%s.png"
 const SPEECH_HINT := "[E] дальше     [Esc] меню"
 const CHOICE_HINT := "Мышь: выбрать ответ     Клик или [E]: сказать"
+## Only these answers tell how the host copes.
+const COPING: Array[String] = ["read", "joke", "snap"]
+## The mug stands here, from its own origin, and comes to the mouth in the space of the camera.
+const MUG := Vector3(-0.36, 0.05, 0.12)
+const SIP := Vector3(0.05, -0.1, -0.2)
 
 var _script: Dictionary
 var _said: Array[String] = []
+## Numbers of all answers, for the recording.
+var _answers: Array[int] = []
+var _recorded := false
+var _replayed := 0
 
 @onready var _camera: Camera3D = $Camera
+@onready var _seat := _camera.position
 
 
 func _ready() -> void:
@@ -44,71 +70,169 @@ func _ready() -> void:
 
 
 func play() -> void:
-	on_air.show_desk(TAKE_VIEW[0])
+	on_air.show_desk()
 	ui.show_hint(SPEECH_HINT)
-	prompter.open()
-	cue_requested.emit(NEWS)
-	await _wait(1.2)
-	for take in TAKES:
-		if take > 0:
-			prompter.jam()
-			cue_requested.emit(JAM)
-			await _wait(JAM.get_length())
-			await _say(_script.get("jam", []))
-			on_air.show_desk(TAKE_VIEW[take])
-		for beat: Dictionary in _script.get("fragment", []):
-			await _play_beat(beat, take)
-	prompter.close()
-	await _say(_script.get("ending", []))
+	await _play_steps(_script.get("show", []))
 	await _open_eyes()
-	await _react()
+	await _after_show()
 	ui.show_hint("")
 	_look(OWN_EYES, 0.0, 1.0)
 	await _wait(1.0)
 	finished.emit(_said)
 
 
-func _play_beat(beat: Dictionary, take: int) -> void:
-	var line: String = beat["prompter"]
-	prompter.show_text(line)
-	if beat.has("takes"):
-		var answers: Dictionary = beat["takes"][take]
-		ui.show_hint(CHOICE_HINT)
-		var kind: String = await prompter.choose(answers)
-		ui.show_hint(SPEECH_HINT)
-		_said.append(kind)
-		line = answers.get(kind, line)
-	await on_air.say(line)
+## The show as it went on air, with the answers of the player. Stops when the UI skips.
+func play_recording() -> void:
+	_recorded = true
+	_replayed = 0
+	on_air.show_desk()
+	await _play_steps(_script.get("show", []))
+	on_air.host.look_up(false)
+	_recorded = false
+
+
+func _play_steps(steps: Array) -> void:
+	for step: Dictionary in steps:
+		if ui.skipping:
+			return
+		await _play_step(step)
+
+
+func _play_step(step: Dictionary) -> void:
+	if step.has("music"):
+		music_requested.emit(MUSIC[step["music"]])
+	if step.has("silence"):
+		music_level_requested.emit(NO_MUSIC if step["silence"] else 0.0)
+	ui.show_title(step.get("title", ""))
+	if step.has("view"):
+		on_air.show_desk(step["view"])
+	if step.has("photo"):
+		var photo: String = step["photo"]
+		ui.show_photo(load(PHOTOS % photo) if photo != "" else null, step.get("place", ""))
+	ui.show_caption(step.get("caption", ""))
+	if step.has("sound"):
+		on_air.sound(step["sound"])
+	on_air.host.look_up(step.get("look_up", false))
+	if step.has("line"):
+		on_air.host.loud = step.get("loud", false)
+		await on_air.say(step["line"])
+		on_air.host.loud = false
+	if step.has("seconds"):
+		await ui.wait(step["seconds"])
 	ui.hide_line()
-	# Nobody in the studio laughs. The silence after a joke is a part of it.
-	await _wait(0.5)
+	if step.has("choice"):
+		await _ask(step["choice"])
+	if step.has("report"):
+		music_requested.emit(MUSIC["fair"])
+		if _recorded:
+			await _show_report(step["report"] + step.get("report_rest", []))
+			on_air.start(true)
+			on_air.show_desk()
+		else:
+			await _run_report(step["report"], step["backstage"])
+	if step.has("credits"):
+		await ui.roll_credits(step["credits"])
+	if step.has("sound"):
+		on_air.hush(step["sound"], 2.0)
+
+
+func _ask(choice: Dictionary) -> void:
+	if _recorded:
+		await _repeat_answer(choice)
+		return
+	ui.show_hint(CHOICE_HINT)
+	var index: int = await prompter.choose(choice)
+	ui.show_hint(SPEECH_HINT)
+	_answers.append(index)
+	if index == PrompterUI.LATE:
+		await _play_steps(choice.get("late", []))
+		return
+	var answer: Dictionary = choice["answers"][index]
+	if COPING.has(answer["kind"]):
+		_said.append(answer["kind"])
+	await on_air.say_chosen(answer["text"])
+	await _play_steps(answer.get("then", []))
+
+
+func _repeat_answer(choice: Dictionary) -> void:
+	var index := _answers[_replayed]
+	_replayed += 1
+	for line: String in choice.get("aired", []):
+		await on_air.say(line)
+	if index == PrompterUI.LATE:
+		await ui.wait(1.0)
+		ui.hide_line()
+		await _play_steps(choice.get("late", []))
+		return
+	var answer: Dictionary = choice["answers"][index]
+	await on_air.say(answer.get("aired", answer["text"]))
+	ui.hide_line()
+	await _play_steps(answer.get("then", []))
+
+
+func _show_report(lines: Array) -> void:
+	await fair.play(lines)
+	fair.stop()
+
+
+## The audience watches a recorded report, and the studio has a minute for itself.
+func _run_report(lines: Array, backstage: Array) -> void:
+	await _show_report(lines)
+	music_level_requested.emit(FROM_MONITOR)
+	_show_own_eyes()
+	_camera.fov = OWN_EYES
+	# Leans back in the chair.
+	_lean(Vector3(0.0, -0.05, -0.12), 7.0, 1.4)
+	for step: Dictionary in backstage:
+		match step.get("do", ""):
+			"sip":
+				await _sip()
+			"look":
+				_look(RELAXED, 4.5, 1.6)
+			"sit_up":
+				_lean(Vector3.ZERO, 3.0, 0.7)
+		if step.has("line"):
+			await on_air.say(step["line"])
+		ui.hide_line()
+		if step.has("seconds"):
+			await ui.wait(step["seconds"])
+	# The professional smile is back at once.
+	on_air.start()
+	on_air.show_desk()
+	tally.show()
+	await ui.wait(0.8)
 
 
 ## The show is over: from here on the player looks out of the host again.
 func _open_eyes() -> void:
-	cue_requested.emit(OFF_AIR)
 	ui.fade(true, 0.25)
-	await _wait(0.5)
-	on_air.stop()
-	tally.hide()
+	await _wait(0.4)
+	# The music breaks off.
+	music_requested.emit(OFF_AIR)
+	_show_own_eyes()
+	on_air.sound("Hum")
+	_lean(Vector3.ZERO, 0.0, 0.01)
 	_camera.fov = FIRST_LOOK
-	_camera.make_current()
 	ui.fade(false, 0.9)
 	await _wait(0.9)
 
 
+func _show_own_eyes() -> void:
+	on_air.stop()
+	tally.hide()
+	_camera.make_current()
+
+
 ## The operator looks up from the camera and says what he thinks.
-func _react() -> void:
-	var reaction: Dictionary = _script.get("reaction", {})
-	var mood := "read"
-	if _said.has("snap"):
-		mood = "snap"
-	elif _said.has("joke"):
-		mood = "joke"
+func _after_show() -> void:
+	var after: Dictionary = _script.get("after", {})
 	_look(OPERATOR, 4.5, 1.6)
-	await _wait(0.8)
-	await _say(reaction.get(mood, []))
-	await _say(reaction.get("after", []))
+	await _wait(0.6)
+	await _say(after.get("start", []))
+	await _say(after.get(_said.back() if not _said.is_empty() else "read", []))
+	await _say(after.get("end", []))
+	# Nobody answers.
+	await ui.wait(1.6)
 
 
 func _say(lines: Array) -> void:
@@ -117,9 +241,34 @@ func _say(lines: Array) -> void:
 	ui.hide_line()
 
 
+func _sip() -> void:
+	await _wait(0.9)
+	var mouth := _camera.global_transform * SIP
+	var home: Vector3 = mug[0].global_position + MUG
+	await _move_mug(home, mouth, 0.0, -38.0, 0.9)
+	await _wait(0.7)
+	await _move_mug(mouth, home, -38.0, 0.0, 0.8)
+
+
+## Moves the middle of the mug and tips it over to the eyes.
+func _move_mug(from: Vector3, to: Vector3, tip_from: float, tip_to: float, time: float) -> void:
+	var move := func(done: float) -> void:
+		var turn := Basis(Vector3.RIGHT, deg_to_rad(lerpf(tip_from, tip_to, done)))
+		var at := from.lerp(to, done) + Vector3.UP * sin(done * PI) * 0.04
+		for part in mug:
+			part.global_transform = Transform3D(turn, at - turn * MUG)
+	await create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).tween_method(move, 0.0, 1.0, time).finished
+
+
 func _look(fov: float, pitch: float, time: float) -> void:
 	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(_camera, "fov", fov, time)
+	tween.tween_property(_camera, "rotation_degrees:x", pitch, time)
+
+
+func _lean(by: Vector3, pitch: float, time: float) -> void:
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(_camera, "position", _seat + by, time)
 	tween.tween_property(_camera, "rotation_degrees:x", pitch, time)
 
 

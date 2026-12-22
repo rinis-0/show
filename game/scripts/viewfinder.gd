@@ -1,5 +1,6 @@
 extends Control
-## The show on an old TV set: the number of the channel and the sign that it is live.
+## The show on an old TV set: the number of the channel and the sign that it is live,
+## or the counter of the video recorder.
 
 const INK := Color(0.96, 0.86, 0.78, 0.92)
 const LIVE := Color(0.9, 0.2, 0.16)
@@ -7,6 +8,13 @@ const MARGIN := 34.0
 
 @export var channel := "86"
 @export var channel_font: Font
+
+## A tape is playing, so nothing is live.
+var recorded := false:
+	set(value):
+		if value and not recorded:
+			_time = 0.0
+		recorded = value
 
 var _time := 0.0
 
@@ -17,9 +25,14 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# Slow pulse, not a blink.
-	draw_circle(Vector2(MARGIN + 6, MARGIN + 11), 6.0, Color(LIVE, 0.75 + 0.25 * sin(_time * 2.0)))
-	_text(get_theme_default_font(), Vector2(MARGIN + 21, MARGIN + 18), "ПРЯМОЙ ЭФИР", HORIZONTAL_ALIGNMENT_LEFT, 18)
+	var sign_text := "ПРЯМОЙ ЭФИР"
+	if recorded:
+		sign_text = "ЗАПИСЬ  %02d:%02d" % [int(_time) / 60, int(_time) % 60]
+		draw_colored_polygon([Vector2(MARGIN, MARGIN + 4), Vector2(MARGIN + 13, MARGIN + 11), Vector2(MARGIN, MARGIN + 18)], INK)
+	else:
+		# Slow pulse, not a blink.
+		draw_circle(Vector2(MARGIN + 6, MARGIN + 11), 6.0, Color(LIVE, 0.75 + 0.25 * sin(_time * 2.0)))
+	_text(get_theme_default_font(), Vector2(MARGIN + 21, MARGIN + 18), sign_text, HORIZONTAL_ALIGNMENT_LEFT, 18)
 	_text(channel_font, Vector2(size.x - MARGIN - 200, MARGIN + 34), channel, HORIZONTAL_ALIGNMENT_RIGHT, 54)
 
 

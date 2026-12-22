@@ -1,0 +1,118 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/talk_ui.gd" id="ui"]
+
+[sub_resource type="StyleBoxFlat" id="Card"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.05, 0.05, 0.07, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.92, 0.84, 0.18)
+
+[sub_resource type="StyleBoxFlat" id="CardActive"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.13, 0.13, 0.17, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.92, 0.84, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="CursorRing"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.97, 0.88, 1)
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 3
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[node name="TalkUI" type="CanvasLayer"]
+script = ExtResource("ui")
+card_style = SubResource("Card")
+card_style_active = SubResource("CardActive")
+
+[node name="View" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+
+[node name="Answers" type="HBoxContainer" parent="View"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -170.0
+offset_bottom = -78.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="First" type="PanelContainer" parent="View/Answers"]
+custom_minimum_size = Vector2(350, 92)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Card")
+
+[node name="Line" type="Label" parent="View/Answers/First"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Second" type="PanelContainer" parent="View/Answers"]
+custom_minimum_size = Vector2(350, 92)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Card")
+
+[node name="Line" type="Label" parent="View/Answers/Second"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Third" type="PanelContainer" parent="View/Answers"]
+custom_minimum_size = Vector2(350, 92)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Card")
+
+[node name="Line" type="Label" parent="View/Answers/Third"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Cursor" type="Control" parent="View"]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Ring" type="Panel" parent="View/Cursor"]
+layout_mode = 0
+offset_left = -9.0
+offset_top = -9.0
+offset_right = 9.0
+offset_bottom = 9.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("CursorRing")
