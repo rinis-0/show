@@ -19,13 +19,14 @@ var holding := Thing.NOTHING:
 		$Grip.visible = value != Thing.NOTHING
 		$Grip/Mic.visible = value == Thing.MIC
 		$Grip/Zucchini.visible = value == Thing.ZUCCHINI
-		$ArmLeft/End/Hand.visible = value == Thing.NOTHING
+		_palm.visible = value == Thing.NOTHING
 ## Sits with an open newspaper.
 var reading := false:
 	set(value):
 		reading = value
 		$Paper.visible = value
 
+@onready var _palm: MeshInstance3D = $Model.find_child("ArmLeftPalm", true, false)
 @onready var _grip: Node3D = $Grip
 @onready var _paper: Node3D = $Paper
 
@@ -34,7 +35,7 @@ func _ready() -> void:
 	super()
 	_grip.position = HAND_DOWN
 	# The collar is almost flat on the coat: its shadow would be a black spot.
-	for part in $Model.get_children():
+	for part in $Model.find_children("*", "MeshInstance3D", true, false):
 		if part.name.contains("lapel") or part.name.contains("collar"):
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holding = Thing.NOTHING

@@ -1,5 +1,5 @@
 class_name Figure
-extends ModelParts
+extends RetroModel
 ## A person who walks and talks. The origin is at the base of the neck.
 ## Left and right are the sides of the picture, not of the person.
 
@@ -30,11 +30,15 @@ var _walking := false
 var _path: Array[Vector3] = []
 ## Counts double steps.
 var _walked := 0.0
+var _stride := 0.0
 var _facing := 0.0
 var _face: ShaderMaterial
 var _mouth_closed: Texture2D
 var _next_mouth := 0.0
 
+@onready var _rig: Skeleton3D = $Model.find_children("*", "Skeleton3D", true, false)[0]
+@onready var _head_bone := _rig.find_bone("Head")
+@onready var _spine := _rig.find_bone("Spine")
 @onready var _head: Node3D = $Head
 @onready var _arms: Array[Limb] = [$ArmLeft, $ArmRight]
 @onready var _legs: Array[Limb] = [$LegLeft, $LegRight]
@@ -42,6 +46,8 @@ var _next_mouth := 0.0
 
 func _ready() -> void:
 	super()
+	for limb: Limb in _arms + _legs:
+		limb.bind(_rig)
 	_face = material_named(head_material)
 	_mouth_closed = _face.get_shader_parameter("albedo_tex")
 
@@ -68,7 +74,22 @@ func _process(delta: float) -> void:
 	_energy = move_toward(_energy, 1.0 if talking else 0.0, delta * 4.0)
 	if _walking:
 		_walk(delta)
+	_stride = move_toward(_stride, 1.0 if _walking else 0.0, delta * 6.0)
+	if is_zero_approx(_stride):
+		_walked = 0.0
 	_move_mouth(delta)
+
+
+## A small breath and a counterturn of the chest on each step.
+func _pose_body() -> void:
+	var turn := sin(_walked * TAU) * 0.05 * _stride
+	var breath := sin(_time * 1.65) * 0.009
+	var spine := _rig.get_bone_global_rest(_spine)
+	spine.basis = Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, breath) * spine.basis
+	_rig.set_bone_global_pose(_spine, spine)
+	var head := _rig.get_bone_global_rest(_head_bone)
+	head.basis = _head.basis * head.basis
+	_rig.set_bone_global_pose(_head_bone, head)
 
 
 func _walk(delta: float) -> void:
@@ -78,14 +99,13 @@ func _walk(delta: float) -> void:
 		_path.pop_front()
 		if _path.is_empty():
 			_walking = false
-			_walked = 0.0
 			position = next
 			_stop()
 			arrived.emit()
 			return
 		position = next
 		_facing = _direction_to(_path[0])
-	position = next + Vector3.DOWN * 0.022 * absf(cos(_walked * TAU))
+	position = next + Vector3.DOWN * 0.022 * _stride * cos(_walked * TAU) ** 2
 
 
 ## What the person does at the end of the way.
@@ -98,7 +118,7 @@ func _move_legs() -> void:
 	var ankle := ankle_height - standing_height + ground
 	for i in 2:
 		var side := -stance if i == 0 else stance
-		if not _walking:
+		if is_zero_approx(_stride):
 			_legs[i].reach(Vector3(side, ankle, 0.02), Vector3.BACK)
 			_legs[i].turn_foot(0.0)
 			continue
@@ -108,12 +128,16 @@ func _move_legs() -> void:
 		if phase < 0.5:
 			# On the floor: goes back exactly as fast as the body goes forward.
 			foot.z = lerpf(step / 2.0, -step / 2.0, phase * 2.0)
-			pitch = lerpf(-0.3, 0.0, minf(phase * 8.0, 1.0))
+			pitch = -0.22 * (1.0 - smoothstep(0.0, 0.13, phase))
+			pitch += 0.48 * smoothstep(0.35, 0.5, phase)
+			foot.y += maxf(0.0, pitch) * 0.11
 		else:
 			var swing := phase * 2.0 - 1.0
 			foot.z = lerpf(-step / 2.0, step / 2.0, smoothstep(0.0, 1.0, swing))
-			foot.y += sin(swing * PI) * 0.09
-			pitch = lerpf(0.7, -0.3, swing)
+			foot.y += 0.053 * (1.0 - swing) + sin(swing * PI) * 0.066
+			pitch = lerpf(0.48, -0.22, smoothstep(0.06, 0.94, swing))
+		foot = Vector3(side, ankle, 0.02).lerp(foot, _stride)
+		pitch *= _stride
 		_legs[i].reach(foot, Vector3.BACK)
 		_legs[i].turn_foot(pitch)
 

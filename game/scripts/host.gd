@@ -35,6 +35,7 @@ func _ready() -> void:
 func place(at: Vector3, pose := Pose.WAIT) -> void:
 	_show_body(false)
 	_walking = false
+	_stride = 0.0
 	_pose = pose
 	_facing = 0.0
 	position = _on_floor(at)
@@ -46,6 +47,7 @@ func place(at: Vector3, pose := Pose.WAIT) -> void:
 func sit(at: Vector3) -> void:
 	_show_body(true)
 	_walking = false
+	_stride = 0.0
 	_facing = 0.0
 	position = at
 	_process(0.0)
@@ -62,8 +64,6 @@ func _show_body(seated: bool) -> void:
 	_seated = seated
 	_tilt = 1.0 if seated else 0.0
 	$DeskArms.visible = seated
-	for limb: Limb in _arms + _legs:
-		limb.visible = not seated
 
 
 func _process(delta: float) -> void:
@@ -75,9 +75,24 @@ func _process(delta: float) -> void:
 		sin(_time * 5.1) * 2.2 * _energy + sin(_time * 0.9) * 0.6 + _tilt * 1.5 - _raised,
 		sin(_time * 1.3) * 5.0 * _energy + _tilt * 7.0 - rad_to_deg(rotation.y) * 0.72,
 		sin(_time * 2.3) * 1.6 * _energy - _tilt * 9.0)
-	if not _seated:
+	_pose_body()
+	if _seated:
+		_read_script()
+	else:
 		_move_legs()
 		_move_arms(delta)
+
+
+## Keep both wrists on the paper while speaking.
+func _read_script() -> void:
+	$DeskArms.position.y = sin(_time * 2.4) * (0.002 + 0.005 * _energy)
+	for i in 2:
+		var side := -1.0 if i == 0 else 1.0
+		var wrist: Vector3 = $DeskArms.position + Vector3(side * 0.176, -0.36, 0.54)
+		_arms[i].reach(wrist, Vector3(side * 0.9, -1.0, -0.2))
+		_arms[i].turn_palm(Vector3(-side, 0.0, -0.4))
+		_legs[i].reach(Vector3(side * 0.115, -1.1, 0.37), Vector3.BACK)
+		_legs[i].turn_foot(0.0)
 
 
 ## Turns to the audience and waits.

@@ -29,11 +29,6 @@ var _feet: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _stood := Vector3.ZERO
 
 
-func _ready() -> void:
-	super()
-	$Lap.hide()
-
-
 ## The hand goes to the marker and stays with it, also when the marker moves. 0 is the hand on the left of the picture.
 func take(side: int, marker: Node3D, time := 0.7) -> void:
 	_taken[side] = marker
@@ -60,7 +55,6 @@ func sit_down(seat: Vector3, time := 1.1) -> void:
 	_seat = seat
 	for i in 2:
 		_feet[i] = global_transform * Vector3((-1 if i == 0 else 1) * stance, ankle_height - standing_height, 0.03)
-	$Lap.show()
 	await _smooth().tween_property(self, "_seated", 1.0, time).finished
 
 
@@ -68,7 +62,6 @@ func sit_down(seat: Vector3, time := 1.1) -> void:
 func stand_up(time := 0.9) -> void:
 	await _smooth().tween_property(self, "_seated", 0.0, time).finished
 	rotation.x = 0.0
-	$Lap.hide()
 
 
 func _smooth() -> Tween:
@@ -83,11 +76,12 @@ func _stop() -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	rotation.y = lerp_angle(rotation.y, _facing, 1.0 - exp(-6.0 * delta))
+	_move_head(delta)
+	_pose_body()
 	if _seated > 0.0:
 		_sit()
 	else:
 		_move_legs()
-	_move_head(delta)
 	_move_arms()
 
 
@@ -104,7 +98,7 @@ func _sit() -> void:
 
 func _move_arms() -> void:
 	# The arm goes against the leg of the same side.
-	var swing := cos((_walked + 0.5) * TAU) * 0.2 if _walking else 0.0
+	var swing := cos((_walked + 0.5) * TAU) * 0.2 * _stride
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
 		var pose := _pose_arm(i, side, swing)
@@ -119,7 +113,8 @@ func _move_arms() -> void:
 
 ## Where the hand is when it holds nothing, and where the elbow looks.
 func _pose_arm(_arm: int, side: float, swing: float) -> Array[Vector3]:
-	return [Vector3(free_hand.x * side, free_hand.y + absf(swing) * 0.15, free_hand.z + swing * -side),
+	var width := free_hand.x + 0.045 * _seated
+	return [Vector3(width * side, free_hand.y + absf(swing) * 0.15, free_hand.z + swing * -side),
 		Vector3(0.2 * side, 0.0, -1.0)]
 
 
