@@ -11,4 +11,4 @@ python studio_sounds.py ../../game/assets/sounds
 `hum.ogg` is a loop, keep `loop=true` in its import settings.
 
 `cafe_sounds.py` makes the air of the cafe (a fridge, a far kitchen, cars) in the same way.
-`cafe.ogg` is a loop too.
+`cafe.ogg` is a loop too. It also makes `bell.ogg`, the bell over the door.
