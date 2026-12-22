@@ -2,17 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/host.gd" id="host"]
 [ext_resource type="Script" path="res://scripts/limb.gd" id="limb"]
-[ext_resource type="Texture2D" path="res://assets/host_head/host_head_open.png" id="tex_open"]
-[ext_resource type="Texture2D" path="res://assets/host_head/host_head_wide.png" id="tex_wide"]
-[ext_resource type="Texture2D" path="res://assets/textures/metal_dark.png" id="tex_shoe"]
+[ext_resource type="Texture2D" path="res://assets/crew/anchor_open.png" id="tex_open"]
+[ext_resource type="Texture2D" path="res://assets/crew/anchor_wide.png" id="tex_wide"]
 [ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
 [ext_resource type="PackedScene" path="res://assets/crew/host.glb" id="model"]
-[ext_resource type="Texture2D" path="res://assets/textures/host_suit.png" id="tex_host_suit"]
-[ext_resource type="Texture2D" path="res://assets/textures/host_lapel.png" id="tex_host_lapel"]
-[ext_resource type="Texture2D" path="res://assets/textures/host_tie.png" id="tex_host_tie"]
-[ext_resource type="Texture2D" path="res://assets/textures/host_skin.png" id="tex_skin"]
-[ext_resource type="Texture2D" path="res://assets/host_head/host_head.png" id="tex_head"]
-[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="tex_paper"]
+[ext_resource type="Texture2D" path="res://assets/crew/anchor_suit.png" id="tex_host_suit"]
+[ext_resource type="Texture2D" path="res://assets/crew/anchor_face.png" id="tex_head"]
 [ext_resource type="Texture2D" path="res://assets/textures/host_sheet.png" id="tex_host_sheet"]
 
 [sub_resource type="ShaderMaterial" id="sheet"]
@@ -29,14 +24,14 @@ head_material = "host_head"
 mouth_open = ExtResource("tex_open")
 mouth_wide = ExtResource("tex_wide")
 textures = {
-"shirt": ExtResource("tex_paper"),
-"metal": ExtResource("tex_shoe"),
-"shoe": ExtResource("tex_shoe"),
+"shirt": ExtResource("tex_host_suit"),
+"metal": ExtResource("tex_host_suit"),
+"shoe": ExtResource("tex_host_suit"),
 "host_head": ExtResource("tex_head"),
-"lapel": ExtResource("tex_host_lapel"),
-"skin": ExtResource("tex_skin"),
+"lapel": ExtResource("tex_host_suit"),
+"skin": ExtResource("tex_host_suit"),
 "suit": ExtResource("tex_host_suit"),
-"tie": ExtResource("tex_host_tie")
+"tie": ExtResource("tex_host_suit")
 }
 
 [node name="Model" parent="." instance=ExtResource("model")]

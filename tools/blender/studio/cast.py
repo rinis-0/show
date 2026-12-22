@@ -19,7 +19,7 @@ from people import hand, Clay
 
 # Original body, face, neck pivot and model scale in the game.
 CAST = {
-    "host": ("studio_test/studio_test", "host_head/host_head", -.01, -.01, 1.15),
+    "host": ("studio_test/studio_test", "host_head/host_head", -.01, -.01, .99),
     "reporter": ("reporter/reporter_body", "reporter/reporter_head", .055, -.004, 1.06),
     "nina": ("people/nina_body", "people/nina_head", .05, -.002, 1.06),
     "waitress": ("people/waitress_body", "people/waitress_head", .056, -.002, 1.06),
@@ -83,6 +83,13 @@ def torso(rig, actor):
                     placket = .005 * np.exp(-((x+.017)/.009)**2)
                     fold = .003 * sin(45*h + 11*abs(x)) * np.exp(-((h+.44)/.12)**2)
                     v.co.y -= placket + fold
+        if actor == 'host' and o.name == 'neck':
+            # Extra rings follow the painted shadow just below the jaw.
+            for vertex in bm.verts:
+                vertex.co.x *= 1.12
+                if vertex.co.z > 0:
+                    vertex.co.z = .085
+            bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=3, use_grid_fill=True)
         bm.to_mesh(o.data)
         bm.free()
         o.data.shade_smooth()
@@ -110,10 +117,23 @@ def torso(rig, actor):
         if actor == 'reporter':
             o.data.materials[0] = material('reporter_head')
         o.scale *= scale
-        dy, dz = (.126, .012) if actor == 'host' else (.103, .008)
-        o.location += Vector((0, -z-dz, y+dy))
+        # Anchor the host at the neck, independent of the coat button depth.
+        if actor == 'host':
+            o.location += Vector((0, -CAST[actor][3]-.025, y+.131))
+        else:
+            o.location += Vector((0, -z-.008, y+.103))
         studio.only(o)
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        if actor == 'host' and o.name == 'hair':
+            for vertex in o.data.vertices:
+                if vertex.co.z > .19:
+                    vertex.co.z = .19 + (vertex.co.z - .19) * .85
+                if vertex.co.x < -.082:
+                    vertex.co.x = -.082 + (vertex.co.x + .082) * .45
+        if actor == 'host' and o.name == 'ears':
+            for vertex in o.data.vertices:
+                vertex.co.x *= .95
+                vertex.co.z -= .004
         rig.skin(o, ['Head'], np.ones((len(o.data.vertices), 1)))
 
 
@@ -175,9 +195,9 @@ def arms(rig, actor, name, sign):
     if host:
         rows = [(-.068,.022),(-.053,.055),(-.024,.075),(.02,.08),(.12,.073),
                 (.22,.064),(.242,.068),(.26,.061),(.282,.065),(.3,.062),(.327,.064),
-                (.343,.059),(.365,.063),(.43,.059),(.516,.052),(.533,.054),(.539,.05),
-                (.5395,.042),(.565,.039),(.57,.037)]
-        skin_limb(rig,name,rows,'suit','shirt',.539)
+                (.343,.059),(.365,.063),(.43,.059),(.534,.047),(.548,.049),(.553,.045),
+                (.5535,.036),(.565,.034),(.57,.033)]
+        skin_limb(rig,name,rows,'suit','shirt',.553)
     elif actor == 'waitress':
         rows = [(-.043,.022),(-.03,.047),(.005,.061),(.085,.066),(.154,.065),
                 (.168,.071),(.206,.073),(.213,.068),(.214,.046),(.241,.042),(.27,.04),
@@ -292,6 +312,9 @@ def build(actor):
     for side, sign in [('Left',-1),('Right',1)]:
         arms(rig,actor,'Arm'+side,sign)
         legs(rig,actor,'Leg'+side)
+    if host:
+        import host_uv
+        host_uv.apply()
     textures(actor)
     rig.o.data.display_type = 'STICK'
     rig.o.show_in_front = False
@@ -300,6 +323,8 @@ def build(actor):
         if area.type == 'VIEW_3D':
             space = area.spaces.active
             space.shading.color_type = 'TEXTURE'
+            if host:
+                space.shading.light = 'FLAT'
             space.shading.show_specular_highlight = False
             space.overlay.show_overlays = False
             space.region_3d.view_distance = 2.85
