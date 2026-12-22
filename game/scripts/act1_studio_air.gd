@@ -1,5 +1,5 @@
 extends Node
-## The first episode: the opening on air, the news with the choices of the host,
+## The first episode: the opening and the news on air, where the player answers for the host,
 ## then the player is free to walk around the studio.
 
 @onready var _player: Player = $Screen/World/Location/Player
@@ -17,6 +17,7 @@ func _ready() -> void:
 
 func _on_intro_finished() -> void:
 	_player.sit(_seat)
+	_music.stay_under_speech()
 	_broadcast.play()
 
 

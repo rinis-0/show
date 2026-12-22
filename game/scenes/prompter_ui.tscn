@@ -50,7 +50,7 @@ corner_radius_bottom_left = 9
 
 [sub_resource type="LabelSettings" id="PrompterText"]
 line_spacing = 4.0
-font_size = 29
+font_size = 24
 font_color = Color(0.86, 0.96, 0.93, 1)
 
 [node name="PrompterUI" type="CanvasLayer"]
@@ -67,12 +67,10 @@ mouse_filter = 2
 
 [node name="Prompter" type="Panel" parent="View"]
 layout_mode = 1
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -330.0
-offset_top = 22.0
-offset_right = 330.0
-offset_bottom = 190.0
+offset_left = 36.0
+offset_top = 92.0
+offset_right = 476.0
+offset_bottom = 262.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Glass")
 
@@ -89,7 +87,7 @@ mouse_filter = 2
 
 [node name="Text" type="Label" parent="View/Prompter/Screen"]
 layout_mode = 0
-offset_right = 608.0
+offset_right = 388.0
 offset_bottom = 40.0
 label_settings = SubResource("PrompterText")
 horizontal_alignment = 1

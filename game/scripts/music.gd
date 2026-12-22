@@ -11,8 +11,8 @@ const SILENCE_DB := -60.0
 
 func _ready() -> void:
 	volume_db = SILENCE_DB
+	# Silent at first: the opening has its own sounds.
 	play()
-	stay_under_speech(4.0)
 
 
 func stay_under_speech(time := 3.0) -> void:

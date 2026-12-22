@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=43 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/studio_whitebox.tscn" id="location"]
 [ext_resource type="Script" path="res://scripts/retro_viewport.gd" id="retro_viewport"]
@@ -9,6 +9,12 @@
 [ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
 [ext_resource type="Texture2D" path="res://assets/textures/script_page.png" id="tex_script_page"]
 [ext_resource type="Script" path="res://scripts/act1_studio_air.gd" id="episode"]
+[ext_resource type="Script" path="res://scripts/on_air.gd" id="on_air"]
+[ext_resource type="Script" path="res://scripts/tv_camera.gd" id="tv_camera"]
+[ext_resource type="AudioStream" path="res://assets/sounds/hum.ogg" id="sound_hum"]
+[ext_resource type="AudioStream" path="res://assets/sounds/applause.ogg" id="sound_applause"]
+[ext_resource type="AudioStream" path="res://assets/sounds/laughter.ogg" id="sound_laughter"]
+[ext_resource type="AudioStream" path="res://assets/sounds/news_sting.ogg" id="sound_news_sting"]
 [ext_resource type="Script" path="res://scripts/broadcast_intro.gd" id="intro"]
 [ext_resource type="PackedScene" path="res://scenes/host.tscn" id="host"]
 [ext_resource type="PackedScene" path="res://scenes/broadcast_ui.tscn" id="broadcast_ui"]
@@ -170,24 +176,26 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.3, 0, -5.35)
 [node name="BesideSeat" type="Marker3D" parent="Screen/World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 0, -5.45)
 
-[node name="Intro" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui", "room_lights", "behind_camera")]
-script = ExtResource("intro")
+[node name="OnAir" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui", "room_lights", "behind_camera")]
+script = ExtResource("on_air")
 ui = NodePath("../../../BroadcastUI")
 room_lights = [NodePath("../Location/Lights/SoftDirection"), NodePath("../Location/Lights/StudioTubeLight"), NodePath("../Location/Lights/StudioTubeLight2"), NodePath("../Location/Lights/SetSpot")]
-behind_camera = [NodePath("../Location/Studio/Camera1"), NodePath("../Operator"), NodePath("../PrompterFrame"), NodePath("../TallyPost"), NodePath("../Broadcast/Tally")]
-speech_file = "res://dialogue/act1_intro.json"
+behind_camera = [NodePath("../Location/Studio/Camera1"), NodePath("../Operator"), NodePath("../PrompterFrame"), NodePath("../TallyPost"), NodePath("../Broadcast/Tally"), NodePath("../Location/Studio/LampStand"), NodePath("../Location/Studio/LampStand2"), NodePath("../Location/Studio/WearAndTear/CeilingProp"), NodePath("../Location/Studio/WearAndTear/CeilingPropPlank"), NodePath("../CurtainSet/Armchair"), NodePath("../CurtainSet/PlantTable")]
 
-[node name="Camera" type="Camera3D" parent="Screen/World/Intro"]
+[node name="Camera" type="Camera3D" parent="Screen/World/OnAir"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 1.16, -1.6)
 environment = SubResource("OnAir")
 near = 0.05
 far = 30.0
+script = ExtResource("tv_camera")
 
-[node name="Host" parent="Screen/World/Intro" instance=ExtResource("host")]
+[node name="Host" parent="Screen/World/OnAir" instance=ExtResource("host")]
+visible = false
 
-[node name="Lights" type="Node3D" parent="Screen/World/Intro"]
+[node name="Lights" type="Node3D" parent="Screen/World/OnAir"]
+visible = false
 
-[node name="Key" type="SpotLight3D" parent="Screen/World/Intro/Lights"]
+[node name="Key" type="SpotLight3D" parent="Screen/World/OnAir/Lights"]
 transform = Transform3D(0.848, 0.1812, -0.498, 0, 0.9397, 0.342, 0.5299, -0.29, 0.7969, 1.7, 2.3, -2.75)
 light_color = Color(1, 0.74, 0.55, 1)
 light_energy = 2.0
@@ -196,23 +204,59 @@ shadow_bias = 0.08
 spot_range = 6.0
 spot_angle = 42.0
 
-[node name="Offstage" type="Marker3D" parent="Screen/World/Intro"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 1.55, -5.7)
+[node name="Entrance" type="SpotLight3D" parent="Screen/World/OnAir/Lights"]
+transform = Transform3D(0.9636, -0.0855, 0.2534, 0, 0.9475, 0.3197, -0.2674, -0.3081, 0.913, 2.55, 2.35, -2.6)
+light_color = Color(1, 0.74, 0.55, 1)
+light_energy = 1.2
+shadow_enabled = true
+shadow_bias = 0.08
+spot_range = 5.5
+spot_angle = 24.0
 
-[node name="StandPlace" type="Marker3D" parent="Screen/World/Intro"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.55, -5.7)
+[node name="Sounds" type="Node" parent="Screen/World/OnAir"]
 
-[node name="Seat" type="Marker3D" parent="Screen/World/Intro"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.18, -5.35)
+[node name="Hum" type="AudioStreamPlayer" parent="Screen/World/OnAir/Sounds"]
+stream = ExtResource("sound_hum")
+metadata/level = -14.0
 
-[node name="WallAim" type="Marker3D" parent="Screen/World/Intro"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0.95, -6)
+[node name="Applause" type="AudioStreamPlayer" parent="Screen/World/OnAir/Sounds"]
+stream = ExtResource("sound_applause")
+metadata/level = -9.0
 
-[node name="Broadcast" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui", "prompter", "tally")]
+[node name="Laughter" type="AudioStreamPlayer" parent="Screen/World/OnAir/Sounds"]
+stream = ExtResource("sound_laughter")
+metadata/level = -8.0
+
+[node name="NewsSting" type="AudioStreamPlayer" parent="Screen/World/OnAir/Sounds"]
+stream = ExtResource("sound_news_sting")
+metadata/level = -9.0
+
+[node name="Intro" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("on_air")]
+script = ExtResource("intro")
+speech_file = "res://dialogue/act1_intro.json"
+on_air = NodePath("../OnAir")
+
+[node name="Backstage" type="Marker3D" parent="Screen/World/Intro"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0, -6.45)
+
+[node name="Entrance" type="Marker3D" parent="Screen/World/Intro"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.72, 0, -5.3)
+
+[node name="WayIn" type="Marker3D" parent="Screen/World/Intro"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0, -5.42)
+
+[node name="ByTheChair" type="Marker3D" parent="Screen/World/Intro"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.86, 0, -5.5)
+
+[node name="BehindTheDesk" type="Marker3D" parent="Screen/World/Intro"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.15, 0, -5.5)
+
+[node name="Broadcast" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui", "prompter", "on_air", "tally")]
 script = ExtResource("broadcast")
 script_file = "res://dialogue/act1_broadcast.json"
 ui = NodePath("../../../BroadcastUI")
 prompter = NodePath("../../../PrompterUI")
+on_air = NodePath("../OnAir")
 tally = NodePath("Tally")
 
 [node name="Camera" type="Camera3D" parent="Screen/World/Broadcast"]

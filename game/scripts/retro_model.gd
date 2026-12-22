@@ -36,6 +36,7 @@ func _ready() -> void:
 
 func _convert(source: BaseMaterial3D) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
+	material.resource_name = source.resource_name
 	material.shader = SURFACE_SHADER
 	material.set_shader_parameter("albedo_tex", textures.get(source.resource_name, source.albedo_texture))
 	material.set_shader_parameter("pixelated", not smooth_materials.has(source.resource_name))
@@ -48,3 +49,11 @@ func _convert(source: BaseMaterial3D) -> ShaderMaterial:
 		material.set_shader_parameter("emission_color", Vector3(color.r, color.g, color.b) * strength)
 	_materials.append(material)
 	return material
+
+
+## The converted material that had this name in the model, or null.
+func material_named(wanted: String) -> ShaderMaterial:
+	for material in _materials:
+		if material.resource_name == wanted:
+			return material
+	return null
