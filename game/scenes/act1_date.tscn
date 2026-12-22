@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=96 format=3]
 
 [ext_resource type="Script" path="res://scripts/act1_date.gd" id="episode"]
 [ext_resource type="Script" path="res://scripts/retro_viewport.gd" id="retro_viewport"]
@@ -13,6 +13,30 @@
 [ext_resource type="Script" path="res://scripts/script_sheet.gd" id="script_sheet"]
 [ext_resource type="AudioStream" path="res://assets/music/cafe_radio.ogg" id="radio"]
 [ext_resource type="AudioStream" path="res://assets/sounds/cafe.ogg" id="air"]
+[ext_resource type="Script" path="res://scripts/date.gd" id="date"]
+[ext_resource type="Script" path="res://scripts/tv_set.gd" id="tv_set"]
+[ext_resource type="Script" path="res://scripts/tv_program.gd" id="tv_program"]
+[ext_resource type="Script" path="res://scripts/evening.gd" id="evening"]
+[ext_resource type="Script" path="res://scripts/talk.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/scaled_layer.gd" id="scaled_layer"]
+[ext_resource type="Script" path="res://scripts/low_poly_tube.gd" id="tube"]
+[ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
+[ext_resource type="PackedScene" path="res://scenes/nina.tscn" id="nina"]
+[ext_resource type="PackedScene" path="res://scenes/waitress.tscn" id="waitress"]
+[ext_resource type="PackedScene" path="res://scenes/broadcast_ui.tscn" id="broadcast_ui"]
+[ext_resource type="PackedScene" path="res://scenes/talk_ui.tscn" id="talk_ui"]
+[ext_resource type="AudioStream" path="res://assets/sounds/bell.ogg" id="bell"]
+[ext_resource type="AudioStream" path="res://assets/music/tv_notes.ogg" id="tv_notes"]
+[ext_resource type="AudioStream" path="res://assets/music/tv_fishing.ogg" id="tv_fishing"]
+[ext_resource type="Texture2D" path="res://assets/textures/mug.png" id="tex_mug"]
+[ext_resource type="Texture2D" path="res://assets/textures/table_orange.png" id="tex_table_orange"]
+[ext_resource type="Texture2D" path="res://assets/textures/lamp_cream.png" id="tex_lamp_cream"]
+[ext_resource type="Texture2D" path="res://assets/textures/chrome.png" id="tex_chrome"]
+[ext_resource type="Texture2D" path="res://assets/textures/honey_wood.png" id="tex_honey_wood"]
+[ext_resource type="Texture2D" path="res://assets/textures/dark_wood.png" id="tex_dark_wood"]
+[ext_resource type="Texture2D" path="res://assets/textures/napkin.png" id="tex_napkin"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal_dark.png" id="tex_metal_dark"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="tex_paper"]
 
 [sub_resource type="ShaderMaterial" id="ScreenMaterial"]
 shader = ExtResource("screen")
@@ -46,6 +70,299 @@ size = Vector3(0.72, 2.0, 0.78)
 
 [sub_resource type="BoxShape3D" id="WindowReach"]
 size = Vector3(1.9, 1.2, 0.1)
+
+[sub_resource type="BoxShape3D" id="DateSeatReach"]
+size = Vector3(1.4, 1.0, 0.6)
+
+[sub_resource type="BoxShape3D" id="NapkinReach"]
+size = Vector3(0.2, 0.1, 0.2)
+
+[sub_resource type="ShaderMaterial" id="plate"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_mug")
+shader_parameter/pixelated = true
+shader_parameter/roughness = 0.5
+shader_parameter/specular = 0.3
+shader_parameter/jitter = 0.05
+
+[sub_resource type="ShaderMaterial" id="borsch"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_table_orange")
+shader_parameter/pixelated = true
+shader_parameter/roughness = 0.5
+shader_parameter/specular = 0.3
+shader_parameter/jitter = 0.05
+
+[sub_resource type="ShaderMaterial" id="cream"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_lamp_cream")
+shader_parameter/pixelated = true
+shader_parameter/roughness = 0.5
+shader_parameter/specular = 0.3
+shader_parameter/jitter = 0.05
+
+[sub_resource type="ShaderMaterial" id="spoon"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_chrome")
+shader_parameter/pixelated = true
+shader_parameter/roughness = 0.5
+shader_parameter/specular = 0.3
+shader_parameter/jitter = 0.05
+
+[sub_resource type="ShaderMaterial" id="bread"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_honey_wood")
+shader_parameter/pixelated = true
+shader_parameter/roughness = 0.5
+shader_parameter/specular = 0.3
+shader_parameter/jitter = 0.05
+
+[sub_resource type="ShaderMaterial" id="cutlet"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_dark_wood")
+shader_parameter/pixelated = true
+shader_parameter/roughness = 0.5
+shader_parameter/specular = 0.3
+shader_parameter/jitter = 0.05
+
+[sub_resource type="ShaderMaterial" id="napkin"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_napkin")
+shader_parameter/pixelated = true
+shader_parameter/roughness = 0.5
+shader_parameter/specular = 0.3
+shader_parameter/jitter = 0.05
+
+[sub_resource type="ShaderMaterial" id="black"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_metal_dark")
+shader_parameter/pixelated = true
+shader_parameter/roughness = 0.5
+shader_parameter/specular = 0.3
+shader_parameter/jitter = 0.05
+
+[sub_resource type="ShaderMaterial" id="paper"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_paper")
+shader_parameter/pixelated = true
+shader_parameter/roughness = 0.5
+shader_parameter/specular = 0.3
+shader_parameter/jitter = 0.05
+
+[sub_resource type="StandardMaterial3D" id="beet"]
+albedo_color = Color(0.42, 0.05, 0.06, 1)
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="coffee"]
+albedo_color = Color(0.07, 0.035, 0.02, 1)
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="tea"]
+albedo_color = Color(0.42, 0.17, 0.04, 1)
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="lemon"]
+albedo_color = Color(0.9, 0.78, 0.25, 1)
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="Thing1"]
+material = SubResource("paper")
+size = Vector3(0.1, 0.15, 0.012)
+
+[sub_resource type="BoxMesh" id="Thing2"]
+material = SubResource("black")
+size = Vector3(0.008, 0.12, 0.008)
+
+[sub_resource type="BoxMesh" id="Thing3"]
+material = SubResource("black")
+size = Vector3(0.045, 0.02, 0.16)
+
+[sub_resource type="BoxMesh" id="Thing4"]
+material = SubResource("napkin")
+size = Vector3(0.13, 0.002, 0.13)
+
+[sub_resource type="CylinderMesh" id="Thing5"]
+material = SubResource("plate")
+top_radius = 0.115
+bottom_radius = 0.09
+height = 0.012
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Thing6"]
+material = SubResource("plate")
+top_radius = 0.088
+bottom_radius = 0.055
+height = 0.05
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Thing7"]
+material = SubResource("beet")
+top_radius = 0.078
+bottom_radius = 0.078
+height = 0.003
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Thing8"]
+material = SubResource("cream")
+top_radius = 0.012
+bottom_radius = 0.022
+height = 0.006
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="Thing9"]
+material = SubResource("spoon")
+size = Vector3(0.016, 0.006, 0.17)
+
+[sub_resource type="CylinderMesh" id="Thing10"]
+material = SubResource("plate")
+top_radius = 0.075
+bottom_radius = 0.06
+height = 0.01
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Thing11"]
+material = SubResource("plate")
+top_radius = 0.041
+bottom_radius = 0.028
+height = 0.066
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Thing12"]
+material = SubResource("tea")
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.002
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="Thing13"]
+material = SubResource("plate")
+size = Vector3(0.022, 0.03, 0.009)
+
+[sub_resource type="CylinderMesh" id="Thing14"]
+material = SubResource("lemon")
+top_radius = 0.016
+bottom_radius = 0.016
+height = 0.004
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Thing15"]
+material = SubResource("plate")
+top_radius = 0.095
+bottom_radius = 0.07
+height = 0.014
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="Thing16"]
+material = SubResource("bread")
+size = Vector3(0.014, 0.075, 0.08)
+
+[sub_resource type="BoxMesh" id="Thing17"]
+material = SubResource("bread")
+size = Vector3(0.014, 0.075, 0.08)
+
+[sub_resource type="BoxMesh" id="Thing18"]
+material = SubResource("bread")
+size = Vector3(0.014, 0.075, 0.08)
+
+[sub_resource type="CylinderMesh" id="Thing19"]
+material = SubResource("plate")
+top_radius = 0.115
+bottom_radius = 0.09
+height = 0.012
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Thing20"]
+material = SubResource("plate")
+top_radius = 0.088
+bottom_radius = 0.055
+height = 0.05
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Thing21"]
+material = SubResource("beet")
+top_radius = 0.078
+bottom_radius = 0.078
+height = 0.003
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Thing22"]
+material = SubResource("cream")
+top_radius = 0.012
+bottom_radius = 0.022
+height = 0.006
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="Thing23"]
+material = SubResource("spoon")
+size = Vector3(0.016, 0.006, 0.17)
+
+[sub_resource type="CylinderMesh" id="Thing24"]
+material = SubResource("plate")
+top_radius = 0.115
+bottom_radius = 0.085
+height = 0.016
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Thing25"]
+material = SubResource("cream")
+top_radius = 0.022
+bottom_radius = 0.045
+height = 0.03
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="Thing26"]
+material = SubResource("spoon")
+size = Vector3(0.016, 0.005, 0.17)
+
+[sub_resource type="CylinderMesh" id="Thing27"]
+material = SubResource("plate")
+top_radius = 0.075
+bottom_radius = 0.06
+height = 0.01
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Thing28"]
+material = SubResource("plate")
+top_radius = 0.041
+bottom_radius = 0.028
+height = 0.066
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Thing29"]
+material = SubResource("coffee")
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.002
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="Thing30"]
+material = SubResource("plate")
+size = Vector3(0.022, 0.03, 0.009)
+
+[sub_resource type="QuadMesh" id="TvScreen"]
+size = Vector2(0.5, 0.4)
+
+[sub_resource type="LabelSettings" id="LaterText"]
+font_size = 30
+font_color = Color(0.9, 0.86, 0.76, 1)
 
 [node name="Act1Date" type="Node"]
 script = ExtResource("episode")
@@ -104,36 +421,6 @@ shape = SubResource("SeatReach")
 transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, -1.0000, -0.18, -0.62, 0)
 
 [node name="Beside" type="Marker3D" parent="Screen/World/Seats/Seat1B"]
-transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, -1.0000, 1.12, -0.62, 0)
-
-[node name="Seat2A" type="Area3D" parent="Screen/World/Seats"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.62, -3.065)
-monitoring = false
-script = ExtResource("seat")
-prompt = "Сесть за столик"
-
-[node name="Reach" type="CollisionShape3D" parent="Screen/World/Seats/Seat2A"]
-shape = SubResource("SeatReach")
-
-[node name="Place" type="Marker3D" parent="Screen/World/Seats/Seat2A"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, -0.62, 0)
-
-[node name="Beside" type="Marker3D" parent="Screen/World/Seats/Seat2A"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.12, -0.62, 0)
-
-[node name="Seat2B" type="Area3D" parent="Screen/World/Seats"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.62, -4.285)
-monitoring = false
-script = ExtResource("seat")
-prompt = "Сесть за столик"
-
-[node name="Reach" type="CollisionShape3D" parent="Screen/World/Seats/Seat2B"]
-shape = SubResource("SeatReach")
-
-[node name="Place" type="Marker3D" parent="Screen/World/Seats/Seat2B"]
-transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, -1.0000, -0.18, -0.62, 0)
-
-[node name="Beside" type="Marker3D" parent="Screen/World/Seats/Seat2B"]
 transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, -1.0000, 1.12, -0.62, 0)
 
 [node name="Seat3A" type="Area3D" parent="Screen/World/Seats"]
@@ -255,7 +542,7 @@ monitoring = false
 script = ExtResource("remark")
 text_file = "res://dialogue/act1_date_remarks.json"
 key = "counter"
-prompt = "Позвать официантку"
+prompt = "Поговорить с официанткой"
 
 [node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Counter"]
 shape = SubResource("CounterReach")
@@ -327,6 +614,343 @@ prompt = "Вернуться в студию"
 [node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Door"]
 shape = SubResource("DoorReach")
 
+[node name="DateSeat" type="Area3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.75, -3.065)
+monitoring = false
+script = ExtResource("seat")
+prompt = "Сесть к Нине"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/DateSeat"]
+shape = SubResource("DateSeatReach")
+
+[node name="Place" type="Marker3D" parent="Screen/World/DateSeat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, -0.75, 0)
+
+[node name="Beside" type="Marker3D" parent="Screen/World/DateSeat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.12, -0.75, 0)
+
+[node name="Napkin" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 0.78, -3.625)
+monitoring = false
+script = ExtResource("script_sheet")
+text_file = "res://dialogue/act1_date_napkin.json"
+prompt = "Прочитать салфетку"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Napkin"]
+shape = SubResource("NapkinReach")
+
+[node name="NinaCalls" type="Area3D" parent="Screen/World/Objects"]
+monitoring = false
+monitorable = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_date_remarks.json"
+key = "nina_calls"
+
+[node name="Date" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui", "tv", "clock", "evening", "radio", "bell", "later")]
+script = ExtResource("date")
+ui = NodePath("../../../BroadcastUI")
+tv = NodePath("../TvSet")
+clock = NodePath("../Cafe/WallClock")
+evening = NodePath("../Evening")
+radio = NodePath("../Radio")
+bell = NodePath("../Bell")
+later = NodePath("../../../Chapter/Later")
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Date"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 1.24, -3.065)
+fov = 58.0
+near = 0.05
+far = 90.0
+
+[node name="FaceLight" type="OmniLight3D" parent="Screen/World/Date"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.5, -3.575)
+light_color = Color(1, 0.8, 0.62, 1)
+light_energy = 0.0
+light_specular = 0.1
+omni_range = 1.9
+
+[node name="Nina" parent="Screen/World/Date" instance=ExtResource("nina")]
+
+[node name="Waitress" parent="Screen/World/Date" instance=ExtResource("waitress")]
+
+[node name="Notepad" type="Node3D" parent="Screen/World/Date/Waitress"]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 0.8192, 0.5736, 0.0000, -0.5736, 0.8192, 0.02, -0.3, 0.26)
+
+[node name="Sheets" type="MeshInstance3D" parent="Screen/World/Date/Waitress/Notepad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Thing1")
+
+[node name="Pen" type="MeshInstance3D" parent="Screen/World/Date/Waitress/Notepad"]
+transform = Transform3D(0.8192, 0.5736, 0.0000, -0.5736, 0.8192, 0.0000, 0.0000, 0.0000, 1.0000, 0.05, 0.03, 0.012)
+mesh = SubResource("Thing2")
+
+[node name="Left" type="Marker3D" parent="Screen/World/Date/Waitress/Notepad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -0.09, -0.02)
+
+[node name="Right" type="Marker3D" parent="Screen/World/Date/Waitress/Notepad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, -0.09, -0.02)
+
+[node name="Remote" type="Node3D" parent="Screen/World/Date"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Screen/World/Date/Remote"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+mesh = SubResource("Thing3")
+
+[node name="RemoteWrist" type="Marker3D" parent="Screen/World/Date/Waitress"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, -0.27, 0.3)
+
+[node name="Talk" type="Node" parent="Screen/World/Date" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk")
+talk_file = "res://dialogue/act1_date.json"
+ui = NodePath("../../../../BroadcastUI")
+answers_ui = NodePath("../../../../TalkUI")
+
+[node name="Places" type="Node3D" parent="Screen/World/Date"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Nina" type="Marker3D" parent="Screen/World/Date/Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, -4.02)
+
+[node name="NinaSeat" type="Marker3D" parent="Screen/World/Date/Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.465, -4.3)
+
+[node name="Counter" type="Marker3D" parent="Screen/World/Date/Places"]
+transform = Transform3D(0.0000, 0.0000, -1.0000, 0.0000, 1.0000, 0.0000, 1.0000, 0.0000, 0.0000, 5.45, 0, -3.75)
+
+[node name="Hall" type="Marker3D" parent="Screen/World/Date/Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 0, -6.4)
+
+[node name="Table" type="Marker3D" parent="Screen/World/Date/Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 0, -3.645)
+
+[node name="Hands" type="Node3D" parent="Screen/World/Date"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="NinaLeft" type="Marker3D" parent="Screen/World/Date/Hands"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.61, 0.8, -3.955)
+
+[node name="NinaRight" type="Marker3D" parent="Screen/World/Date/Hands"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.8, -3.955)
+
+[node name="Wave" type="Marker3D" parent="Screen/World/Date/Hands"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.08, 1.36, -4.095)
+
+[node name="Fringe" type="Marker3D" parent="Screen/World/Date/Hands"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.23, -4.175)
+
+[node name="Pen" type="Marker3D" parent="Screen/World/Date/Hands"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.81, -3.775)
+
+[node name="WayOut" type="Node3D" parent="Screen/World/Date"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Point1" type="Marker3D" parent="Screen/World/Date/WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 0, -4.005)
+
+[node name="Point2" type="Marker3D" parent="Screen/World/Date/WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, -3.275)
+
+[node name="Point3" type="Marker3D" parent="Screen/World/Date/WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 0, -1.9)
+
+[node name="Point4" type="Marker3D" parent="Screen/World/Date/WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.05, 0, -0.55)
+
+[node name="Napkin" type="MeshInstance3D" parent="Screen/World/Date"]
+transform = Transform3D(0.9703, 0.0000, 0.2419, 0.0000, 1.0000, 0.0000, -0.2419, 0.0000, 0.9703, 0.98, 0.7555, -3.625)
+mesh = SubResource("Thing4")
+
+[node name="Dishes" type="Node3D" parent="Screen/World/Date"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Bowl" type="Node3D" parent="Screen/World/Date/Dishes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.7525, -3.845)
+
+[node name="Under" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Bowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+mesh = SubResource("Thing5")
+
+[node name="Side" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Bowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.034, 0)
+mesh = SubResource("Thing6")
+
+[node name="FoodSoup" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Bowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0596, 0)
+mesh = SubResource("Thing7")
+
+[node name="FoodCream" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Bowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.063, -0.01)
+mesh = SubResource("Thing8")
+
+[node name="Spoon" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Bowl"]
+transform = Transform3D(0.9781, 0.0000, 0.2079, 0.0000, 1.0000, 0.0000, -0.2079, 0.0000, 0.9781, 0.125, 0.012, 0.02)
+mesh = SubResource("Thing9")
+
+[node name="Cup" type="Node3D" parent="Screen/World/Date/Dishes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.09, 0.7525, -3.795)
+
+[node name="Saucer" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Cup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, 0)
+mesh = SubResource("Thing10")
+
+[node name="Side" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Cup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.043, 0)
+mesh = SubResource("Thing11")
+
+[node name="Drink" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Cup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0755, 0)
+mesh = SubResource("Thing12")
+
+[node name="Handle" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Cup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.047, 0.045, 0)
+mesh = SubResource("Thing13")
+
+[node name="Lemon" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Cup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012, 0.078, 0.006)
+mesh = SubResource("Thing14")
+
+[node name="Bread" type="Node3D" parent="Screen/World/Date/Dishes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.7525, -3.575)
+
+[node name="Rim" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Bread"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007, 0)
+mesh = SubResource("Thing15")
+
+[node name="Slice1" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Bread"]
+transform = Transform3D(0.5299, -0.8480, 0.0000, 0.8480, 0.5299, 0.0000, 0.0000, 0.0000, 1.0000, -0.03, 0.03, 0)
+mesh = SubResource("Thing16")
+
+[node name="Slice2" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Bread"]
+transform = Transform3D(0.5219, -0.8352, 0.1736, 0.8480, 0.5299, 0.0000, -0.0920, 0.1473, 0.9848, 0, 0.03, 0.005)
+mesh = SubResource("Thing17")
+
+[node name="Slice3" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Bread"]
+transform = Transform3D(0.4980, -0.7969, 0.3420, 0.8480, 0.5299, 0.0000, -0.1812, 0.2900, 0.9397, 0.03, 0.03, 0.01)
+mesh = SubResource("Thing18")
+
+[node name="Borsch" type="Node3D" parent="Screen/World/Date/Dishes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Bowl" type="Node3D" parent="Screen/World/Date/Dishes/Borsch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.74, 0.7525, -3.475)
+
+[node name="Under" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Borsch/Bowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+mesh = SubResource("Thing19")
+
+[node name="Side" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Borsch/Bowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.034, 0)
+mesh = SubResource("Thing20")
+
+[node name="FoodSoup" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Borsch/Bowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0596, 0)
+mesh = SubResource("Thing21")
+
+[node name="FoodCream" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Borsch/Bowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.063, -0.01)
+mesh = SubResource("Thing22")
+
+[node name="Spoon" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Borsch/Bowl"]
+transform = Transform3D(0.9781, 0.0000, 0.2079, 0.0000, 1.0000, 0.0000, -0.2079, 0.0000, 0.9781, 0.125, 0.012, 0.02)
+mesh = SubResource("Thing23")
+
+[node name="Cutlet" type="Node3D" parent="Screen/World/Date/Dishes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Plate" type="Node3D" parent="Screen/World/Date/Dishes/Cutlet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.74, 0.7525, -3.475)
+
+[node name="Rim" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Cutlet/Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0)
+mesh = SubResource("Thing24")
+
+[node name="FoodCutlet" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Cutlet/Plate"]
+material_override = SubResource("cutlet")
+script = ExtResource("tube")
+points = PackedVector3Array(-0.055, 0.03, 0.02, -0.03, 0.034, 0.025, 0.015, 0.034, 0.03, 0.04, 0.03, 0.03)
+radii = PackedFloat32Array(0.012, 0.027, 0.027, 0.012)
+sides = 8
+up = Vector3(0, 1, 0)
+thickness = 0.6
+
+[node name="FoodMash" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Cutlet/Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.028, -0.038)
+mesh = SubResource("Thing25")
+
+[node name="Fork" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Cutlet/Plate"]
+transform = Transform3D(0.9903, 0.0000, 0.1392, 0.0000, 1.0000, 0.0000, -0.1392, 0.0000, 0.9903, 0.135, 0.004, 0)
+mesh = SubResource("Thing26")
+
+[node name="Coffee" type="Node3D" parent="Screen/World/Date/Dishes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Cup" type="Node3D" parent="Screen/World/Date/Dishes/Coffee"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.7525, -3.485)
+
+[node name="Saucer" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Coffee/Cup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, 0)
+mesh = SubResource("Thing27")
+
+[node name="Side" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Coffee/Cup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.043, 0)
+mesh = SubResource("Thing28")
+
+[node name="Drink" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Coffee/Cup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0755, 0)
+mesh = SubResource("Thing29")
+
+[node name="Handle" type="MeshInstance3D" parent="Screen/World/Date/Dishes/Coffee/Cup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.047, 0.045, 0)
+mesh = SubResource("Thing30")
+
+[node name="TvSet" type="Node3D" parent="Screen/World"]
+transform = Transform3D(0.7880, 0.0857, -0.6097, 0.0000, 0.9903, 0.1392, 0.6157, -0.1097, 0.7803, 5.75, 2.18, -8.75)
+script = ExtResource("tv_set")
+sounds = {
+"ads": ExtResource("tv_notes"),
+"fishing": ExtResource("tv_fishing")
+}
+
+[node name="Picture" type="SubViewport" parent="Screen/World/TvSet"]
+size = Vector2i(200, 160)
+render_target_update_mode = 4
+
+[node name="Program" type="Control" parent="Screen/World/TvSet/Picture"]
+script = ExtResource("tv_program")
+text_file = "res://dialogue/act1_date_tv.json"
+
+[node name="Screen" type="MeshInstance3D" parent="Screen/World/TvSet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.02, 0.007)
+cast_shadow = 0
+mesh = SubResource("TvScreen")
+
+[node name="Light" type="OmniLight3D" parent="Screen/World/TvSet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0, 0.55)
+light_specular = 0.2
+omni_range = 3.2
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="Screen/World/TvSet"]
+volume_db = 6.0
+unit_size = 6.0
+max_db = 6.0
+bus = &"Music"
+
+[node name="Evening" type="Node" parent="Screen/World" node_paths=PackedStringArray("sun", "environment", "lamps", "awning", "night_lights")]
+script = ExtResource("evening")
+sun = NodePath("../Cafe/Sun")
+environment = NodePath("../Cafe/Environment")
+lamps = NodePath("../Cafe/Lamps")
+awning = NodePath("../Cafe/Street/Awning")
+night_lights = NodePath("../Cafe/Street/Night")
+
+[node name="Bell" type="AudioStreamPlayer3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 2.1, -0.1)
+stream = ExtResource("bell")
+volume_db = -4.0
+unit_size = 4.0
+autoplay = true
+
 [node name="Radio" type="AudioStreamPlayer3D" parent="Screen/World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 1.06, -6.2)
 process_mode = 3
@@ -341,6 +965,21 @@ bus = &"Music"
 stream = ExtResource("air")
 volume_db = -10.0
 autoplay = true
+
+[node name="Chapter" type="CanvasLayer" parent="."]
+layer = 6
+script = ExtResource("scaled_layer")
+
+[node name="Later" type="Label" parent="Chapter"]
+offset_right = 1152.0
+offset_bottom = 648.0
+label_settings = SubResource("LaterText")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BroadcastUI" parent="." instance=ExtResource("broadcast_ui")]
+
+[node name="TalkUI" parent="." instance=ExtResource("talk_ui")]
 
 [node name="InteractionUI" parent="." instance=ExtResource("interaction_ui")]
 
@@ -358,6 +997,10 @@ autoplay = true
 [connection signal="remark_requested" from="Screen/World/Objects/Fridge" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Window" to="InteractionUI" method="show_remark"]
 [connection signal="interacted" from="Screen/World/Objects/Door" to="Screen/World/Player" method="set_can_move" binds= [false]]
+[connection signal="read_requested" from="Screen/World/Objects/Napkin" to="InteractionUI" method="open_text"]
+[connection signal="remark_requested" from="Screen/World/Objects/NinaCalls" to="InteractionUI" method="show_remark"]
+[connection signal="finished" from="Screen/World/Date" to="." method="_on_date_finished"]
+[connection signal="skip_requested" from="PauseMenu" to="." method="_on_pause_menu_skip_requested"]
 [connection signal="stand_requested" from="Screen/World/Player" to="." method="_on_player_stand_requested"]
 [connection signal="target_changed" from="Screen/World/Player" to="InteractionUI" method="show_prompt"]
 [connection signal="reading_started" from="InteractionUI" to="Screen/World/Player" method="set_can_move" binds= [false]]

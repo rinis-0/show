@@ -30,3 +30,6 @@ python cafe_radio.py ../../game/assets/music
 ```
 
 `cafe_radio.ogg` is a loop, keep `loop=true` in its import settings.
+
+`tv_tunes.py` composes what the TV set in the cafe plays: `tv_notes.ogg` under the paid notes of channel 86
+and `tv_fishing.ogg` for the programme about fishing. It is run in the same way, both are loops.
