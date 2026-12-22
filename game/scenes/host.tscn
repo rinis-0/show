@@ -53,6 +53,7 @@ size = Vector3(0.245, 0.17, 0.003)
 
 [node name="Host" type="Node3D"]
 script = ExtResource("host")
+head_material = "host_head"
 mouth_open = ExtResource("tex_open")
 mouth_wide = ExtResource("tex_wide")
 smooth_materials = PackedStringArray("host_head")
