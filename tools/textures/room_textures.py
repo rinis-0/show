@@ -58,15 +58,21 @@ wall[up > 2.5] *= (1 - np.clip(cloud(h, 5), 0, 1) * .14)[up > 2.5][..., None]
 save('wall_paint', wall)
 
 # --- The curtain set. One curtain tile is one fold: light on the ridge, dark in the valley.
-fold = .36 + .64 * (.5 + .5 * np.cos(np.arange(64) / 64 * 2 * np.pi)) ** .8
-save('curtain', paint((210, 96, 30), 4, 4) * fold[None, :, None])
-save('curtain_odd', paint((172, 70, 36), 4, 4) * fold[None, :, None])  # bought later, in another shop
-p = paint((196, 92, 34), 2, 2)               # abstract picture: squares inside squares
-for i, c in enumerate(((222, 150, 92), (190, 74, 30), (226, 160, 106), (198, 84, 34), (232, 182, 138))):
-    k = 5 + i * 5; p[k:64 - k, k:64 - k] = paint(c, 2, 2)[k:64 - k, k:64 - k]
-save('picture', p)
-g = paint((84, 100, 104), 3, 3); land = cloud(64, 6)  # an old faded globe
-g[land > .35] = paint((146, 124, 84), 6, 4)[land > .35]; g[(np.abs(np.arange(64) - 32) > 27)] = (206, 204, 190)
-g[::16] *= .82; g[:, ::16] *= .82
-save('globe', g)
+fold = .2 + .8 * (.5 + .5 * np.cos(np.arange(64) / 64 * 2 * np.pi)) ** .8
+save('curtain', paint((186, 74, 20), 4, 3) * fold[None, :, None])
+save('curtain_odd', paint((150, 50, 22), 4, 3) * fold[None, :, None])  # bought later, in another shop
 save('armchair', paint((146, 120, 90), 5, 4))
+
+# --- The host and his desk.
+save('host_suit', paint((46, 34, 70), 3, 1.5))
+save('host_lapel', paint((54, 41, 80), 3, 1.5))
+save('host_tie', paint((26, 58, 132), 3, 2))
+save('mug', paint((206, 184, 148), 3, 1.5))
+save('desk_top', paint((112, 68, 54), 3, 2))
+save('desk_edge', paint((62, 40, 38), 3, 2))
+d = paint((116, 54, 30), 3, 2, 128); x = np.arange(128)  # front panel: vertical grain and old scratches
+d += (np.sin(x * .9 + cloud(128, 5) * 2.5) * 7 + np.sin(x * .23) * 5)[..., None]
+im = Image.fromarray(np.clip(d, 0, 255).astype('uint8')); pen = ImageDraw.Draw(im)
+for x0, y0, x1, y1 in ((82, 28, 90, 20), (108, 24, 113, 26), (110, 34, 118, 26), (20, 70, 27, 66), (56, 92, 58, 101)): pen.line((x0, y0, x1, y1), (176, 98, 58))
+save('desk_panel', np.array(im, float))
+save('host_sheet', paint((178, 164, 172), 2, 1.5))

@@ -9,9 +9,14 @@ signal finished
 ## {"off_screen": [...], "greeting": [...], "sitting": [...]}
 @export_file("*.json") var speech_file := ""
 @export var ui: BroadcastUI
+## Off while the audience is watching: only the lamps of the set are left.
+@export var room_lights: Array[Light3D] = []
+## Stands where the picture is taken from, so it is hidden during the opening.
+@export var behind_camera: Array[Node3D] = []
 
-const WIDE := 58.0
-const CLOSE := 11.5
+const WIDE := 34.0
+const CLOSE := 9.0
+const SEATED := 21.0
 
 var _speech: Dictionary
 var _aim := Vector3.ZERO
@@ -34,7 +39,8 @@ func _ready() -> void:
 	ui.line_spoken.connect(func() -> void: _host.talking = false)
 	_host.position = _offstage.position
 	_host.hide()
-	_aim = _wall.position + Vector3(-0.3, -0.35, 0.0)
+	_aim = _wall.position + Vector3(0.1, 0.2, 0.0)
+	_set_on_air(true)
 	_camera.fov = WIDE
 	_play.call_deferred()
 
@@ -44,7 +50,6 @@ func _process(delta: float) -> void:
 	# A tired operator holds the camera: the picture is never quite still.
 	var drift := Vector3(sin(_time * 0.7), sin(_time * 0.9 + 1.0), 0.0) * 0.008
 	_camera.look_at_from_position(_camera.position, _aim + drift)
-	ui.viewfinder.zoom = inverse_lerp(WIDE, CLOSE, _camera.fov)
 
 
 func _input(event: InputEvent) -> void:
@@ -56,20 +61,20 @@ func _input(event: InputEvent) -> void:
 func _play() -> void:
 	_camera.make_current()
 	ui.fade(false, 1.5)
-	_frame(21.0, _wall.position, 9.0)
+	_frame(28.0, _wall.position, 9.0)
 	await _wait(7.5)
 	await _say("off_screen")
 	await _wait(1.0)
 	_host.show()
 	_move_host(_stand.position, 2.2)
-	_frame(21.0, _stand.position + Vector3.UP * 0.02, 2.2)
+	_frame(16.0, _stand.position + Vector3.UP * 0.02, 2.2)
 	await _wait(2.4)
 	_frame(CLOSE, _stand.position + Vector3.UP * 0.05, 5.0)
 	await _wait(1.2)
 	await _say("greeting")
-	_host.get_node("Legs").hide()
+	_host.sit()
 	_move_host(_seat.position, 1.5)
-	_frame(24.0, _seat.position + Vector3.DOWN * 0.08, 2.2)
+	_frame(SEATED, _seat.position + Vector3(-0.17, -0.22, 0.0), 2.4)
 	await _wait(1.3)
 	await _say("sitting")
 	ui.fade(true, 0.5)
@@ -81,10 +86,19 @@ func _finish() -> void:
 	set_process(false)
 	set_process_input(false)
 	_host.hide()
+	_set_on_air(false)
 	ui.skipping = false
 	ui.hide_viewfinder()
 	ui.fade(false, 0.8)
 	finished.emit()
+
+
+func _set_on_air(on_air: bool) -> void:
+	$Lights.visible = on_air
+	for light in room_lights:
+		light.visible = not on_air
+	for prop in behind_camera:
+		prop.visible = not on_air
 
 
 func _wait(seconds: float) -> void:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=38 format=3]
+[gd_scene load_steps=37 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/studio_whitebox.tscn" id="location"]
 [ext_resource type="Script" path="res://scripts/retro_viewport.gd" id="retro_viewport"]
@@ -10,11 +10,8 @@
 [ext_resource type="Texture2D" path="res://assets/textures/script_page.png" id="tex_script_page"]
 [ext_resource type="Script" path="res://scripts/act1_studio_air.gd" id="episode"]
 [ext_resource type="Script" path="res://scripts/broadcast_intro.gd" id="intro"]
-[ext_resource type="Script" path="res://scripts/model_parts.gd" id="model_parts"]
 [ext_resource type="PackedScene" path="res://scenes/host.tscn" id="host"]
 [ext_resource type="PackedScene" path="res://scenes/broadcast_ui.tscn" id="broadcast_ui"]
-[ext_resource type="PackedScene" path="res://assets/studio_test/studio_test.glb" id="studio_model"]
-
 [ext_resource type="Script" path="res://scripts/broadcast.gd" id="broadcast"]
 [ext_resource type="PackedScene" path="res://scenes/prompter_ui.tscn" id="prompter_ui"]
 [ext_resource type="PackedScene" path="res://scenes/operator.tscn" id="operator"]
@@ -85,6 +82,13 @@ size = Vector3(0.48, 0.42, 0.05)
 material = SubResource("PrompterPlastic")
 size = Vector3(0.02, 0.12, 0.02)
 
+[sub_resource type="Environment" id="OnAir"]
+background_mode = 1
+background_color = Color(0.03, 0.015, 0.015, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.72, 0.62, 1)
+ambient_light_energy = 0.42
+
 [node name="Act1StudioAir" type="Node"]
 script = ExtResource("episode")
 
@@ -141,6 +145,10 @@ visible = false
 [node name="Logo" parent="Screen/World/Location/Studio/Set"]
 visible = false
 
+[node name="Desk" parent="Screen/World/Location/Studio/Set"]
+visible = false
+size = Vector3(1.66, 0.75, 0.74)
+
 [node name="DeskPaper" parent="Screen/World/Location/Studio/Set"]
 visible = false
 
@@ -156,30 +164,37 @@ material = SubResource("PrompterGlass")
 [node name="CurtainSet" parent="Screen/World" instance=ExtResource("curtain_set")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0, -6)
 
-[node name="DeskProps" type="Node3D" parent="Screen/World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.18, -5.12)
-script = ExtResource("model_parts")
-parts = PackedStringArray("paper", "paper_001", "paper_002", "mic_base", "mic_neck", "mic_head", "mug")
-
-[node name="Model" parent="Screen/World/DeskProps" instance=ExtResource("studio_model")]
-
 [node name="HostSeat" type="Marker3D" parent="Screen/World"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.3, 0, -5.35)
 
 [node name="BesideSeat" type="Marker3D" parent="Screen/World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 0, -5.45)
 
-[node name="Intro" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui")]
+[node name="Intro" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui", "room_lights", "behind_camera")]
 script = ExtResource("intro")
 ui = NodePath("../../../BroadcastUI")
+room_lights = [NodePath("../Location/Lights/SoftDirection"), NodePath("../Location/Lights/StudioTubeLight"), NodePath("../Location/Lights/StudioTubeLight2"), NodePath("../Location/Lights/SetSpot")]
+behind_camera = [NodePath("../Location/Studio/Camera1"), NodePath("../Operator"), NodePath("../PrompterFrame"), NodePath("../TallyPost"), NodePath("../Broadcast/Tally")]
 speech_file = "res://dialogue/act1_intro.json"
 
 [node name="Camera" type="Camera3D" parent="Screen/World/Intro"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.42, -2.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 1.16, -1.6)
+environment = SubResource("OnAir")
 near = 0.05
 far = 30.0
 
 [node name="Host" parent="Screen/World/Intro" instance=ExtResource("host")]
+
+[node name="Lights" type="Node3D" parent="Screen/World/Intro"]
+
+[node name="Key" type="SpotLight3D" parent="Screen/World/Intro/Lights"]
+transform = Transform3D(0.848, 0.1812, -0.498, 0, 0.9397, 0.342, 0.5299, -0.29, 0.7969, 1.7, 2.3, -2.75)
+light_color = Color(1, 0.74, 0.55, 1)
+light_energy = 2.0
+shadow_enabled = true
+shadow_bias = 0.08
+spot_range = 6.0
+spot_angle = 42.0
 
 [node name="Offstage" type="Marker3D" parent="Screen/World/Intro"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 1.55, -5.7)
@@ -191,7 +206,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.55, -5.7)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.18, -5.35)
 
 [node name="WallAim" type="Marker3D" parent="Screen/World/Intro"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 1.6, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0.95, -6)
 
 [node name="Broadcast" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui", "prompter", "tally")]
 script = ExtResource("broadcast")
