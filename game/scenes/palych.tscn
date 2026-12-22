@@ -10,29 +10,21 @@
 [sub_resource type="ShaderMaterial" id="skin"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_skin")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 4.0
 
 [sub_resource type="ShaderMaterial" id="cloth"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_cloth")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 2.0
 
 [sub_resource type="ShaderMaterial" id="dark"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_dark")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 2.0
 
 [sub_resource type="ShaderMaterial" id="trousers"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_trousers")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 2.0
 
 [sub_resource type="BoxMesh" id="LegsMesh"]
@@ -90,8 +82,6 @@ height = 1.3
 [sub_resource type="ShaderMaterial" id="gray"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_concrete")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 4
 
 [sub_resource type="StandardMaterial3D" id="glass"]

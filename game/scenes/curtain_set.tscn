@@ -29,50 +29,36 @@ shader_parameter/albedo_tex = ExtResource("tex_curtain_odd")
 [sub_resource type="ShaderMaterial" id="armchair"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_armchair")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1.5
 
 [sub_resource type="ShaderMaterial" id="varnish"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_varnish")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1.2
 
 [sub_resource type="ShaderMaterial" id="metal_dark"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_metal_dark")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 2.0
 
 [sub_resource type="ShaderMaterial" id="leaf"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_leaf")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 3.0
 
 [sub_resource type="ShaderMaterial" id="cardboard"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_cardboard")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 2.0
 
 [sub_resource type="ShaderMaterial" id="paper"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_paper")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1.0
 
 [sub_resource type="ShaderMaterial" id="planks"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_planks")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1.0
 
 [sub_resource type="CylinderMesh" id="RailMesh"]
@@ -80,7 +66,7 @@ material = SubResource("metal_dark")
 top_radius = 0.018
 bottom_radius = 0.018
 height = 5.75
-radial_segments = 6
+radial_segments = 20
 rings = 1
 
 [sub_resource type="BoxShape3D" id="CurtainShape"]
@@ -142,7 +128,7 @@ material = SubResource("cardboard")
 top_radius = 0.085
 bottom_radius = 0.06
 height = 0.14
-radial_segments = 8
+radial_segments = 20
 rings = 1
 
 [sub_resource type="BoxMesh" id="Leaf1Mesh"]
@@ -168,36 +154,26 @@ size = Vector3(0.05, 0.3, 0.012)
 [sub_resource type="ShaderMaterial" id="desk_top"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_desk_top")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 shader_parameter/world_tiles = 1.4
 
 [sub_resource type="ShaderMaterial" id="desk_edge"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_desk_edge")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 shader_parameter/world_tiles = 1.6
 
 [sub_resource type="ShaderMaterial" id="desk_panel"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_desk_panel")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 shader_parameter/world_tiles = 0.0
 
 [sub_resource type="ShaderMaterial" id="mug"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_mug")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 shader_parameter/world_tiles = 0.0
 
 [sub_resource type="ShaderMaterial" id="mic"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_metal_dark")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 shader_parameter/world_tiles = 0.0
 
 [sub_resource type="BoxMesh" id="TopMesh"]

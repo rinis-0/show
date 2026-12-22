@@ -35,180 +35,140 @@ ambient_light_energy = 0.42
 resource_name = "cardboard"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_cardboard")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="carpet"]
 resource_name = "carpet"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_carpet")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="concrete"]
 resource_name = "concrete"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_concrete")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="fabric"]
 resource_name = "fabric"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_fabric")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="lamp"]
 resource_name = "lamp"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_lamp")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0.8, 0.76, 0.66)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="leaf"]
 resource_name = "leaf"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_leaf")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="linoleum"]
 resource_name = "linoleum"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_linoleum")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="metal_dark"]
 resource_name = "metal_dark"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_metal_dark")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1.5
 
 [sub_resource type="ShaderMaterial" id="paper"]
 resource_name = "paper"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_paper")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="planks"]
 resource_name = "planks"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_planks")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1.2
 
 [sub_resource type="ShaderMaterial" id="plaster"]
 resource_name = "plaster"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_plaster")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="plywood"]
 resource_name = "plywood"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_plywood")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="rust"]
 resource_name = "rust"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_rust")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="set_beige"]
 resource_name = "set_beige"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_set_beige")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="set_blue"]
 resource_name = "set_blue"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_set_blue")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="skin"]
 resource_name = "skin"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_skin")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="suit"]
 resource_name = "suit"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_suit")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="terrazzo"]
 resource_name = "terrazzo"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_terrazzo")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="varnish"]
 resource_name = "varnish"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_varnish")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="wall_paint"]
 resource_name = "wall_paint"
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_wall_paint")
-shader_parameter/pixelated = true
 shader_parameter/emission_color = Vector3(0, 0, 0)
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 0.333333
 
 [sub_resource type="BoxShape3D" id="DoorReach"]

@@ -19,7 +19,7 @@ const LIGHTS := {
 func _ready() -> void:
 	var glass := StandardMaterial3D.new()
 	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glass.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	glass.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	glass.albedo_texture = ($Picture as SubViewport).get_texture()
 	$Screen.material_override = glass
 	turn_off()

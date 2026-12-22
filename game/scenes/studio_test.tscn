@@ -18,7 +18,7 @@ ambient_light_energy = 0.3
 [node name="StudioTest" type="Node"]
 
 [node name="Screen" type="SubViewportContainer" parent="."]
-texture_filter = 1
+texture_filter = 2
 material = SubResource("ScreenMaterial")
 anchors_preset = 15
 anchor_right = 1.0

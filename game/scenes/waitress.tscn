@@ -19,20 +19,14 @@
 [sub_resource type="ShaderMaterial" id="dress"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_dress")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="skin"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_skin")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="white"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_white")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 
 [node name="Waitress" type="Node3D"]
 script = ExtResource("person")
@@ -44,8 +38,6 @@ head_material = "face"
 mouth_open = ExtResource("tex_open")
 mouth_wide = ExtResource("tex_wide")
 parts = PackedStringArray("dress", "apron", "chest", "lapel", "collar", "frame", "badge", "neck")
-jitter = 0.05
-smooth_materials = PackedStringArray("face")
 textures = {
 "apron": ExtResource("tex_white"),
 "badge": ExtResource("tex_badge"),

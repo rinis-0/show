@@ -45,20 +45,14 @@ shader = ExtResource("screen")
 [sub_resource type="ShaderMaterial" id="ScriptPage"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_script_page")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 
 [sub_resource type="ShaderMaterial" id="Zucchini"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_zucchini")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 
 [sub_resource type="ShaderMaterial" id="Leaf"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_leaf")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 
 [sub_resource type="StandardMaterial3D" id="PrompterPlastic"]
 albedo_color = Color(0.06, 0.06, 0.07, 1)
@@ -70,7 +64,7 @@ size = Vector3(0.5, 0.62, 0.5)
 shading_mode = 0
 albedo_color = Color(0.85, 0.88, 0.95, 1)
 albedo_texture = ExtResource("tex_tape")
-texture_filter = 0
+texture_filter = 5
 
 [sub_resource type="QuadMesh" id="TapeScreenMesh"]
 material = SubResource("TapePicture")
@@ -163,7 +157,7 @@ ambient_light_energy = 0.42
 script = ExtResource("episode")
 
 [node name="Screen" type="SubViewportContainer" parent="."]
-texture_filter = 1
+texture_filter = 2
 material = SubResource("ScreenMaterial")
 anchors_preset = 15
 anchor_right = 1.0

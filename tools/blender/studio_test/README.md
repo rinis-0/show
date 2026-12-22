@@ -1,6 +1,6 @@
 # Studio test frame
 
-Style test for the PS1 and PS2 hybrid look. Placeholder host, not a final character.
+Early style test for the PS1 and PS2 hybrid look, the game is pure PS2 now. Placeholder host, not a final character.
 Needs Python 3.11 with `bpy==4.5.17`, `pillow`, `numpy`, and the FreeSans font (path is in `textures.py`).
 
 ```bash
