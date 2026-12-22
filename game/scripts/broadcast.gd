@@ -18,7 +18,7 @@ const TAKES := 2
 const ON_AIR := 42.0
 const OPERATOR := 30.0
 const OWN_EYES := 60.0
-const SPEECH_HINT := "[E] дальше"
+const SPEECH_HINT := "[E] дальше     [Esc] меню"
 const CHOICE_HINT := "Мышь: выбрать ответ     Клик или [E]: сказать"
 
 var _script: Dictionary
@@ -101,4 +101,4 @@ func _look(fov: float, pitch: float, time: float) -> void:
 
 
 func _wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds).timeout
+	await get_tree().create_timer(seconds, false).timeout

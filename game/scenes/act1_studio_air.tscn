@@ -1,4 +1,4 @@
-[gd_scene load_steps=39 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/studio_whitebox.tscn" id="location"]
 [ext_resource type="Script" path="res://scripts/retro_viewport.gd" id="retro_viewport"]
@@ -14,12 +14,13 @@
 [ext_resource type="PackedScene" path="res://scenes/host.tscn" id="host"]
 [ext_resource type="PackedScene" path="res://scenes/broadcast_ui.tscn" id="broadcast_ui"]
 [ext_resource type="PackedScene" path="res://assets/studio_test/studio_test.glb" id="studio_model"]
-[ext_resource type="Texture2D" path="res://assets/textures/suit.png" id="tex_suit"]
 
 [ext_resource type="Script" path="res://scripts/broadcast.gd" id="broadcast"]
 [ext_resource type="PackedScene" path="res://scenes/prompter_ui.tscn" id="prompter_ui"]
 [ext_resource type="PackedScene" path="res://scenes/operator.tscn" id="operator"]
+[ext_resource type="PackedScene" path="res://scenes/curtain_set.tscn" id="curtain_set"]
 [ext_resource type="Script" path="res://scripts/music.gd" id="music"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause_menu"]
 [ext_resource type="AudioStream" path="res://assets/music/studio_theme.ogg" id="studio_theme"]
 
 [sub_resource type="ShaderMaterial" id="ScreenMaterial"]
@@ -30,13 +31,6 @@ shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_script_page")
 shader_parameter/pixelated = true
 shader_parameter/jitter = 0.1
-
-[sub_resource type="ShaderMaterial" id="PlinthMaterial"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_suit")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
-shader_parameter/world_tiles = 1.0
 
 [sub_resource type="PlaneMesh" id="ScriptSheetMesh"]
 material = SubResource("ScriptPage")
@@ -124,8 +118,21 @@ visible = false
 
 [node name="Backdrop" parent="Screen/World/Location/Studio/Set"]
 visible = false
+use_collision = false
 
 [node name="FakeCityView" parent="Screen/World/Location/Studio/Set"]
+visible = false
+use_collision = false
+
+[node name="SideFlat" parent="Screen/World/Location/Studio/Set"]
+visible = false
+use_collision = false
+
+[node name="SideFlat2" parent="Screen/World/Location/Studio/Set"]
+visible = false
+use_collision = false
+
+[node name="BackdropProp" parent="Screen/World/Location/Studio/Set"]
 visible = false
 
 [node name="LogoPanel" parent="Screen/World/Location/Studio/Set"]
@@ -146,17 +153,8 @@ visible = false
 [node name="Teleprompter" parent="Screen/World/Location/Studio/Camera1"]
 material = SubResource("PrompterGlass")
 
-[node name="SetModel" type="Node3D" parent="Screen/World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.2, -5)
-script = ExtResource("model_parts")
-parts = PackedStringArray("city", "column", "column_left", "column_right", "panel", "ledge", "low_wall", "sill", "sill_low", "mullion")
-
-[node name="Model" parent="Screen/World/SetModel" instance=ExtResource("studio_model")]
-
-[node name="Plinth" type="CSGBox3D" parent="Screen/World/SetModel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, -1, -1.17)
-size = Vector3(3.3, 0.4, 0.44)
-material = SubResource("PlinthMaterial")
+[node name="CurtainSet" parent="Screen/World" instance=ExtResource("curtain_set")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0, -6)
 
 [node name="DeskProps" type="Node3D" parent="Screen/World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.18, -5.12)
@@ -193,7 +191,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.55, -5.7)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.18, -5.35)
 
 [node name="WallAim" type="Marker3D" parent="Screen/World/Intro"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45, 1.62, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 1.6, -6)
 
 [node name="Broadcast" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui", "prompter", "tally")]
 script = ExtResource("broadcast")
@@ -306,7 +304,9 @@ prompt = "Выйти на улицу"
 shape = SubResource("ExitReach")
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
+process_mode = 3
 stream = ExtResource("studio_theme")
+bus = &"Music"
 script = ExtResource("music")
 
 [node name="BroadcastUI" parent="." instance=ExtResource("broadcast_ui")]
@@ -315,6 +315,8 @@ script = ExtResource("music")
 visible = false
 
 [node name="InteractionUI" parent="." instance=ExtResource("interaction_ui")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("pause_menu")]
 
 [connection signal="finished" from="Screen/World/Intro" to="." method="_on_intro_finished"]
 [connection signal="finished" from="Screen/World/Broadcast" to="." method="_on_broadcast_finished"]

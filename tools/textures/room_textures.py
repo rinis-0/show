@@ -56,3 +56,17 @@ wall[up < 1.4] = paint((92, 116, 104), 4, 2.5, h)[up < 1.4]
 wall[(up >= 1.36) & (up < 1.4)] *= .62; wall[up < .1] = paint((84, 58, 42), 3, 2, h)[up < .1]
 wall[up > 2.5] *= (1 - np.clip(cloud(h, 5), 0, 1) * .14)[up > 2.5][..., None]
 save('wall_paint', wall)
+
+# --- The curtain set. One curtain tile is one fold: light on the ridge, dark in the valley.
+fold = .36 + .64 * (.5 + .5 * np.cos(np.arange(64) / 64 * 2 * np.pi)) ** .8
+save('curtain', paint((210, 96, 30), 4, 4) * fold[None, :, None])
+save('curtain_odd', paint((172, 70, 36), 4, 4) * fold[None, :, None])  # bought later, in another shop
+p = paint((196, 92, 34), 2, 2)               # abstract picture: squares inside squares
+for i, c in enumerate(((222, 150, 92), (190, 74, 30), (226, 160, 106), (198, 84, 34), (232, 182, 138))):
+    k = 5 + i * 5; p[k:64 - k, k:64 - k] = paint(c, 2, 2)[k:64 - k, k:64 - k]
+save('picture', p)
+g = paint((84, 100, 104), 3, 3); land = cloud(64, 6)  # an old faded globe
+g[land > .35] = paint((146, 124, 84), 6, 4)[land > .35]; g[(np.abs(np.arange(64) - 32) > 27)] = (206, 204, 190)
+g[::16] *= .82; g[:, ::16] *= .82
+save('globe', g)
+save('armchair', paint((146, 120, 90), 5, 4))

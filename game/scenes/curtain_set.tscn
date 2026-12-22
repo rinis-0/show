@@ -1,0 +1,458 @@
+[gd_scene load_steps=60 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
+[ext_resource type="Script" path="res://scripts/curtain.gd" id="curtain"]
+[ext_resource type="Texture2D" path="res://assets/textures/curtain.png" id="tex_curtain"]
+[ext_resource type="Texture2D" path="res://assets/textures/curtain_odd.png" id="tex_curtain_odd"]
+[ext_resource type="Texture2D" path="res://assets/textures/picture.png" id="tex_picture"]
+[ext_resource type="Texture2D" path="res://assets/textures/globe.png" id="tex_globe"]
+[ext_resource type="Texture2D" path="res://assets/textures/set_beige.png" id="tex_set_beige"]
+[ext_resource type="Texture2D" path="res://assets/textures/armchair.png" id="tex_armchair"]
+[ext_resource type="Texture2D" path="res://assets/textures/varnish.png" id="tex_varnish"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal_dark.png" id="tex_metal_dark"]
+[ext_resource type="Texture2D" path="res://assets/textures/leaf.png" id="tex_leaf"]
+[ext_resource type="Texture2D" path="res://assets/textures/cardboard.png" id="tex_cardboard"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="tex_paper"]
+[ext_resource type="Texture2D" path="res://assets/textures/planks.png" id="tex_planks"]
+
+[sub_resource type="ShaderMaterial" id="curtain"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_curtain")
+shader_parameter/pixelated = true
+shader_parameter/jitter = 0.1
+shader_parameter/world_tiles = 0.0
+
+[sub_resource type="ShaderMaterial" id="curtain_odd"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_curtain_odd")
+shader_parameter/pixelated = true
+shader_parameter/jitter = 0.1
+shader_parameter/world_tiles = 0.0
+
+[sub_resource type="ShaderMaterial" id="picture"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_picture")
+shader_parameter/pixelated = true
+shader_parameter/jitter = 0.1
+shader_parameter/world_tiles = 0.0
+
+[sub_resource type="ShaderMaterial" id="globe"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_globe")
+shader_parameter/pixelated = true
+shader_parameter/jitter = 0.1
+shader_parameter/world_tiles = 0.0
+
+[sub_resource type="ShaderMaterial" id="set_beige"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_set_beige")
+shader_parameter/pixelated = true
+shader_parameter/jitter = 0.1
+shader_parameter/world_tiles = 1.5
+
+[sub_resource type="ShaderMaterial" id="armchair"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_armchair")
+shader_parameter/pixelated = true
+shader_parameter/jitter = 0.1
+shader_parameter/world_tiles = 1.5
+
+[sub_resource type="ShaderMaterial" id="varnish"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_varnish")
+shader_parameter/pixelated = true
+shader_parameter/jitter = 0.1
+shader_parameter/world_tiles = 1.2
+
+[sub_resource type="ShaderMaterial" id="metal_dark"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_metal_dark")
+shader_parameter/pixelated = true
+shader_parameter/jitter = 0.1
+shader_parameter/world_tiles = 2.0
+
+[sub_resource type="ShaderMaterial" id="leaf"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_leaf")
+shader_parameter/pixelated = true
+shader_parameter/jitter = 0.1
+shader_parameter/world_tiles = 3.0
+
+[sub_resource type="ShaderMaterial" id="cardboard"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_cardboard")
+shader_parameter/pixelated = true
+shader_parameter/jitter = 0.1
+shader_parameter/world_tiles = 2.0
+
+[sub_resource type="ShaderMaterial" id="paper"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_paper")
+shader_parameter/pixelated = true
+shader_parameter/jitter = 0.1
+shader_parameter/world_tiles = 1.0
+
+[sub_resource type="ShaderMaterial" id="planks"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_planks")
+shader_parameter/pixelated = true
+shader_parameter/jitter = 0.1
+shader_parameter/world_tiles = 1.0
+
+[sub_resource type="CylinderMesh" id="RailMesh"]
+material = SubResource("metal_dark")
+top_radius = 0.018
+bottom_radius = 0.018
+height = 5.75
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxShape3D" id="CurtainShape"]
+size = Vector3(5.6, 2.6, 0.12)
+
+[sub_resource type="BoxMesh" id="FrameMesh"]
+material = SubResource("planks")
+size = Vector3(1.06, 0.82, 0.03)
+
+[sub_resource type="QuadMesh" id="CanvasMesh"]
+material = SubResource("picture")
+size = Vector2(0.98, 0.74)
+
+[sub_resource type="BoxMesh" id="StringLMesh"]
+material = SubResource("metal_dark")
+size = Vector3(0.008, 0.56, 0.008)
+
+[sub_resource type="BoxMesh" id="StringRMesh"]
+material = SubResource("metal_dark")
+size = Vector3(0.008, 0.56, 0.008)
+
+[sub_resource type="BoxMesh" id="SeatMesh"]
+material = SubResource("armchair")
+size = Vector3(0.62, 0.3, 0.66)
+
+[sub_resource type="BoxMesh" id="CushionMesh"]
+material = SubResource("armchair")
+size = Vector3(0.6, 0.13, 0.62)
+
+[sub_resource type="BoxMesh" id="BackMesh"]
+material = SubResource("armchair")
+size = Vector3(0.92, 0.86, 0.2)
+
+[sub_resource type="BoxMesh" id="ArmLMesh"]
+material = SubResource("armchair")
+size = Vector3(0.18, 0.62, 0.78)
+
+[sub_resource type="BoxMesh" id="ArmRMesh"]
+material = SubResource("armchair")
+size = Vector3(0.18, 0.62, 0.78)
+
+[sub_resource type="BoxMesh" id="PlinthMesh"]
+material = SubResource("planks")
+size = Vector3(0.86, 0.1, 0.76)
+
+[sub_resource type="BoxShape3D" id="ArmchairShape"]
+size = Vector3(0.96, 1, 0.9)
+
+[sub_resource type="BoxMesh" id="TableTopMesh"]
+material = SubResource("varnish")
+size = Vector3(0.32, 0.03, 0.32)
+
+[sub_resource type="BoxMesh" id="TableShelfMesh"]
+material = SubResource("varnish")
+size = Vector3(0.28, 0.02, 0.28)
+
+[sub_resource type="BoxMesh" id="Leg1Mesh"]
+material = SubResource("planks")
+size = Vector3(0.03, 0.52, 0.03)
+
+[sub_resource type="BoxMesh" id="Leg2Mesh"]
+material = SubResource("planks")
+size = Vector3(0.03, 0.52, 0.03)
+
+[sub_resource type="BoxMesh" id="Leg3Mesh"]
+material = SubResource("planks")
+size = Vector3(0.03, 0.52, 0.03)
+
+[sub_resource type="BoxMesh" id="Leg4Mesh"]
+material = SubResource("planks")
+size = Vector3(0.03, 0.52, 0.03)
+
+[sub_resource type="CylinderMesh" id="PotMesh"]
+material = SubResource("cardboard")
+top_radius = 0.085
+bottom_radius = 0.06
+height = 0.14
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="Leaf1Mesh"]
+material = SubResource("leaf")
+size = Vector3(0.05, 0.3, 0.012)
+
+[sub_resource type="BoxMesh" id="Leaf2Mesh"]
+material = SubResource("leaf")
+size = Vector3(0.05, 0.26, 0.012)
+
+[sub_resource type="BoxMesh" id="Leaf3Mesh"]
+material = SubResource("leaf")
+size = Vector3(0.05, 0.34, 0.012)
+
+[sub_resource type="BoxMesh" id="Leaf4Mesh"]
+material = SubResource("leaf")
+size = Vector3(0.05, 0.24, 0.012)
+
+[sub_resource type="BoxMesh" id="Leaf5Mesh"]
+material = SubResource("leaf")
+size = Vector3(0.05, 0.3, 0.012)
+
+[sub_resource type="CylinderMesh" id="GlobeFootMesh"]
+material = SubResource("varnish")
+top_radius = 0.05
+bottom_radius = 0.09
+height = 0.03
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="GlobeStandMesh"]
+material = SubResource("varnish")
+top_radius = 0.012
+bottom_radius = 0.02
+height = 0.24
+radial_segments = 6
+rings = 1
+
+[sub_resource type="SphereMesh" id="BallMesh"]
+material = SubResource("globe")
+radius = 0.14
+height = 0.28
+radial_segments = 14
+rings = 8
+
+[sub_resource type="BoxMesh" id="StripMesh"]
+material = SubResource("paper")
+size = Vector3(1.5, 0.24, 0.004)
+
+[sub_resource type="BoxMesh" id="Tape1Mesh"]
+material = SubResource("set_beige")
+size = Vector3(0.12, 0.035, 0.003)
+
+[sub_resource type="BoxMesh" id="Tape2Mesh"]
+material = SubResource("set_beige")
+size = Vector3(0.12, 0.035, 0.003)
+
+[sub_resource type="BoxMesh" id="Tape3Mesh"]
+material = SubResource("set_beige")
+size = Vector3(0.12, 0.035, 0.003)
+
+[sub_resource type="BoxMesh" id="Tape4Mesh"]
+material = SubResource("set_beige")
+size = Vector3(0.12, 0.035, 0.003)
+
+[node name="CurtainSet" type="Node3D"]
+
+[node name="Curtains" type="StaticBody3D" parent="."]
+
+[node name="Rail" type="MeshInstance3D" parent="Curtains"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.3, 2.68, -0.04)
+mesh = SubResource("RailMesh")
+
+[node name="Curtain1" type="MeshInstance3D" parent="Curtains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 2.68, -0.04)
+material_override = SubResource("curtain")
+script = ExtResource("curtain")
+width = 1.2
+height = 2.64
+folds = 8
+slipped = 0
+variant = 3
+
+[node name="Curtain2" type="MeshInstance3D" parent="Curtains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.97, 2.68, -0.04)
+material_override = SubResource("curtain")
+script = ExtResource("curtain")
+width = 1.15
+height = 2.62
+folds = 7
+slipped = 0
+variant = 4
+
+[node name="Curtain3" type="MeshInstance3D" parent="Curtains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84, 2.68, -0.04)
+material_override = SubResource("curtain")
+script = ExtResource("curtain")
+width = 1.2
+height = 2.64
+folds = 8
+slipped = 0
+variant = 5
+
+[node name="Curtain4" type="MeshInstance3D" parent="Curtains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 2.68, -0.04)
+material_override = SubResource("curtain")
+script = ExtResource("curtain")
+width = 1.12
+height = 2.64
+folds = 8
+slipped = 0
+variant = 6
+
+[node name="Curtain5" type="MeshInstance3D" parent="Curtains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.44, 2.68, -0.04)
+material_override = SubResource("curtain_odd")
+script = ExtResource("curtain")
+width = 1.0
+height = 2.46
+folds = 6
+slipped = 0.14
+variant = 7
+
+[node name="Shape" type="CollisionShape3D" parent="Curtains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 1.3, -0.04)
+shape = SubResource("CurtainShape")
+
+[node name="Picture" type="Node3D" parent="."]
+transform = Transform3D(0.9996, 0.0279, 0, -0.0279, 0.9996, 0, 0, 0, 1, -1.3, 1.72, 0.09)
+
+[node name="Frame" type="MeshInstance3D" parent="Picture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("FrameMesh")
+
+[node name="Canvas" type="MeshInstance3D" parent="Picture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.017)
+mesh = SubResource("CanvasMesh")
+
+[node name="StringL" type="MeshInstance3D" parent="Picture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.68, -0.03)
+mesh = SubResource("StringLMesh")
+
+[node name="StringR" type="MeshInstance3D" parent="Picture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.68, -0.03)
+mesh = SubResource("StringRMesh")
+
+[node name="Armchair" type="StaticBody3D" parent="."]
+transform = Transform3D(0.9613, 0, 0.2756, 0, 1, 0, -0.2756, 0, 0.9613, -1.72, 0, 0.78)
+
+[node name="Seat" type="MeshInstance3D" parent="Armchair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0.03)
+mesh = SubResource("SeatMesh")
+
+[node name="Cushion" type="MeshInstance3D" parent="Armchair"]
+transform = Transform3D(1, 0, 0, 0, 0.9994, -0.0349, 0, 0.0349, 0.9994, 0, 0.47, 0.06)
+mesh = SubResource("CushionMesh")
+
+[node name="Back" type="MeshInstance3D" parent="Armchair"]
+transform = Transform3D(1, 0, 0, 0, 0.9903, 0.1392, 0, -0.1392, 0.9903, 0, 0.55, -0.36)
+mesh = SubResource("BackMesh")
+
+[node name="ArmL" type="MeshInstance3D" parent="Armchair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.33, 0.02)
+mesh = SubResource("ArmLMesh")
+
+[node name="ArmR" type="MeshInstance3D" parent="Armchair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.33, 0.02)
+mesh = SubResource("ArmRMesh")
+
+[node name="Plinth" type="MeshInstance3D" parent="Armchair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.02)
+mesh = SubResource("PlinthMesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Armchair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.04)
+shape = SubResource("ArmchairShape")
+
+[node name="PlantTable" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, 0.42)
+
+[node name="TableTop" type="MeshInstance3D" parent="PlantTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+mesh = SubResource("TableTopMesh")
+
+[node name="TableShelf" type="MeshInstance3D" parent="PlantTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+mesh = SubResource("TableShelfMesh")
+
+[node name="Leg1" type="MeshInstance3D" parent="PlantTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 0.26, -0.13)
+mesh = SubResource("Leg1Mesh")
+
+[node name="Leg2" type="MeshInstance3D" parent="PlantTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.26, -0.13)
+mesh = SubResource("Leg2Mesh")
+
+[node name="Leg3" type="MeshInstance3D" parent="PlantTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 0.26, 0.13)
+mesh = SubResource("Leg3Mesh")
+
+[node name="Leg4" type="MeshInstance3D" parent="PlantTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.26, 0.13)
+mesh = SubResource("Leg4Mesh")
+
+[node name="Pot" type="MeshInstance3D" parent="PlantTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.605, 0)
+mesh = SubResource("PotMesh")
+
+[node name="Leaf1" type="MeshInstance3D" parent="PlantTable"]
+transform = Transform3D(0.9511, -0.309, 0, 0.309, 0.9511, 0, 0, 0, 1, -0.046, 0.813, 0)
+mesh = SubResource("Leaf1Mesh")
+
+[node name="Leaf2" type="MeshInstance3D" parent="PlantTable"]
+transform = Transform3D(0.2146, -0.1447, 0.9659, 0.5592, 0.829, 0, -0.8008, 0.5401, 0.2588, -0.019, 0.778, 0.07)
+mesh = SubResource("Leaf2Mesh")
+
+[node name="Leaf3" type="MeshInstance3D" parent="PlantTable"]
+transform = Transform3D(-0.8471, 0.1801, 0.5, 0.2079, 0.9781, 0, -0.4891, 0.104, -0.866, 0.031, 0.836, 0.018)
+mesh = SubResource("Leaf3Mesh")
+
+[node name="Leaf4" type="MeshInstance3D" parent="PlantTable"]
+transform = Transform3D(-0.6087, 0.5481, -0.5736, 0.6691, 0.7431, 0, 0.4263, -0.3838, -0.8192, 0.066, 0.759, -0.046)
+mesh = SubResource("Leaf4Mesh")
+
+[node name="Leaf5" type="MeshInstance3D" parent="PlantTable"]
+transform = Transform3D(0.3074, -0.1499, -0.9397, 0.4384, 0.8988, 0, 0.8446, -0.4119, 0.342, -0.022, 0.805, -0.062)
+mesh = SubResource("Leaf5Mesh")
+
+[node name="Globe" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.75, 1.22)
+
+[node name="GlobeFoot" type="MeshInstance3D" parent="Globe"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+mesh = SubResource("GlobeFootMesh")
+
+[node name="GlobeStand" type="MeshInstance3D" parent="Globe"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+mesh = SubResource("GlobeStandMesh")
+
+[node name="Ball" type="MeshInstance3D" parent="Globe"]
+transform = Transform3D(0.7051, 0.2993, 0.6428, -0.3907, 0.9205, 0, -0.5917, -0.2512, 0.766, 0, 0.39, 0)
+mesh = SubResource("BallMesh")
+
+[node name="Sign" type="Node3D" parent="."]
+transform = Transform3D(0.9998, -0.0209, 0, 0.0209, 0.9998, 0, 0, 0, 1, -0.03, 0.57, 1.706)
+
+[node name="Strip" type="MeshInstance3D" parent="Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("StripMesh")
+
+[node name="Name" type="Label3D" parent="Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.005, 0.006)
+pixel_size = 0.0021
+modulate = Color(0.13, 0.11, 0.12, 1)
+text = "ВЕЧЕРНИЙ ГОРОД"
+font_size = 76
+outline_size = 0
+
+[node name="Tape1" type="MeshInstance3D" parent="Sign"]
+transform = Transform3D(0.766, -0.6428, 0, 0.6428, 0.766, 0, 0, 0, 1, -0.74, 0.1, 0.004)
+mesh = SubResource("Tape1Mesh")
+
+[node name="Tape2" type="MeshInstance3D" parent="Sign"]
+transform = Transform3D(0.788, 0.6157, 0, -0.6157, 0.788, 0, 0, 0, 1, 0.74, 0.1, 0.004)
+mesh = SubResource("Tape2Mesh")
+
+[node name="Tape3" type="MeshInstance3D" parent="Sign"]
+transform = Transform3D(0.7431, 0.6691, 0, -0.6691, 0.7431, 0, 0, 0, 1, -0.74, -0.1, 0.004)
+mesh = SubResource("Tape3Mesh")
+
+[node name="Tape4" type="MeshInstance3D" parent="Sign"]
+transform = Transform3D(0.7071, -0.7071, 0, 0.7071, 0.7071, 0, 0, 0, 1, 0.74, -0.1, 0.004)
+mesh = SubResource("Tape4Mesh")

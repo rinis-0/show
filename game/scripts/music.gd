@@ -1,9 +1,10 @@
 class_name Music
 extends AudioStreamPlayer
 ## Background music. Quiet while somebody speaks, louder when the hero is left alone.
+## It goes on during a pause, so the volume can be set by ear.
 
-@export var under_speech_db := -17.0
-@export var alone_db := -6.0
+@export var under_speech_db := -22.0
+@export var alone_db := -11.0
 
 const SILENCE_DB := -60.0
 
