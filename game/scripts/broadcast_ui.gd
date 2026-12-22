@@ -39,17 +39,21 @@ func speak(line: String) -> void:
 	_line.show()
 	var shown := 0.0
 	while shown < line.length() and not _next and not skipping:
-		await get_tree().process_frame
-		shown += letters_per_second * get_process_delta_time()
+		shown += letters_per_second * await _next_frame()
 		_line.visible_characters = int(shown)
 	_line.visible_characters = -1
 	line_spoken.emit()
 	_next = false
 	var pause := line_pause + line.length() * 0.02
 	while pause > 0.0 and not _next and not skipping:
-		await get_tree().process_frame
-		pause -= get_process_delta_time()
+		pause -= await _next_frame()
 	_speaking = false
+
+
+## Returns the time that has passed, which is nothing while the game is paused.
+func _next_frame() -> float:
+	await get_tree().process_frame
+	return 0.0 if get_tree().paused else get_process_delta_time()
 
 
 func hide_line() -> void:
@@ -59,6 +63,7 @@ func hide_line() -> void:
 ## The small line about the keys at the bottom of the screen.
 func show_hint(text: String) -> void:
 	_hint.text = text
+	_hint.visible = text != ""
 
 
 func fade(to_black: bool, time: float) -> void:
