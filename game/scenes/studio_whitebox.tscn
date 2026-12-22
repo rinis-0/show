@@ -1,4 +1,4 @@
-[gd_scene load_steps=46 format=3]
+[gd_scene load_steps=57 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player"]
 [ext_resource type="Script" path="res://scripts/door.gd" id="door"]
@@ -23,6 +23,15 @@
 [ext_resource type="Texture2D" path="res://assets/textures/terrazzo.png" id="tex_terrazzo"]
 [ext_resource type="Texture2D" path="res://assets/textures/varnish.png" id="tex_varnish"]
 [ext_resource type="Texture2D" path="res://assets/textures/wall_paint.png" id="tex_wall_paint"]
+[ext_resource type="Script" path="res://scripts/room_shadows.gd" id="room_shadows"]
+[ext_resource type="Texture3D" path="res://assets/studio/room_shadows.png" id="room_shadows_volume"]
+[ext_resource type="PackedScene" path="res://scenes/studio_camera.tscn" id="studio_camera"]
+[ext_resource type="PackedScene" path="res://scenes/studio_sofa.tscn" id="studio_sofa"]
+[ext_resource type="PackedScene" path="res://scenes/control_desk.tscn" id="control_desk"]
+[ext_resource type="PackedScene" path="res://scenes/studio_monitor.tscn" id="studio_monitor"]
+[ext_resource type="PackedScene" path="res://scenes/office_chair.tscn" id="office_chair"]
+[ext_resource type="PackedScene" path="res://scenes/tape_shelf.tscn" id="tape_shelf"]
+[ext_resource type="PackedScene" path="res://scenes/video_recorders.tscn" id="video_recorders"]
 
 [sub_resource type="Environment" id="Environment"]
 background_mode = 1
@@ -174,10 +183,24 @@ shader_parameter/world_tiles = 0.333333
 [sub_resource type="BoxShape3D" id="DoorReach"]
 size = Vector3(0.92, 2.04, 0.14)
 
+[sub_resource type="StandardMaterial3D" id="LensCapPlastic"]
+albedo_color = Color(0.05, 0.05, 0.055, 1)
+
+[sub_resource type="CylinderMesh" id="LensCap"]
+material = SubResource("LensCapPlastic")
+top_radius = 0.071
+bottom_radius = 0.071
+height = 0.022
+radial_segments = 20
+
 [node name="StudioWhitebox" type="Node3D"]
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment")
+
+[node name="RoomShadows" type="Node" parent="."]
+script = ExtResource("room_shadows")
+volume = ExtResource("room_shadows_volume")
 
 [node name="Building" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -390,62 +413,20 @@ use_collision = true
 size = Vector3(0.2, 0.27, 0.23)
 material = SubResource("skin")
 
-[node name="Camera1" type="Node3D" parent="Studio"]
+[node name="Camera1" parent="Studio" instance=ExtResource("studio_camera")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0, -2.1)
-
-[node name="Base" type="CSGBox3D" parent="Studio/Camera1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
-use_collision = true
-size = Vector3(0.6, 0.06, 0.6)
-material = SubResource("metal_dark")
-
-[node name="Stand" type="CSGBox3D" parent="Studio/Camera1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
-use_collision = true
-size = Vector3(0.08, 1.1, 0.08)
-material = SubResource("metal_dark")
-
-[node name="Body" type="CSGBox3D" parent="Studio/Camera1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
-use_collision = true
-size = Vector3(0.22, 0.26, 0.45)
-material = SubResource("metal_dark")
-
-[node name="Lens" type="CSGBox3D" parent="Studio/Camera1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -0.29)
-size = Vector3(0.12, 0.12, 0.14)
-material = SubResource("concrete")
 
 [node name="Teleprompter" type="CSGBox3D" parent="Studio/Camera1"]
 transform = Transform3D(1, 0, 0, 0, 0.9063, 0.4226, 0, -0.4226, 0.9063, 0, 1.3, -0.45)
 size = Vector3(0.4, 0.34, 0.04)
 material = SubResource("paper")
 
-[node name="Camera2" type="Node3D" parent="Studio"]
+[node name="Camera2" parent="Studio" instance=ExtResource("studio_camera")]
 transform = Transform3D(0.6971, 0, 0.717, 0, 1, 0, -0.717, 0, 0.6971, 5.1, 0, -2.9)
 
-[node name="Base" type="CSGBox3D" parent="Studio/Camera2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
-use_collision = true
-size = Vector3(0.6, 0.06, 0.6)
-material = SubResource("metal_dark")
-
-[node name="Stand" type="CSGBox3D" parent="Studio/Camera2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
-use_collision = true
-size = Vector3(0.08, 1.1, 0.08)
-material = SubResource("metal_dark")
-
-[node name="Body" type="CSGBox3D" parent="Studio/Camera2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
-use_collision = true
-size = Vector3(0.22, 0.26, 0.45)
-material = SubResource("metal_dark")
-
-[node name="Lens" type="CSGBox3D" parent="Studio/Camera2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -0.29)
-size = Vector3(0.12, 0.12, 0.14)
-material = SubResource("concrete")
+[node name="LensCap" type="MeshInstance3D" parent="Studio/Camera2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.3, -0.35)
+mesh = SubResource("LensCap")
 
 [node name="LampStand" type="Node3D" parent="Studio"]
 transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, 1.5, 0, -2.9)
@@ -516,46 +497,23 @@ use_collision = true
 size = Vector3(1.1, 2.2, 0.08)
 material = SubResource("plywood")
 
-[node name="ConsoleDesk" type="CSGBox3D" parent="Studio/ControlCorner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0.36, -5.7)
-use_collision = true
-size = Vector3(0.65, 0.72, 2.1)
-material = SubResource("varnish")
+[node name="ConsoleDesk" parent="Studio/ControlCorner" instance=ExtResource("control_desk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.8, 0, -5.7)
 
-[node name="Mixer" type="CSGBox3D" parent="Studio/ControlCorner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0.77, -5.7)
-size = Vector3(0.45, 0.1, 0.8)
-material = SubResource("metal_dark")
+[node name="MonitorA" parent="Studio/ControlCorner" instance=ExtResource("studio_monitor")]
+transform = Transform3D(0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, 0.1736, 6.75, 0.925, -6.55)
 
-[node name="MonitorA" type="CSGBox3D" parent="Studio/ControlCorner"]
-transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, 6.75, 0.93, -6.55)
-use_collision = true
-size = Vector3(0.4, 0.4, 0.4)
-material = SubResource("metal_dark")
+[node name="MonitorB" parent="Studio/ControlCorner" instance=ExtResource("studio_monitor")]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, 6.75, 0.925, -4.95)
 
-[node name="MonitorB" type="CSGBox3D" parent="Studio/ControlCorner"]
-transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, 6.75, 0.93, -4.95)
-use_collision = true
-size = Vector3(0.4, 0.4, 0.4)
-material = SubResource("metal_dark")
+[node name="Chair" parent="Studio/ControlCorner" instance=ExtResource("office_chair")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.49, 0, -5.7)
 
-[node name="Chair" type="CSGBox3D" parent="Studio/ControlCorner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 0.24, -5.7)
-use_collision = true
-size = Vector3(0.45, 0.48, 0.45)
-material = SubResource("fabric")
+[node name="TapeShelf" parent="Studio/ControlCorner" instance=ExtResource("tape_shelf")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.8, 0, -5.6)
 
-[node name="TapeShelf" type="CSGBox3D" parent="Studio/ControlCorner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 0.95, -5.6)
-use_collision = true
-size = Vector3(0.35, 1.9, 1.6)
-material = SubResource("plywood")
-
-[node name="VcrStack" type="CSGBox3D" parent="Studio/ControlCorner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 0.35, -6.7)
-use_collision = true
-size = Vector3(0.5, 0.7, 0.45)
-material = SubResource("metal_dark")
+[node name="VcrStack" parent="Studio/ControlCorner" instance=ExtResource("video_recorders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.95, 0, -6.7)
 
 [node name="MakeupCorner" type="Node3D" parent="Studio"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -608,17 +566,8 @@ transform = Transform3D(0.9903, 0, -0.1392, 0, 1, 0, 0.1392, 0, 0.9903, 5.25, 0.
 size = Vector3(0.21, 0.02, 0.3)
 material = SubResource("paper")
 
-[node name="Sofa" type="CSGBox3D" parent="Studio/EntryArea"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.55, 0.21, -2.2)
-use_collision = true
-size = Vector3(0.85, 0.42, 1.7)
-material = SubResource("fabric")
-
-[node name="SofaBack" type="CSGBox3D" parent="Studio/EntryArea"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.88, 0.6, -2.2)
-use_collision = true
-size = Vector3(0.2, 0.4, 1.7)
-material = SubResource("fabric")
+[node name="Sofa" parent="Studio/EntryArea" instance=ExtResource("studio_sofa")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.55, 0, -2.2)
 
 [node name="KettleTable" type="CSGBox3D" parent="Studio/EntryArea"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.72, 0.35, -3.6)

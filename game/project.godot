@@ -55,3 +55,18 @@ interact={
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+
+[shader_globals]
+
+room_open={
+"type": "sampler3D",
+"value": ""
+}
+room_low={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+room_size={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}

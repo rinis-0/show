@@ -17,7 +17,7 @@ func _ready() -> void:
 		var mesh_node := node as MeshInstance3D
 		for surface in mesh_node.mesh.get_surface_count():
 			var source := mesh_node.mesh.surface_get_material(surface) as BaseMaterial3D
-			if source == null:
+			if source == null or not (source.albedo_texture or textures.has(source.resource_name)):
 				continue
 			if not converted.has(source):
 				converted[source] = _convert(source)
