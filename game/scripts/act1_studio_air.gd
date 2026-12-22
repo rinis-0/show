@@ -1,10 +1,15 @@
 extends Node
 ## The first episode: the opening and the news on air, where the player answers for the host,
 ## then the reporter comes to talk, and the player is free to walk around the studio
-## and to watch the tape with the show.
+## and to watch the tape with the show. Whoever comes in from another location finds the show over.
 
 @onready var _player: Player = $Screen/World/Location/Player
 @onready var _ui: InteractionUI = $InteractionUI
+@onready var _menu: PauseMenu = $PauseMenu
+@onready var _broadcast_ui: BroadcastUI = $BroadcastUI
+@onready var _on_air: OnAir = $Screen/World/OnAir
+@onready var _intro: BroadcastIntro = $Screen/World/Intro
+@onready var _entrances: Node3D = $Screen/World/Entrances
 @onready var _broadcast: Broadcast = $Screen/World/Broadcast
 @onready var _visit: Visit = $Screen/World/Visit
 @onready var _music: Music = $Music
@@ -13,8 +18,28 @@ extends Node
 
 
 func _ready() -> void:
+	if Passage.entrance != "":
+		_begin_after_show(_entrances.get_node(Passage.entrance))
+		return
 	_ui.hide()
 	_player.can_move = false
+	_menu.can_skip = true
+	_intro.play()
+
+
+func _begin_after_show(place: Marker3D) -> void:
+	_broadcast_ui.show_on_air(false)
+	_broadcast_ui.show_hint("")
+	_broadcast_ui.fade(false, 0.7)
+	_on_air.sound("Hum")
+	_visit.skip()
+	_player.global_transform = place.global_transform
+	_player.look_through_own_eyes()
+	_music.come_forward(2.0)
+
+
+func _on_pause_menu_skip_requested() -> void:
+	Passage.go(get_tree(), scene_file_path, "Desk")
 
 
 func _on_intro_finished() -> void:
@@ -28,6 +53,7 @@ func _on_broadcast_finished(said: Array[String]) -> void:
 
 
 func _on_visit_finished(looking_at: Vector3) -> void:
+	_menu.can_skip = false
 	_player.look_at_point(looking_at)
 	_player.can_move = true
 	_music.come_forward()

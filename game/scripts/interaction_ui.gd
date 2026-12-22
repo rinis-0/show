@@ -14,6 +14,7 @@ var idle_hint := ""
 @onready var _remark: Label = $Hud/Remark
 @onready var _remark_timer: Timer = $RemarkTimer
 @onready var _reader: Control = $Reader
+@onready var _fade: ColorRect = $Fade
 @onready var _title: Label = $Reader/Center/Sheet/Margin/Content/Title
 @onready var _text: Label = $Reader/Center/Sheet/Margin/Content/Text
 
@@ -52,6 +53,14 @@ func open_text(title: String, text: String) -> void:
 	_hud.hide()
 	_reader.show()
 	reading_started.emit()
+
+
+## The whole screen, for the way to another location.
+func fade(to_black: bool, time: float) -> void:
+	_fade.show()
+	_fade.color.a = 0.0 if to_black else 1.0
+	await create_tween().tween_property(_fade, "color:a", 1.0 if to_black else 0.0, time).finished
+	_fade.visible = to_black
 
 
 func _close() -> void:

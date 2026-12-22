@@ -106,6 +106,11 @@ custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 text = "Продолжить"
 
+[node name="Skip" type="Button" parent="View/Center/Panel/Content"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Пропустить все диалоги"
+
 [node name="Quit" type="Button" parent="View/Center/Panel/Content"]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2

@@ -52,8 +52,8 @@ const SIP := Vector3(0.05, -0.1, -0.2)
 
 var _script: Dictionary
 var _said: Array[String] = []
-## Numbers of all answers, for the recording.
-var _answers: Array[int] = []
+## Numbers of all answers, for the recording. They are kept when the player leaves the studio.
+static var _answers: Array[int] = []
 var _recorded := false
 var _replayed := 0
 
@@ -70,6 +70,7 @@ func _ready() -> void:
 
 
 func play() -> void:
+	_answers.clear()
 	on_air.show_desk()
 	ui.show_hint(SPEECH_HINT)
 	await _play_steps(_script.get("show", []))
@@ -155,7 +156,8 @@ func _ask(choice: Dictionary) -> void:
 
 
 func _repeat_answer(choice: Dictionary) -> void:
-	var index := _answers[_replayed]
+	# The show was skipped: nobody has answered.
+	var index: int = _answers[_replayed] if _replayed < _answers.size() else choice.get("usual", 0)
 	_replayed += 1
 	for line: String in choice.get("aired", []):
 		await on_air.say(line)

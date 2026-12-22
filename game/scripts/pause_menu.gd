@@ -2,9 +2,20 @@ class_name PauseMenu
 extends ScaledLayer
 ## Pause with the volume settings. Esc opens and closes it. The volume is kept between runs.
 
+## For testing: go on as if everything has been said.
+signal skip_requested
+
 const SETTINGS_FILE := "user://settings.cfg"
 
+## There is something to skip.
+@export var can_skip := false:
+	set(value):
+		can_skip = value
+		if is_node_ready():
+			_skip.visible = value
+
 @onready var _view: Control = $View
+@onready var _skip: Button = $View/Center/Panel/Content/Skip
 @onready var _resume: Button = $View/Center/Panel/Content/Resume
 ## Audio bus: its slider.
 @onready var _sliders := {
@@ -23,6 +34,8 @@ func _ready() -> void:
 		slider.value = settings.get_value("volume", bus, slider.value)
 		_set_volume(slider.value, bus)
 		slider.value_changed.connect(_set_volume.bind(bus))
+	_skip.visible = can_skip
+	_skip.pressed.connect(_on_skip_pressed)
 	_resume.pressed.connect(_close)
 	$View/Center/Panel/Content/Quit.pressed.connect(_quit)
 
@@ -52,6 +65,11 @@ func _close() -> void:
 	_view.hide()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	get_tree().paused = false
+
+
+func _on_skip_pressed() -> void:
+	_close()
+	skip_requested.emit()
 
 
 func _quit() -> void:

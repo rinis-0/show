@@ -22,3 +22,11 @@ to the `.import` file of the piece.
 | fair | 09_interview | the report, then quieter from the monitor |
 | pigeons | 11_return | the sore subject |
 | finale | 12_finale | farewell and credits, does not loop |
+
+`cafe_radio.py` composes what the radio in the cafe plays. It uses the instruments of `show_music.py`:
+
+```bash
+python cafe_radio.py ../../game/assets/music
+```
+
+`cafe_radio.ogg` is a loop, keep `loop=true` in its import settings.

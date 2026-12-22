@@ -5,6 +5,9 @@ render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform bool pixelated = true;
 uniform vec3 emission_color = vec3(0.0);
+// Lower for varnish and leather.
+uniform float roughness : hint_range(0.0, 1.0) = 0.9;
+uniform float specular : hint_range(0.0, 1.0) = 0.15;
 // 0 = stable geometry, 1 = full PS1 style vertex snapping.
 uniform float jitter : hint_range(0.0, 1.0) = 0.0;
 uniform vec2 snap_grid = vec2(160.0, 120.0);
@@ -49,6 +52,6 @@ void fragment() {
 	vec3 color = textureGrad(albedo_tex, uv, dx, dy).rgb;
 	ALBEDO = color;
 	EMISSION = color * emission_color;
-	ROUGHNESS = 0.9;
-	SPECULAR = 0.15;
+	ROUGHNESS = roughness;
+	SPECULAR = specular;
 }

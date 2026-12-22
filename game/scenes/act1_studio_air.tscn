@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/visit.gd" id="visit"]
 [ext_resource type="Script" path="res://scripts/talk.gd" id="talk"]
 [ext_resource type="Script" path="res://scripts/replay.gd" id="replay"]
+[ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable"]
 [ext_resource type="Texture2D" path="res://assets/photos/tape.png" id="tex_tape"]
 [ext_resource type="PackedScene" path="res://scenes/reporter.tscn" id="reporter"]
@@ -242,6 +243,14 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.3, 0, -5.35)
 
 [node name="BesideSeat" type="Marker3D" parent="Screen/World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 0, -5.45)
+
+[node name="Entrances" type="Node3D" parent="Screen/World"]
+
+[node name="Desk" type="Marker3D" parent="Screen/World/Entrances"]
+transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, 3.95, 0, -5.45)
+
+[node name="Street" type="Marker3D" parent="Screen/World/Entrances"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.3, 0, 1.2)
 
 [node name="OnAir" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui", "room_lights", "behind_camera")]
 script = ExtResource("on_air")
@@ -488,12 +497,13 @@ prompt = "Прочитать объявления"
 [node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/NoticeBoard"]
 shape = SubResource("NoticeBoardReach")
 
-[node name="Exit" type="Area3D" parent="Screen/World/Objects"]
+[node name="Exit" type="Area3D" parent="Screen/World/Objects" node_paths=PackedStringArray("ui")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.93, 1.05, 1.2)
 monitoring = false
-script = ExtResource("remark")
-text_file = "res://dialogue/act1_studio_remarks.json"
-key = "exit"
+script = ExtResource("passage")
+leads_to = "res://scenes/act1_date.tscn"
+arrive_at = "Door"
+ui = NodePath("../../../../InteractionUI")
 prompt = "Выйти на улицу"
 
 [node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Exit"]
@@ -626,7 +636,8 @@ visible = false
 [connection signal="remark_requested" from="Screen/World/Objects/Bucket" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Mirror" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/NoticeBoard" to="InteractionUI" method="show_remark"]
-[connection signal="remark_requested" from="Screen/World/Objects/Exit" to="InteractionUI" method="show_remark"]
+[connection signal="interacted" from="Screen/World/Objects/Exit" to="Screen/World/Location/Player" method="set_can_move" binds= [false]]
+[connection signal="skip_requested" from="PauseMenu" to="." method="_on_pause_menu_skip_requested"]
 [connection signal="reading_started" from="InteractionUI" to="Screen/World/Location/Player" method="set_can_move" binds= [false]]
 [connection signal="reading_finished" from="InteractionUI" to="Screen/World/Location/Player" method="set_can_move" binds= [true]]
 

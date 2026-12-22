@@ -47,6 +47,22 @@ func start(lera: Reporter) -> void:
 	_lera.turn_to(_lera.global_position + Vector3.LEFT)
 	await _wait(0.7)
 	await _lera.sit_down($Seat.global_position)
+	_rest()
+
+
+## The tea is poured long ago.
+func start_seated(lera: Reporter) -> void:
+	_lera = lera
+	_tea.show()
+	$Cup/Steam.emitting = true
+	_lera.position = _way[4].global_position + Vector3.UP * _lera.standing_height
+	_lera.turn_to(_lera.global_position + Vector3.LEFT)
+	_lera.rotation.y = -PI / 2.0
+	await _lera.sit_down($Seat.global_position, 0.01)
+	_rest()
+
+
+func _rest() -> void:
 	_newspaper.hide()
 	_lera.reading = true
 	settled.emit()
