@@ -1,11 +1,11 @@
 class_name RetroViewport
 extends SubViewportContainer
-## Renders the 3D world at a low resolution and scales it up with hard pixels.
-## UI placed outside of this node stays sharp.
+## Renders the 3D world on its own, so that the final look does not touch the UI outside of this node.
+## The picture is as sharp as the window. Only on very large screens it is drawn smaller
+## and scaled up softly, so that the game stays fast.
 
-## Wanted height of the 3D picture in pixels. The real height is close to it,
-## because the picture is always scaled by a whole number.
-@export var target_height := 384
+## The 3D picture never gets lower than this, in pixels.
+@export var least_height := 1000
 
 
 func _ready() -> void:
@@ -16,7 +16,7 @@ func _ready() -> void:
 
 
 func _update_scale() -> void:
-	stretch_shrink = maxi(1, roundi(get_viewport_rect().size.y / target_height))
+	stretch_shrink = maxi(1, floori(get_viewport_rect().size.y / least_height))
 
 
 func _input(event: InputEvent) -> void:

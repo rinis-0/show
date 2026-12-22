@@ -14,32 +14,22 @@
 [sub_resource type="ShaderMaterial" id="enamel"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_set_blue")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 
 [sub_resource type="ShaderMaterial" id="dark"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_metal_dark")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 
 [sub_resource type="ShaderMaterial" id="cup"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_mug")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 
 [sub_resource type="ShaderMaterial" id="tea"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_varnish")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 
 [sub_resource type="ShaderMaterial" id="paper"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_newspaper")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 
 [sub_resource type="StandardMaterial3D" id="water"]
 transparency = 1
@@ -56,8 +46,8 @@ albedo_color = Color(0.95, 0.95, 0.95, 0.07)
 material = SubResource("vapor")
 radius = 0.014
 height = 0.028
-radial_segments = 6
-rings = 3
+radial_segments = 20
+rings = 6
 
 [sub_resource type="Curve" id="grow"]
 max_value = 2.0

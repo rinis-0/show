@@ -1,79 +1,72 @@
-"""Paint the small tiling textures for rooms. Usage: python room_textures.py ../../game/assets/textures"""
+"""Paint the tiling textures for rooms, the set and the host. Usage: python room_textures.py ../../game/assets/textures"""
 import sys
 import numpy as np
-from PIL import Image, ImageDraw
-OUT = sys.argv[1]; rng = np.random.default_rng(7)
+from surface import Brush, Pen
 
-def cloud(size, cells):
-    """Tiling soft noise around zero."""
-    g = rng.normal(size=(cells, cells)); g = np.pad(g, ((0, 1), (0, 1)), mode='wrap')
-    t = np.linspace(0, cells, size, endpoint=False); i = t.astype(int); f = t - i; f = f * f * (3 - 2 * f)
-    a = g[np.ix_(i, i)] * (1 - f) + g[np.ix_(i, i + 1)] * f; b = g[np.ix_(i + 1, i)] * (1 - f) + g[np.ix_(i + 1, i + 1)] * f
-    return a * (1 - f[:, None]) + b * f[:, None]
+b = Brush(7, sys.argv[1]); save, paint, noise, rng = b.save, b.paint, b.noise, b.rng
+y, x = np.mgrid[0:512, 0:512]
 
-def paint(color, soft, fine, size=64):
-    n = cloud(size, 4) * soft + cloud(size, 11) * soft * .5 + rng.normal(0, fine, (size, size))
-    return np.array(color, float) + n[..., None]
 
-def save(name, a): Image.fromarray(np.clip(a, 0, 255).astype('uint8')).save(f'{OUT}/{name}.png')
+def painted(color, soft=4, chips=.0, size=512):
+    """Old oil paint over plaster: traces of the roller, hairline cracks."""
+    a = paint(color, soft, 2.5, size, size) * b.relief(noise(size, size, 7) * .5 + noise(size, size, 26), .035)
+    return a * (1 - b.cracks(size, size, size / 5, .03) * .13)[..., None]
 
-save('plaster', paint((168, 160, 142), 5, 2.5))
-save('paint_green', paint((74, 94, 88), 4, 2.5))
-save('concrete', paint((112, 110, 108), 7, 4))
-save('metal_dark', paint((50, 52, 58), 3, 2))
-save('lamp', paint((250, 244, 224), 1, 1, 16))
-f = paint((116, 98, 78), 5, 3)               # old linoleum tiles
-f[:32, :32] *= .84; f[32:, 32:] *= .84; f[::32] *= .72; f[:, ::32] *= .72
-save('linoleum', f)
-w = paint((122, 88, 58), 4, 2)               # planks
-w += (np.sin(np.arange(64) * .8 + cloud(64, 3) * 3) * 6)[..., None]; w[:, ::16] *= .55
-save('planks', w)
-s = paint((222, 214, 190), 3, 2)[:, :46]     # typed script page, matches the 0.21 x 0.3 m sheet
-s[5:7, 12:34] *= .35
-for y in range(12, 58, 3):
-    if y % 15: s[y, 5:rng.integers(24, 42)] *= .5
-save('script_page', s)
 
-# --- Simple base textures for the rented studio. Final art replaces the PNG files, names stay the same.
-save('set_beige', paint((176, 164, 142), 4, 2))
-save('set_blue', paint((40, 62, 138), 3, 2))
-save('varnish', paint((104, 66, 42), 3, 2) + (np.sin(np.arange(64) * .55 + cloud(64, 4) * 4) * 5)[..., None])
-save('plywood', paint((172, 140, 98), 4, 2) + (np.sin(np.arange(64)[:, None] * .4 + cloud(64, 3) * 4) * 4)[..., None])
-save('cardboard', paint((150, 116, 78), 3, 3))
-save('fabric', paint((104, 74, 60), 4, 5))
-save('suit', paint((44, 50, 72), 2, 3))
-save('carpet', paint((58, 56, 62), 4, 5))
-save('paper', paint((222, 214, 190), 3, 2))
-save('skin', paint((196, 150, 122), 2, 1))
-save('leaf', paint((62, 88, 50), 12, 8))
-save('rust', paint((128, 80, 60), 9, 4))
-t = paint((138, 130, 118), 4, 3)             # speckled stone floor of old public buildings
-chips = rng.random((64, 64)); t[chips > .93] *= 1.22; t[chips < .08] *= .66
-save('terrazzo', t)
-h = 192                                      # one tile is the whole 3 m wall: skirting, oil paint, whitewash
-wall = paint((178, 172, 156), 5, 2.5, h); up = (h - np.arange(h)) * 3 / h
-wall[up < 1.4] = paint((92, 116, 104), 4, 2.5, h)[up < 1.4]
-wall[(up >= 1.36) & (up < 1.4)] *= .62; wall[up < .1] = paint((84, 58, 42), 3, 2, h)[up < .1]
-wall[up > 2.5] *= (1 - np.clip(cloud(h, 5), 0, 1) * .14)[up > 2.5][..., None]
-save('wall_paint', wall)
+def stone(color, soft, size=512):
+    a = paint(color, soft, 5, size, size); pits = np.clip(noise(size, size, 5) - 1.7, 0, 1) + np.clip(noise(size, size, 11) - 2.1, 0, 1) * .7
+    a *= b.relief(noise(size, size, 18) + noise(size, size, 6) * .4, .04); return a * (1 - pits * .4 - b.cracks(size, size, size / 3, .022) * .5)[..., None]
 
-# --- The curtain set. One curtain tile is one fold: light on the ridge, dark in the valley.
-fold = .2 + .8 * (.5 + .5 * np.cos(np.arange(64) / 64 * 2 * np.pi)) ** .8
-save('curtain', paint((186, 74, 20), 4, 3) * fold[None, :, None])
-save('curtain_odd', paint((150, 50, 22), 4, 3) * fold[None, :, None])  # bought later, in another shop
-save('armchair', paint((146, 120, 90), 5, 4))
 
-# --- The host and his desk.
-save('host_suit', paint((46, 34, 70), 3, 1.5))
-save('host_lapel', paint((54, 41, 80), 3, 1.5))
-save('host_tie', paint((26, 58, 132), 3, 2))
-save('mug', paint((206, 184, 148), 3, 1.5))
-save('desk_top', paint((112, 68, 54), 3, 2))
-save('desk_edge', paint((62, 40, 38), 3, 2))
-d = paint((116, 54, 30), 3, 2, 128); x = np.arange(128)  # front panel: vertical grain and old scratches
-d += (np.sin(x * .9 + cloud(128, 5) * 2.5) * 7 + np.sin(x * .23) * 5)[..., None]
-im = Image.fromarray(np.clip(d, 0, 255).astype('uint8')); pen = ImageDraw.Draw(im)
-for x0, y0, x1, y1 in ((82, 28, 90, 20), (108, 24, 113, 26), (110, 34, 118, 26), (20, 70, 27, 66), (56, 92, 58, 101)): pen.line((x0, y0, x1, y1), (176, 98, 58))
-save('desk_panel', np.array(im, float))
-save('host_sheet', paint((178, 164, 172), 2, 1.5))
-save('host_skin', paint((176, 126, 96), 3, 1.5, 32))
+def leather_or_foam(color, soft, size=256): return paint(color, soft, 3, size, size) * b.relief(noise(size, size, 4), .05)
+
+
+# Walls and floors.
+save('plaster', painted((168, 160, 142), 5)); save('paint_green', painted((74, 94, 88)))
+save('concrete', stone((112, 110, 108), 7))
+m = paint((50, 52, 58), 3, 2) * b.relief(noise(256, 256, 3), .03); m += b.scratches(256, 256, 40, 40)[..., None] * 16; save('metal_dark', m)
+save('lamp', paint((250, 244, 224), 1, 1, 64, 64))
+f = paint((116, 98, 78), 5, 4, 512, 512) + (noise(512, 512, 4, 26) * 3)[..., None]              # old linoleum tiles
+f[:256, :256] *= .84; f[256:, 256:] *= .84; f = b.tiles(f, 2, 3, .62); f = b.stains(f, (74, 60, 48), .35, 90); f += b.scratches(512, 512, 60, 70, 3)[..., None] * 14; save('linoleum', f)
+save('planks', b.wood((126, 91, 60), 4)); save('plywood', (b.wood((172, 140, 98), 0, 512, 512, 4, .3, 0) + (noise(512, 512, 130, 26) * 3.5)[..., None]).transpose(1, 0, 2)); save('varnish', b.wood((104, 66, 42), 0, rings=6, strength=.8, knots=1))
+save('set_beige', painted((176, 164, 142))); save('set_blue', painted((40, 62, 138), 3))
+c = paint((150, 116, 78), 3, 3); c *= (1 + .045 * np.sin(np.arange(256) / 256 * 2 * np.pi * 42))[None, :, None]; save('cardboard', b.stains(c, (112, 82, 52), .3, 60))
+save('fabric', b.weave((104, 74, 60), 6, 128, 512, 512, .13)); save('suit', b.weave((44, 50, 72), 4, 128, 512, 512, .09))
+g = b.weave((58, 56, 62), 6, 40, 512, 512, .10); g *= b.relief(noise(512, 512, 4), .10); g *= (1 + noise(512, 512, 3) * .07)[..., None]; save('carpet', g)
+p = paint((222, 214, 190), 3, 2) * (1 - b.scratches(256, 256, 160, 9, 9) * .05)[..., None]; save('paper', p)
+save('skin', paint((196, 150, 122), 3, 1.5, 128, 128))
+save('rust', b.stains(paint((128, 80, 60), 9, 6) * b.relief(noise(256, 256, 7), .06), (84, 46, 32), .6, 30))
+save('leaf', b.leaves((70, 98, 56)))
+t = stone((138, 130, 118), 4); chips = noise(512, 512, 9)                                   # speckled stone floor of old public buildings
+for low, high, k in ((1.35, 9, 1.24), (-9, -1.45, .64)): t[(chips > low) & (chips < high)] *= k
+chips = noise(512, 512, 5); t[chips > 1.8] *= np.array((1.12, .86, .74)); save('terrazzo', t)
+
+h = 1024; up = (h - np.arange(h)) * 3 / h                                                 # one tile is the whole 3 m wall: skirting, oil paint, whitewash
+wall = painted((178, 172, 156), 5, size=h); oil = painted((92, 116, 104), 4, size=h); wall[up < 1.4] = oil[up < 1.4]
+border = np.exp(-((up - 1.385) / .016) ** 2); wall *= (1 - .42 * border)[:, None, None]
+skirt = paint((84, 58, 42), 3, 2, h, h) * (1 + noise(h, h, 2, 120) * .05)[..., None]; wall[up < .1] = skirt[up < .1]
+wall *= (1 - .5 * np.exp(-((up - .1) / .008) ** 2) - .16 * np.exp(-((up - .1) / .12) ** 2) * (up > .1))[:, None, None]
+drip = np.clip(noise(h, h, 420, 40) * .3 + noise(h, h, 240) * .5 - .35, 0, 1); wall *= (1 - drip * np.clip((up - 1.5) / 1.5, 0, 1)[:, None] * .17)[..., None]; save('wall_paint', wall)
+
+# The curtain set. One curtain tile is one fold: light on the ridge, dark in the valley.
+u = np.arange(256) / 256; fold = .2 + .8 * (.5 + .5 * np.cos(u * 2 * np.pi)) ** .8
+for name, color in (('curtain', (186, 74, 20)), ('curtain_odd', (150, 50, 22))):          # the second one was bought later, in another shop
+    v = b.weave(color, 4, 64, depth=.10) * (1 + noise(256, 256, 130, 9) * .05 + noise(256, 256, 60, 3) * .035)[..., None]; save(name, v * fold[None, :, None])
+save('armchair', b.weave((146, 120, 90), 6, 96, 512, 512, .18) * b.relief(noise(512, 512, 9), .05))
+
+# The host and his desk.
+save('host_suit', b.weave((46, 34, 70), 3, 72, depth=.09)); save('host_lapel', b.weave((54, 41, 80), 3, 72, depth=.09))
+s = b.weave((26, 58, 132), 3, 64, depth=.10); yy, xx = np.mgrid[0:256, 0:256]; s *= (1 + .16 * (np.sin((xx + yy) / 256 * 2 * np.pi * 6) > .72))[..., None]; save('host_tie', s)
+save('mug', paint((206, 184, 148), 3, 1.5)); save('desk_top', b.wood((112, 68, 54), 0, rings=5, strength=.75, knots=1, gloss=3)); save('desk_edge', b.wood((62, 40, 38), 0, 256, 256, 4, .7))
+d = b.wood((116, 54, 30), 0, rings=9, strength=1.5, knots=1)                              # front panel: vertical grain and old scratches
+d += (b.scratches(512, 512, 26, 60, 1.2) * 1.0)[..., None] * np.array((60, 44, 28)); pen = Pen(128, 128, (0, 0, 0), 4)
+for x0, y0, x1, y1 in ((82, 28, 90, 20), (108, 24, 113, 26), (110, 34, 118, 26), (20, 70, 27, 66), (56, 92, 58, 101)): pen.line((x0, y0, x1, y1), (255, 255, 255), .5)
+k = pen.done(.6)[..., :1] / 255; save('desk_panel', d * (1 - k) + np.array((176, 98, 58)) * k)
+save('host_sheet', paint((178, 164, 172), 2, 1.5)); save('host_skin', paint((176, 126, 96), 3, 1.5, 128, 128))
+
+pen = Pen(46, 64, (222, 214, 190), 8); ink = (84, 80, 74)                                 # typed script page, matches the 0.21 x 0.3 m sheet
+for line in range(16):
+    yy = 5 if line == 0 else 11 + line * 3; xx = 13 if line == 0 else 5; end = 33 if line == 0 else rng.uniform(24, 41)
+    if line and line % 5 == 0: continue
+    while xx < end: n = rng.uniform(1.2, 4.6); pen.line((xx, yy, min(xx + n, end), yy), ink, .9 if line == 0 else .62); xx += n + .8
+s = pen.done(.7); save('script_page', s + (noise(512, 368, 90) * 2 + noise(512, 368, 2) * 1.5)[..., None])

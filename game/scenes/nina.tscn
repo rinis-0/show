@@ -21,38 +21,26 @@
 [sub_resource type="ShaderMaterial" id="cardigan"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_cardigan")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="edge"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_edge")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="shoe"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_shoe")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="skin"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_skin")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="skirt"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_skirt")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="tights"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_tights")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 
 [node name="Nina" type="Node3D"]
 script = ExtResource("person")
@@ -64,8 +52,6 @@ head_material = "face"
 mouth_open = ExtResource("tex_open")
 mouth_wide = ExtResource("tex_wide")
 parts = PackedStringArray("cardigan", "edge", "top", "chest", "buttons", "skirt", "neck")
-jitter = 0.05
-smooth_materials = PackedStringArray("face")
 textures = {
 "buttons": ExtResource("tex_buttons"),
 "cardigan": ExtResource("tex_cardigan"),

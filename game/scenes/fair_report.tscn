@@ -26,125 +26,89 @@
 [sub_resource type="ShaderMaterial" id="asphalt"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_asphalt")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 0.5
 
 [sub_resource type="ShaderMaterial" id="yellow"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_facade_yellow")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 0.33333
 
 [sub_resource type="ShaderMaterial" id="panel"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_facade_panel")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 0.33333
 
 [sub_resource type="ShaderMaterial" id="concrete"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_concrete")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 0.5
 
 [sub_resource type="ShaderMaterial" id="planks"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_planks")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="awning_blue"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_awning_blue")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1.6
 
 [sub_resource type="ShaderMaterial" id="awning_red"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_awning_red")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1.6
 
 [sub_resource type="ShaderMaterial" id="dark"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_metal_dark")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="cardboard"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_cardboard")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 2
 
 [sub_resource type="ShaderMaterial" id="zucchini"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_zucchini")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 
 [sub_resource type="ShaderMaterial" id="pumpkin"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_pumpkin")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 
 [sub_resource type="ShaderMaterial" id="suit"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_suit")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="fabric"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_fabric")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="coat"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_leaf")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="skin"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_skin")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 3
 
 [sub_resource type="ShaderMaterial" id="red"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_host_tie")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 2
 
 [sub_resource type="ShaderMaterial" id="blue"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_set_blue")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 2
 
 [sub_resource type="ShaderMaterial" id="cream"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_paper")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.1
 shader_parameter/world_tiles = 2
 
 [sub_resource type="BoxMesh" id="Ground"]

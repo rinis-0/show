@@ -80,74 +80,56 @@ size = Vector3(0.2, 0.1, 0.2)
 [sub_resource type="ShaderMaterial" id="plate"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_mug")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.5
 shader_parameter/specular = 0.3
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="borsch"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_table_orange")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.5
 shader_parameter/specular = 0.3
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="cream"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_lamp_cream")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.5
 shader_parameter/specular = 0.3
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="spoon"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_chrome")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.5
 shader_parameter/specular = 0.3
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="bread"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_honey_wood")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.5
 shader_parameter/specular = 0.3
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="cutlet"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_dark_wood")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.5
 shader_parameter/specular = 0.3
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="napkin"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_napkin")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.5
 shader_parameter/specular = 0.3
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="black"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_metal_dark")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.5
 shader_parameter/specular = 0.3
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="paper"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_paper")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.5
 shader_parameter/specular = 0.3
-shader_parameter/jitter = 0.05
 
 [sub_resource type="StandardMaterial3D" id="beet"]
 albedo_color = Color(0.42, 0.05, 0.06, 1)
@@ -186,7 +168,7 @@ material = SubResource("plate")
 top_radius = 0.115
 bottom_radius = 0.09
 height = 0.012
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="CylinderMesh" id="Thing6"]
@@ -194,7 +176,7 @@ material = SubResource("plate")
 top_radius = 0.088
 bottom_radius = 0.055
 height = 0.05
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="CylinderMesh" id="Thing7"]
@@ -202,7 +184,7 @@ material = SubResource("beet")
 top_radius = 0.078
 bottom_radius = 0.078
 height = 0.003
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="CylinderMesh" id="Thing8"]
@@ -210,7 +192,7 @@ material = SubResource("cream")
 top_radius = 0.012
 bottom_radius = 0.022
 height = 0.006
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="BoxMesh" id="Thing9"]
@@ -222,7 +204,7 @@ material = SubResource("plate")
 top_radius = 0.075
 bottom_radius = 0.06
 height = 0.01
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="CylinderMesh" id="Thing11"]
@@ -230,7 +212,7 @@ material = SubResource("plate")
 top_radius = 0.041
 bottom_radius = 0.028
 height = 0.066
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="CylinderMesh" id="Thing12"]
@@ -238,7 +220,7 @@ material = SubResource("tea")
 top_radius = 0.037
 bottom_radius = 0.037
 height = 0.002
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="BoxMesh" id="Thing13"]
@@ -250,7 +232,7 @@ material = SubResource("lemon")
 top_radius = 0.016
 bottom_radius = 0.016
 height = 0.004
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="CylinderMesh" id="Thing15"]
@@ -258,7 +240,7 @@ material = SubResource("plate")
 top_radius = 0.095
 bottom_radius = 0.07
 height = 0.014
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="BoxMesh" id="Thing16"]
@@ -278,7 +260,7 @@ material = SubResource("plate")
 top_radius = 0.115
 bottom_radius = 0.09
 height = 0.012
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="CylinderMesh" id="Thing20"]
@@ -286,7 +268,7 @@ material = SubResource("plate")
 top_radius = 0.088
 bottom_radius = 0.055
 height = 0.05
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="CylinderMesh" id="Thing21"]
@@ -294,7 +276,7 @@ material = SubResource("beet")
 top_radius = 0.078
 bottom_radius = 0.078
 height = 0.003
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="CylinderMesh" id="Thing22"]
@@ -302,7 +284,7 @@ material = SubResource("cream")
 top_radius = 0.012
 bottom_radius = 0.022
 height = 0.006
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="BoxMesh" id="Thing23"]
@@ -314,7 +296,7 @@ material = SubResource("plate")
 top_radius = 0.115
 bottom_radius = 0.085
 height = 0.016
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="CylinderMesh" id="Thing25"]
@@ -322,7 +304,7 @@ material = SubResource("cream")
 top_radius = 0.022
 bottom_radius = 0.045
 height = 0.03
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="BoxMesh" id="Thing26"]
@@ -334,7 +316,7 @@ material = SubResource("plate")
 top_radius = 0.075
 bottom_radius = 0.06
 height = 0.01
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="CylinderMesh" id="Thing28"]
@@ -342,7 +324,7 @@ material = SubResource("plate")
 top_radius = 0.041
 bottom_radius = 0.028
 height = 0.066
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="CylinderMesh" id="Thing29"]
@@ -350,7 +332,7 @@ material = SubResource("coffee")
 top_radius = 0.037
 bottom_radius = 0.037
 height = 0.002
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="BoxMesh" id="Thing30"]
@@ -368,7 +350,7 @@ font_color = Color(0.9, 0.86, 0.76, 1)
 script = ExtResource("episode")
 
 [node name="Screen" type="SubViewportContainer" parent="."]
-texture_filter = 1
+texture_filter = 2
 material = SubResource("ScreenMaterial")
 anchors_preset = 15
 anchor_right = 1.0

@@ -12,10 +12,12 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 sys.path.append(str(Path(__file__).parent.parent / 'host_head'))
 sys.path.append(str(Path(__file__).parent.parent / 'reporter'))
+sys.path.append(str(Path(__file__).parent.parent / 'textures'))
 import body
-from body import hard, loft, patch
+from body import hard, loft, patch, smooth
 from head import ACROSS, ROWS, SHAPE
 from mesh import Mesh, save
+from surface import Brush
 from texture import spline
 
 rng = np.random.default_rng(21)
@@ -189,15 +191,13 @@ def talk(who, a, gap):
 
 
 def store(folder, name, a): Image.fromarray(np.clip(a, 0, 255).astype('uint8')).save(f'{folder}/{name}.png')
-def cloth(color, soft, stripes=0.0):
-    a = np.ones((32, 32, 3)) * np.array(color, float) + rng.normal(0, soft, (32, 32, 1)); a[:, ::4] *= 1 - stripes; return a
 
 
 def neck(low):
-    m = Mesh(); turns = np.radians(np.arange(0, 360, 36))
-    rings = [[m.add((r * np.sin(t), y, r * np.cos(t) * .96 - .004), (t / 2, y * 9)) for t in turns] for y, r in ((.085, .040), (.050, .0405), *low)]
+    m = Mesh(); turns = np.radians(np.arange(0, 361, 20))
+    rings = [[m.add((r * np.sin(t), y, r * np.cos(t) * .96 - .004), (t / np.pi, y * 9)) for t in turns] for y, r in ((.085, .040), (.050, .0405), *low)]
     for a, b in zip(rings, rings[1:]):
-        for i in range(10): k = (i + 1) % 10; m.quad(b[i], b[k], a[k], a[i])
+        for i in range(len(a) - 1): m.quad(b[i], b[i + 1], a[i + 1], a[i])
     return m
 
 
@@ -212,9 +212,9 @@ def buttons(places, lift):
 def write(folder, name, who, picture, parts, cloths):
     shell = hair(who); inner = lining(who, shell); plain = texture(who, picture)
     save({'face': finish(who, face(who), False), 'hair': finish(who, shell, True), 'lining': finish(who, inner, True)}, f'{folder}/{name}_head.glb', {k: k for k in ('face', 'hair', 'lining')})
-    save({k: hard(m) for k, m in parts.items()}, f'{folder}/{name}_body.glb', {k: k for k in parts})
+    save({k: smooth(m) for k, m in parts.items()}, f'{folder}/{name}_body.glb', {k: k for k in parts})
     for tail, gap in (('', 0), ('_open', 7), ('_wide', 13)): store(folder, name + '_face' + tail, talk(who, plain, gap) if gap else plain)
-    for k, a in cloths.items(): store(folder, f'{name}_{k}', a)
+    for k, (color, kind) in cloths.items(): body.cloth(Brush(5, folder), color, kind, f'{name}_{k}')
 
 
 if __name__ == '__main__':
@@ -226,7 +226,7 @@ if __name__ == '__main__':
     round_ones = buttons([(-.064, -.205), (-.055, -.300), (-.052, -.395)], .016)
     body.COAT = np.array([(-.560, .158, .110, .100), (-.640, .172, .124, .114), (-.780, .186, .140, .126), (-.960, .200, .160, .140)]); skirt = loft()
     write(folder, 'nina', NINA, nina, {'cardigan': knit, 'edge': edge, 'top': top, 'chest': chest, 'buttons': round_ones, 'skirt': skirt, 'neck': neck(((.022, .043), (.002, .056), (-.020, .076)))},
-          {'cardigan': cloth((60, 53, 57), 1.6, .07), 'edge': cloth((70, 62, 66), 1.6, .16), 'top': cloth((36, 32, 37), 1.4, .05), 'buttons': cloth((108, 88, 74), 3), 'skirt': cloth((46, 42, 50), 2), 'skin': cloth((180, 146, 130), 1.4)})
+          {'cardigan': ((60, 53, 57), 'knit'), 'edge': ((70, 62, 66), 'knit'), 'top': ((36, 32, 37), 'woven'), 'buttons': ((108, 88, 74), 'plain'), 'skirt': ((46, 42, 50), 'woven'), 'skin': ((180, 146, 130), 'plain')})
     # The waitress: a dark red dress with short sleeves, white collar and cuffs, an apron, a badge.
     body.COAT = np.array([(-.018, .054, .042, .058), (-.026, .108, .070, .082), (-.050, .166, .088, .096), (-.080, .192, .104, .106), (-.120, .190, .134, .112), (-.200, .182, .146, .112), (-.300, .170, .126, .106), (-.400, .172, .126, .110), (-.520, .200, .144, .134), (-.700, .212, .162, .150), (-.930, .220, .176, .164)])
     dress = loft(); apron = patch([(-.300, 0, .150), (-.330, 0, .158), (-.420, 0, .160), (-.560, 0, .168), (-.700, 0, .160), (-.800, 0, .130)], .022)
@@ -234,4 +234,4 @@ if __name__ == '__main__':
     collar = patch([(.014, .047, .062), (-.004, .047, .088), (-.040, .040, .106), (-.076, .028, .096), (-.092, .022, .058)], .013, stand=True); lapel = patch([(-.066, .026, .060), (-.092, .012, .052), (-.128, -.003, .012)], .014)
     badge = patch([(-.122, .070, .118), (-.146, .072, .120)], .013, sides=(1,)); frame = patch([(-.118, .066, .122), (-.150, .068, .124)], .010, sides=(1,))
     write(folder, 'waitress', WAITRESS, waitress, {'dress': dress, 'apron': apron, 'chest': chest, 'lapel': lapel, 'collar': collar, 'frame': frame, 'badge': badge, 'neck': neck(((.020, .043), (-.030, .052)))},
-          {'dress': cloth((122, 62, 66), 2), 'white': cloth((206, 186, 172), 2.5), 'badge': cloth((214, 180, 126), 3), 'frame': cloth((92, 66, 52), 2), 'skin': cloth((206, 152, 114), 1.6)})
+          {'dress': ((122, 62, 66), 'woven'), 'white': ((206, 186, 172), 'woven'), 'badge': ((214, 180, 126), 'plain'), 'frame': ((92, 66, 52), 'plain'), 'skin': ((206, 152, 114), 'plain')})

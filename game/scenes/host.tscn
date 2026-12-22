@@ -20,32 +20,22 @@
 [sub_resource type="ShaderMaterial" id="sleeve"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_host_suit")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="cloth"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_paper")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="shoe"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_shoe")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="skin"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_skin")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 
 [sub_resource type="ShaderMaterial" id="sheet"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_host_sheet")
-shader_parameter/pixelated = true
-shader_parameter/jitter = 0.05
 
 [sub_resource type="BoxMesh" id="SheetMesh"]
 material = SubResource("sheet")
@@ -56,7 +46,6 @@ script = ExtResource("host")
 head_material = "host_head"
 mouth_open = ExtResource("tex_open")
 mouth_wide = ExtResource("tex_wide")
-smooth_materials = PackedStringArray("host_head")
 parts = PackedStringArray("neck", "torso", "shirt", "tie", "knot", "lapel", "lapel_001", "collar", "collar_001", "lav_mic")
 textures = {
 "host_head": ExtResource("tex_head"),

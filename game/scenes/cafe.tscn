@@ -46,349 +46,273 @@
 [sub_resource type="ShaderMaterial" id="vinyl"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_vinyl")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.38
 shader_parameter/specular = 0.5
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0
 
 [sub_resource type="ShaderMaterial" id="honey"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_honey_wood")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.5
 shader_parameter/specular = 0.35
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 1.3
 
 [sub_resource type="ShaderMaterial" id="honey_side"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_honey_wood_side")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.5
 shader_parameter/specular = 0.35
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 1.3
 
 [sub_resource type="ShaderMaterial" id="dark"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_dark_wood")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.55
 shader_parameter/specular = 0.3
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 1.2
 
 [sub_resource type="ShaderMaterial" id="dark_side"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_dark_wood_side")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.55
 shader_parameter/specular = 0.3
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 1.2
 
 [sub_resource type="ShaderMaterial" id="sill"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_worn_sill")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.55
 shader_parameter/specular = 0.35
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0.8
 
 [sub_resource type="ShaderMaterial" id="orange"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_table_orange")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.32
 shader_parameter/specular = 0.5
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="floor"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_cafe_floor")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.5
 shader_parameter/specular = 0.35
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 1.6
 
 [sub_resource type="ShaderMaterial" id="chrome"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_chrome")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.3
 shader_parameter/specular = 0.7
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 2
 
 [sub_resource type="ShaderMaterial" id="blinds"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_blinds")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 3
 
 [sub_resource type="ShaderMaterial" id="lamp_out"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_lamp_brown")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.5
 shader_parameter/specular = 0.4
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 3
 
 [sub_resource type="ShaderMaterial" id="lamp_in"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_lamp_cream")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.8
 shader_parameter/specular = 0.1
 shader_parameter/emission_color = Vector3(0.5, 0.5, 0.5)
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 3
 
 [sub_resource type="ShaderMaterial" id="goods"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_cafe_goods")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.6
 shader_parameter/specular = 0.3
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0
 
 [sub_resource type="ShaderMaterial" id="menu"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_cafe_menu")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.1
 shader_parameter/emission_color = Vector3(0.12, 0.12, 0.12)
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0
 
 [sub_resource type="ShaderMaterial" id="clock"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_cafe_clock")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.6
 shader_parameter/specular = 0.3
 shader_parameter/emission_color = Vector3(0.1, 0.1, 0.1)
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0
 
 [sub_resource type="ShaderMaterial" id="bankomat"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_sign_bankomat")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.6
 shader_parameter/specular = 0.3
 shader_parameter/emission_color = Vector3(0.25, 0.25, 0.25)
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0
 
 [sub_resource type="ShaderMaterial" id="open"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_sign_open")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0
 
 [sub_resource type="ShaderMaterial" id="cafe_sign"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_sign_cafe")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.7
 shader_parameter/specular = 0.2
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0
 
 [sub_resource type="ShaderMaterial" id="label"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_sauce_label")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0
 
 [sub_resource type="ShaderMaterial" id="awning"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_awning_grey")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.1
 shader_parameter/emission_color = Vector3(0.42, 0.42, 0.42)
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 2.6
 
 [sub_resource type="ShaderMaterial" id="awning_top"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_awning_grey_side")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.1
 shader_parameter/emission_color = Vector3(0.42, 0.42, 0.42)
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 2.6
 
 [sub_resource type="ShaderMaterial" id="hb"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_house_blue")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0.3333
 
 [sub_resource type="ShaderMaterial" id="hw"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_house_white")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0.3333
 
 [sub_resource type="ShaderMaterial" id="hg"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_house_green")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0.3333
 
 [sub_resource type="ShaderMaterial" id="roof"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_roof")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0.8
 
 [sub_resource type="ShaderMaterial" id="pave"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_pavement")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0.6
 
 [sub_resource type="ShaderMaterial" id="asph"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_asphalt")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0.35
 
 [sub_resource type="ShaderMaterial" id="hedge"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_hedge")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.1
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 1.1
 
 [sub_resource type="ShaderMaterial" id="ly"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_leaf_yellow")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0.7
 
 [sub_resource type="ShaderMaterial" id="lo"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_leaf_orange")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0.7
 
 [sub_resource type="ShaderMaterial" id="grass"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_grass")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0.4
 
 [sub_resource type="ShaderMaterial" id="trunk"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_varnish")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="concrete"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_concrete")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0.6
 
 [sub_resource type="ShaderMaterial" id="metal"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_metal_dark")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 1.5
 
 [sub_resource type="ShaderMaterial" id="ceil"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_dark_wood_side")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.6
 shader_parameter/specular = 0.25
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 0.9
 
 [sub_resource type="ShaderMaterial" id="plate"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_mug")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.4
 shader_parameter/specular = 0.4
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 2
 
 [sub_resource type="ShaderMaterial" id="plaster"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_plaster")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 1
 
 [sub_resource type="ShaderMaterial" id="paper"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_paper")
-shader_parameter/pixelated = true
 shader_parameter/roughness = 0.9
 shader_parameter/specular = 0.15
-shader_parameter/jitter = 0.06
 shader_parameter/world_tiles = 2
 
 [sub_resource type="StandardMaterial3D" id="white"]
@@ -489,56 +413,56 @@ albedo_texture = ExtResource("tex_cafe_photos")
 roughness = 0.35
 uv1_scale = Vector3(0.25, 0.5, 1)
 uv1_offset = Vector3(0.0, 0.0, 0)
-texture_filter = 0
+texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="photo1"]
 albedo_texture = ExtResource("tex_cafe_photos")
 roughness = 0.35
 uv1_scale = Vector3(0.25, 0.5, 1)
 uv1_offset = Vector3(0.25, 0.0, 0)
-texture_filter = 0
+texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="photo2"]
 albedo_texture = ExtResource("tex_cafe_photos")
 roughness = 0.35
 uv1_scale = Vector3(0.25, 0.5, 1)
 uv1_offset = Vector3(0.5, 0.0, 0)
-texture_filter = 0
+texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="photo3"]
 albedo_texture = ExtResource("tex_cafe_photos")
 roughness = 0.35
 uv1_scale = Vector3(0.25, 0.5, 1)
 uv1_offset = Vector3(0.75, 0.0, 0)
-texture_filter = 0
+texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="photo4"]
 albedo_texture = ExtResource("tex_cafe_photos")
 roughness = 0.35
 uv1_scale = Vector3(0.25, 0.5, 1)
 uv1_offset = Vector3(0.0, 0.5, 0)
-texture_filter = 0
+texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="photo5"]
 albedo_texture = ExtResource("tex_cafe_photos")
 roughness = 0.35
 uv1_scale = Vector3(0.25, 0.5, 1)
 uv1_offset = Vector3(0.25, 0.5, 0)
-texture_filter = 0
+texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="photo6"]
 albedo_texture = ExtResource("tex_cafe_photos")
 roughness = 0.35
 uv1_scale = Vector3(0.25, 0.5, 1)
 uv1_offset = Vector3(0.5, 0.5, 0)
-texture_filter = 0
+texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="photo7"]
 albedo_texture = ExtResource("tex_cafe_photos")
 roughness = 0.35
 uv1_scale = Vector3(0.25, 0.5, 1)
 uv1_offset = Vector3(0.75, 0.5, 0)
-texture_filter = 0
+texture_filter = 5
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.16, 0.38, 0.72, 1)
@@ -837,7 +761,7 @@ material = SubResource("chrome")
 top_radius = 0.04
 bottom_radius = 0.04
 height = 0.72
-radial_segments = 10
+radial_segments = 20
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh69"]
@@ -845,7 +769,7 @@ material = SubResource("metal")
 top_radius = 0.2
 bottom_radius = 0.24
 height = 0.04
-radial_segments = 10
+radial_segments = 20
 rings = 1
 
 [sub_resource type="BoxMesh" id="BoxMesh70"]
@@ -861,7 +785,7 @@ material = SubResource("label")
 top_radius = 0.0288
 bottom_radius = 0.0288
 height = 0.05
-radial_segments = 8
+radial_segments = 20
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh73"]
@@ -869,7 +793,7 @@ material = SubResource("salt")
 top_radius = 0.018
 bottom_radius = 0.021
 height = 0.072
-radial_segments = 8
+radial_segments = 20
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh74"]
@@ -877,7 +801,7 @@ material = SubResource("chrome")
 top_radius = 0.014
 bottom_radius = 0.02
 height = 0.022
-radial_segments = 8
+radial_segments = 20
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh75"]
@@ -885,7 +809,7 @@ material = SubResource("black")
 top_radius = 0.016
 bottom_radius = 0.019
 height = 0.068
-radial_segments = 8
+radial_segments = 20
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh76"]
@@ -893,7 +817,7 @@ material = SubResource("chrome")
 top_radius = 0.013
 bottom_radius = 0.018
 height = 0.02
-radial_segments = 8
+radial_segments = 20
 rings = 1
 
 [sub_resource type="BoxMesh" id="BoxMesh77"]
@@ -905,7 +829,7 @@ material = SubResource("plate")
 top_radius = 0.08
 bottom_radius = 0.075
 height = 0.01
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh79"]
@@ -913,7 +837,7 @@ material = SubResource("trunk")
 top_radius = 0.038
 bottom_radius = 0.038
 height = 0.003
-radial_segments = 10
+radial_segments = 20
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh80"]
@@ -921,7 +845,7 @@ material = SubResource("lamp_out")
 top_radius = 0.123
 bottom_radius = 0.336
 height = 0.11
-radial_segments = 14
+radial_segments = 28
 rings = 1
 cap_bottom = false
 
@@ -930,7 +854,7 @@ material = SubResource("lamp_out")
 top_radius = 0.0504
 bottom_radius = 0.084
 height = 0.09
-radial_segments = 10
+radial_segments = 20
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh82"]
@@ -938,7 +862,7 @@ material = SubResource("lamp_in")
 top_radius = 0.112
 bottom_radius = 0.327
 height = 0.1
-radial_segments = 14
+radial_segments = 28
 rings = 1
 cap_top = true
 cap_bottom = false
@@ -947,15 +871,15 @@ cap_bottom = false
 material = SubResource("bulb")
 radius = 0.05
 height = 0.1
-radial_segments = 10
-rings = 5
+radial_segments = 20
+rings = 10
 
 [sub_resource type="CylinderMesh" id="CylinderMesh84"]
 material = SubResource("lamp_out")
 top_radius = 0.099
 bottom_radius = 0.269
 height = 0.11
-radial_segments = 14
+radial_segments = 28
 rings = 1
 cap_bottom = false
 
@@ -964,7 +888,7 @@ material = SubResource("lamp_out")
 top_radius = 0.04032
 bottom_radius = 0.06720000000000001
 height = 0.09
-radial_segments = 10
+radial_segments = 20
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh86"]
@@ -972,7 +896,7 @@ material = SubResource("lamp_in")
 top_radius = 0.09
 bottom_radius = 0.262
 height = 0.1
-radial_segments = 14
+radial_segments = 28
 rings = 1
 cap_top = true
 cap_bottom = false
@@ -1010,7 +934,7 @@ material = SubResource("chrome")
 top_radius = 0.03
 bottom_radius = 0.03
 height = 0.7
-radial_segments = 10
+radial_segments = 20
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh95"]
@@ -1018,7 +942,7 @@ material = SubResource("chrome")
 top_radius = 0.15
 bottom_radius = 0.19
 height = 0.04
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh96"]
@@ -1026,7 +950,7 @@ material = SubResource("vinyl")
 top_radius = 0.165
 bottom_radius = 0.18
 height = 0.09
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh97"]
@@ -1034,7 +958,7 @@ material = SubResource("chrome")
 top_radius = 0.184
 bottom_radius = 0.184
 height = 0.03
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="BoxMesh" id="BoxMesh98"]
@@ -1078,7 +1002,7 @@ material = SubResource("metal")
 top_radius = 0.035
 bottom_radius = 0.035
 height = 0.06
-radial_segments = 10
+radial_segments = 20
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh108"]
@@ -1086,7 +1010,7 @@ material = SubResource("plate")
 top_radius = 0.04
 bottom_radius = 0.034
 height = 0.06
-radial_segments = 8
+radial_segments = 20
 rings = 1
 
 [sub_resource type="BoxMesh" id="BoxMesh109"]
@@ -1106,7 +1030,7 @@ material = SubResource("pie")
 top_radius = 0.065
 bottom_radius = 0.075
 height = 0.045
-radial_segments = 9
+radial_segments = 20
 rings = 1
 
 [sub_resource type="BoxMesh" id="BoxMesh113"]
@@ -1138,7 +1062,7 @@ material = SubResource("black")
 top_radius = 0.022
 bottom_radius = 0.022
 height = 0.02
-radial_segments = 10
+radial_segments = 20
 rings = 1
 
 [sub_resource type="BoxMesh" id="BoxMesh120"]
@@ -1194,7 +1118,7 @@ material = SubResource("trunk")
 top_radius = 0.15
 bottom_radius = 0.22
 height = 0.04
-radial_segments = 8
+radial_segments = 20
 rings = 1
 
 [sub_resource type="BoxMesh" id="BoxMesh133"]
@@ -1246,7 +1170,7 @@ material = SubResource("orange")
 top_radius = 0.38
 bottom_radius = 0.38
 height = 0.035
-radial_segments = 14
+radial_segments = 28
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh145"]
@@ -1254,7 +1178,7 @@ material = SubResource("metal")
 top_radius = 0.035
 bottom_radius = 0.035
 height = 0.72
-radial_segments = 10
+radial_segments = 20
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh146"]
@@ -1262,7 +1186,7 @@ material = SubResource("metal")
 top_radius = 0.16
 bottom_radius = 0.22
 height = 0.04
-radial_segments = 10
+radial_segments = 20
 rings = 1
 
 [sub_resource type="BoxMesh" id="BoxMesh147"]
@@ -1298,7 +1222,7 @@ material = SubResource("lamp_out")
 top_radius = 0.08
 bottom_radius = 0.08
 height = 0.08
-radial_segments = 10
+radial_segments = 20
 rings = 1
 
 [sub_resource type="BoxMesh" id="BoxMesh155"]
@@ -1354,7 +1278,7 @@ material = SubResource("awning")
 top_radius = 0.15
 bottom_radius = 0.15
 height = 0.012
-radial_segments = 12
+radial_segments = 24
 rings = 1
 
 [sub_resource type="BoxMesh" id="BoxMesh168"]
@@ -1421,71 +1345,71 @@ size = Vector3(0.05, 1, 1.9)
 material = SubResource("ly")
 radius = 1.0
 height = 1.7
-radial_segments = 8
-rings = 4
+radial_segments = 20
+rings = 8
 
 [sub_resource type="SphereMesh" id="SphereMesh184"]
 material = SubResource("lo")
 radius = 1.15
 height = 1.95
-radial_segments = 8
-rings = 4
+radial_segments = 20
+rings = 8
 
 [sub_resource type="SphereMesh" id="SphereMesh185"]
 material = SubResource("ly")
 radius = 0.9
 height = 1.53
-radial_segments = 8
-rings = 4
+radial_segments = 20
+rings = 8
 
 [sub_resource type="SphereMesh" id="SphereMesh186"]
 material = SubResource("hedge")
 radius = 1.2
 height = 2.04
-radial_segments = 8
-rings = 4
+radial_segments = 20
+rings = 8
 
 [sub_resource type="SphereMesh" id="SphereMesh187"]
 material = SubResource("lo")
 radius = 1.1
 height = 1.87
-radial_segments = 8
-rings = 4
+radial_segments = 20
+rings = 8
 
 [sub_resource type="SphereMesh" id="SphereMesh188"]
 material = SubResource("ly")
 radius = 0.8
 height = 1.36
-radial_segments = 8
-rings = 4
+radial_segments = 20
+rings = 8
 
 [sub_resource type="SphereMesh" id="SphereMesh189"]
 material = SubResource("lo")
 radius = 0.9
 height = 1.53
-radial_segments = 8
-rings = 4
+radial_segments = 20
+rings = 8
 
 [sub_resource type="SphereMesh" id="SphereMesh190"]
 material = SubResource("ly")
 radius = 1.6
 height = 2.72
-radial_segments = 8
-rings = 4
+radial_segments = 20
+rings = 8
 
 [sub_resource type="SphereMesh" id="SphereMesh191"]
 material = SubResource("hedge")
 radius = 1.7
 height = 2.89
-radial_segments = 8
-rings = 4
+radial_segments = 20
+rings = 8
 
 [sub_resource type="SphereMesh" id="SphereMesh192"]
 material = SubResource("lo")
 radius = 1.5
 height = 2.55
-radial_segments = 8
-rings = 4
+radial_segments = 20
+rings = 8
 
 [sub_resource type="BoxMesh" id="BoxMesh193"]
 material = SubResource("trunk")
@@ -1500,7 +1424,7 @@ material = SubResource("red")
 top_radius = 0.08
 bottom_radius = 0.08
 height = 0.02
-radial_segments = 10
+radial_segments = 20
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh196"]
@@ -1508,7 +1432,7 @@ material = SubResource("mustard")
 top_radius = 0.08
 bottom_radius = 0.08
 height = 0.02
-radial_segments = 10
+radial_segments = 20
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh197"]
@@ -1516,7 +1440,7 @@ material = SubResource("go")
 top_radius = 0.08
 bottom_radius = 0.08
 height = 0.02
-radial_segments = 10
+radial_segments = 20
 rings = 1
 
 [sub_resource type="BoxMesh" id="BoxMesh198"]
@@ -1544,7 +1468,7 @@ material = SubResource("black")
 top_radius = 0.3
 bottom_radius = 0.3
 height = 0.2
-radial_segments = 10
+radial_segments = 20
 rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh204"]
@@ -1552,7 +1476,7 @@ material = SubResource("chrome")
 top_radius = 0.15
 bottom_radius = 0.15
 height = 0.05
-radial_segments = 8
+radial_segments = 20
 rings = 1
 
 [sub_resource type="BoxMesh" id="BoxMesh205"]
@@ -1591,71 +1515,71 @@ size = Vector3(1.3, 0.07, 1.6)
 material = SubResource("ly")
 radius = 1.2
 height = 2.04
-radial_segments = 8
-rings = 4
+radial_segments = 20
+rings = 8
 
 [sub_resource type="SphereMesh" id="SphereMesh214"]
 material = SubResource("lo")
 radius = 1.0
 height = 1.7
-radial_segments = 8
-rings = 4
+radial_segments = 20
+rings = 8
 
 [sub_resource type="SphereMesh" id="SphereMesh215"]
 material = SubResource("ly")
 radius = 1.1
 height = 1.87
-radial_segments = 8
-rings = 4
+radial_segments = 20
+rings = 8
 
 [sub_resource type="SphereMesh" id="SphereMesh216"]
 material = SubResource("hedge")
 radius = 9
 height = 11.700000000000001
-radial_segments = 10
-rings = 5
+radial_segments = 20
+rings = 10
 
 [sub_resource type="SphereMesh" id="SphereMesh217"]
 material = SubResource("lo")
 radius = 10
 height = 13.0
-radial_segments = 10
-rings = 5
+radial_segments = 20
+rings = 10
 
 [sub_resource type="SphereMesh" id="SphereMesh218"]
 material = SubResource("ly")
 radius = 11
 height = 14.3
-radial_segments = 10
-rings = 5
+radial_segments = 20
+rings = 10
 
 [sub_resource type="SphereMesh" id="SphereMesh219"]
 material = SubResource("hedge")
 radius = 8
 height = 10.4
-radial_segments = 10
-rings = 5
+radial_segments = 20
+rings = 10
 
 [sub_resource type="SphereMesh" id="SphereMesh220"]
 material = SubResource("ly")
 radius = 9
 height = 11.700000000000001
-radial_segments = 10
-rings = 5
+radial_segments = 20
+rings = 10
 
 [sub_resource type="SphereMesh" id="SphereMesh221"]
 material = SubResource("lo")
 radius = 8
 height = 10.4
-radial_segments = 10
-rings = 5
+radial_segments = 20
+rings = 10
 
 [sub_resource type="SphereMesh" id="SphereMesh222"]
 material = SubResource("ly")
 radius = 10
 height = 13.0
-radial_segments = 10
-rings = 5
+radial_segments = 20
+rings = 10
 
 [sub_resource type="QuadMesh" id="QuadMesh223"]
 material = SubResource("glow")
@@ -1669,8 +1593,8 @@ size = Vector3(1, 0.06, 0.06)
 material = SubResource("bulb")
 radius = 0.16
 height = 0.24
-radial_segments = 8
-rings = 4
+radial_segments = 20
+rings = 8
 
 [sub_resource type="BoxMesh" id="BoxMesh226"]
 material = SubResource("cafe_sign")

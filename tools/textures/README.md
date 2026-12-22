@@ -1,0 +1,14 @@
+# Textures
+
+All textures of the game are painted by these scripts, no photos are used. Needs Python with `numpy` and `pillow`.
+
+```bash
+python room_textures.py ../../game/assets/textures
+python cafe_textures.py ../../game/assets/textures
+python episode_textures.py ../../game/assets/textures
+python interface_textures.py ../../game/assets/ui
+```
+
+- `surface.py`: shared brushes: wood, cloth, tiles, leaves, scratches, stains, and a pen for signs. Start here for a new texture.
+- Size: 256 for small things, 512 for floors, walls and wood. One tile repeats without a seam.
+- After adding a texture turn on `Mipmaps > Generate` in its import settings, otherwise it shimmers from far away.

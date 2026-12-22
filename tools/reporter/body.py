@@ -7,9 +7,10 @@ import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-sys.path.append(str(Path(__file__).parent.parent / 'host_head'))
+sys.path += [str(Path(__file__).parent.parent / 'host_head'), str(Path(__file__).parent.parent / 'textures')]
 from mesh import Mesh, save
 from head import uv
+from surface import Brush
 
 rng = np.random.default_rng(3)
 # The coat: height, half width, front, back.
@@ -26,16 +27,16 @@ def surface(x, y):
 
 
 def loft():
-    m = Mesh(); rings = []; turns = np.radians(np.arange(0, 360, 24) + 12)
+    m = Mesh(); rings = []; turns = np.radians(np.arange(0, 361, 12) + 12)       # the last one is the first one again, for the cloth
     for y, w, front, back in COAT:
         ring = []
         for t in turns:
             s, c = np.sin(t), np.cos(t); x = w * np.sign(s) * abs(s) ** .86; z = (front if c > 0 else back) * np.sign(c) * abs(c) ** .86
-            ring.append(m.add((x, y, z), (t * .32, -y * 2)))
+            ring.append(m.add((x, y, z), (t / np.pi, -y * 2)))
         rings.append(ring)
     for a, b in zip(rings, rings[1:]):
-        for i in range(len(a)): k = (i + 1) % len(a); m.quad(b[i], b[k], a[k], a[i])
-    top = m.add((0, .004, -.01), (0, 0)); m.f += [(top, rings[0][i], rings[0][(i + 1) % len(turns)]) for i in range(len(turns))]
+        for i in range(len(a) - 1): m.quad(b[i], b[i + 1], a[i + 1], a[i])
+    top = m.add((0, .004, -.01), (0, 0)); m.f += [(top, rings[0][i], rings[0][i + 1]) for i in range(len(turns) - 1)]
     return m
 
 
@@ -94,22 +95,36 @@ def flag(w=.042, h=.028):
     return m
 
 
+def smooth(m, crease=62):
+    """Light goes softly over the folds, only edges sharper than the crease stay hard."""
+    v, at, f = np.array(m.v), np.array(m.at), np.array(m.f); n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); size = np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
+    place = np.unique(np.round(v, 5), axis=0, return_inverse=True)[1].reshape(-1)[f]; around = {}
+    for i, corners in enumerate(place):
+        for c in set(corners): around.setdefault(c, []).append(i)
+    unit = n / size; out = np.zeros((len(f), 3, 3))
+    for i, corners in enumerate(place):
+        for j, c in enumerate(corners): near = [k for k in around[c] if unit[k] @ unit[i] > np.cos(np.radians(crease))]; out[i, j] = n[near].sum(0) if near else unit[i]
+    out = out.reshape(-1, 3); return v[f].reshape(-1, 3), out / np.maximum(np.linalg.norm(out, axis=1), 1e-12)[:, None], at[f].reshape(-1, 2), np.arange(len(f) * 3).reshape(-1, 3)
+
+
 def hard(m):
     v, at, f = np.array(m.v), np.array(m.at), np.array(m.f); n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
     n = np.repeat(n, 3, 0); return v[f].reshape(-1, 3), n / np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None], at[f].reshape(-1, 2), np.arange(len(f) * 3).reshape(-1, 3)
 
 
-def cloth(color, soft, name, folder):
-    a = np.array(color, float) + rng.normal(0, soft, (32, 32, 1)); Image.fromarray(np.clip(a, 0, 255).astype('uint8')).save(f'{folder}/{name}.png')
+def cloth(brush, color, kind, name):
+    """A tile is half a meter wide: woven, knitted or plain."""
+    brush.save(name, brush.paint(color, 2, 1.5, 128, 128) if kind == 'plain' else brush.weave(color, 4, 84, depth=.09) if kind == 'woven' else brush.weave(color, 5, 40, depth=.22, ribs=True))
 
 
 if __name__ == '__main__':
     folder = sys.argv[1]
     parts = {'coat': loft(), 'sweater': patch(SWEATER, .003), 'collar_edge': patch(COLLAR, .0080, .003, stand=True), 'lapel_edge': patch(LAPEL, .0045, .003), 'lapel': patch(LAPEL, .0105), 'collar': patch(COLLAR, .0135, stand=True), 'nape': nape(), 'neck': neck()}
-    save({k: hard(m) for k, m in parts.items()}, f'{folder}/reporter_body.glb',
+    save({k: smooth(m) for k, m in parts.items()}, f'{folder}/reporter_body.glb',
          {'coat': 'coat', 'sweater': 'sweater', 'collar_edge': 'seam', 'lapel_edge': 'seam', 'lapel': 'lapel', 'collar': 'lapel', 'nape': 'lapel', 'neck': 'reporter_head'})
     ball = tube([(.112, .012), (.108, .022), (.096, .031), (.078, .0355), (.060, .034), (.044, .028), (.030, .021)]); handle = tube([(-.026, .015), (-.10, .0135), (-.215, .0115), (-.222, .006)], 8)
-    save({'ball': hard(ball), 'handle': hard(handle), 'flag': hard(flag())}, f'{folder}/reporter_mic.glb', {'ball': 'foam', 'handle': 'seam', 'flag': 'flag'})
-    for name, color, soft in (('coat', (54, 49, 56), 1.0), ('lapel', (64, 58, 66), 0.9), ('seam', (30, 27, 30), 1), ('sweater', (44, 40, 48), 1.5), ('foam', (56, 47, 47), 3), ('hand', (182, 142, 122), 1.5)): cloth(color, soft, 'reporter_' + name, folder)
-    im = Image.new('RGB', (96, 64), (52, 58, 128)); d = ImageDraw.Draw(im); d.rectangle((0, 56, 95, 63), fill=(40, 44, 100))
-    d.text((47, 30), '86', font=ImageFont.truetype('/System/Library/Fonts/Supplemental/Georgia Italic.ttf', 52), fill=(226, 224, 226), anchor='mm'); im.save(f'{folder}/reporter_flag.png')
+    save({'ball': smooth(ball), 'handle': smooth(handle), 'flag': hard(flag())}, f'{folder}/reporter_mic.glb', {'ball': 'foam', 'handle': 'seam', 'flag': 'flag'})
+    brush = Brush(3, folder)
+    for name, color, kind in (('coat', (54, 49, 56), 'woven'), ('lapel', (64, 58, 66), 'woven'), ('seam', (30, 27, 30), 'plain'), ('sweater', (44, 40, 48), 'knit'), ('foam', (56, 47, 47), 'woven'), ('hand', (182, 142, 122), 'plain')): cloth(brush, color, kind, 'reporter_' + name)
+    im = Image.new('RGB', (384, 256), (52, 58, 128)); d = ImageDraw.Draw(im); d.rectangle((0, 224, 383, 255), fill=(40, 44, 100))
+    d.text((190, 120), '86', font=ImageFont.truetype('/System/Library/Fonts/Supplemental/Georgia Italic.ttf', 208), fill=(226, 224, 226), anchor='mm'); im.save(f'{folder}/reporter_flag.png')

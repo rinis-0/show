@@ -1,6 +1,6 @@
 # Show
 
-3D narrative game on Godot 4 (working title: "Efir, kotorogo net"). Low-poly PS1 and PS2 hybrid style, first person, linear drama.
+3D narrative game on Godot 4 (working title: "Efir, kotorogo net"). Low-poly style of PS2, first person, linear drama.
 
 ## Quick start
 1. Install Godot 4.x.
