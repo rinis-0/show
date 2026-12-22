@@ -1,7 +1,15 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/broadcast_ui.gd" id="1_ui"]
 [ext_resource type="Script" path="res://scripts/viewfinder.gd" id="2_viewfinder"]
+[ext_resource type="Shader" path="res://assets/shaders/scanlines.gdshader" id="3_scanlines"]
+
+[sub_resource type="SystemFont" id="ChannelFont"]
+font_names = PackedStringArray("Georgia", "Times New Roman", "Liberation Serif", "serif")
+font_italic = true
+
+[sub_resource type="ShaderMaterial" id="Scanlines"]
+shader = ExtResource("3_scanlines")
 
 [sub_resource type="StyleBoxFlat" id="TextBack"]
 content_margin_left = 16.0
@@ -24,6 +32,15 @@ offset_right = 1152.0
 offset_bottom = 648.0
 mouse_filter = 2
 script = ExtResource("2_viewfinder")
+channel_font = SubResource("ChannelFont")
+
+[node name="Scanlines" type="ColorRect" parent="Viewfinder"]
+material = SubResource("Scanlines")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="Text" type="Control" parent="."]
 layout_mode = 3

@@ -15,6 +15,9 @@ const SURFACE_SHADER := preload("res://assets/shaders/retro_surface.gdshader")
 ## Materials that keep smooth texture filtering, for example faces and hair.
 @export var smooth_materials: PackedStringArray = ["face", "hair", "ear", "paper"]
 
+## Other textures for the imported materials, by material name.
+@export var textures: Dictionary = {}
+
 var _materials: Array[ShaderMaterial] = []
 
 
@@ -34,7 +37,7 @@ func _ready() -> void:
 func _convert(source: BaseMaterial3D) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = SURFACE_SHADER
-	material.set_shader_parameter("albedo_tex", source.albedo_texture)
+	material.set_shader_parameter("albedo_tex", textures.get(source.resource_name, source.albedo_texture))
 	material.set_shader_parameter("pixelated", not smooth_materials.has(source.resource_name))
 	material.set_shader_parameter("jitter", jitter)
 	if source.uv1_triplanar:
