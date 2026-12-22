@@ -17,7 +17,7 @@ def garment(name, x, down, depth, back, cuff):
             v = np.interp(down, [718,735], [905,913])
         else:
             v = np.interp(down, [97,465,718], [379,670,895])
-            outer = np.interp(v, [379,650,895], [235,190,194])
+            outer = np.interp(v, [379,650,895], [232,188,192])
             inner = np.interp(v, [379,650,895], [255,274,264])
             radius = np.interp(down, [97,112,141,185,385,465,595,718], [22,55,75,80,64,62,59,45])
             u = np.interp(x*side-200, [-radius,radius], [inner,outer])
@@ -49,6 +49,15 @@ def garment(name, x, down, depth, back, cuff):
     return center+u, v
 
 
+def shoulder(x, down):
+    # Isolate the lit ridge from the adjoining shirt and lapel in the atlas.
+    width = np.interp(down, [50,78,108,150], [68,125,200,222])
+    edge = abs(x) / width
+    u = np.interp(down, [50,78,108,136,150], [356,321,282,267,267])
+    v = 369 - (u-233)*.397 + np.interp(edge, [.75,.89,.953,.98,1], [53,17,2,1,1])
+    return u, v + max(0, down-136) * 1.8
+
+
 def portrait(mesh, uv):
     # The original front UVs collapse the jaw to a line in profile.
     # Wrap the cheek around to the ear, keeping the eyes on the front.
@@ -74,7 +83,12 @@ def apply():
             portrait(mesh, uv)
             continue
         for poly in mesh.polygons:
+            x, _, h = poly.center * 1000
+            ridge = obj.name == 'torso' and h > -149 and abs(x) > .82*np.interp(-h, [50,78,108,150], [68,125,200,222])
             for index in poly.loop_indices:
                 p = mesh.vertices[mesh.loops[index].vertex_index].co * 1000
-                u,v = garment(obj.name, p.x, -p.z, -p.y, poly.center.y > 0, poly.material_index)
+                if ridge:
+                    u,v = shoulder(p.x, -p.z)
+                else:
+                    u,v = garment(obj.name, p.x, -p.z, -p.y, poly.center.y > 0, poly.material_index)
                 uv[index].uv = ((u-182)/512, np.interp(v, [275,960,1715], [1,168/512,0]))

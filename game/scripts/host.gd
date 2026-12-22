@@ -8,12 +8,12 @@ const STANDING_HEIGHT := 1.55
 
 ## Where the hands are and where the palms look: left hand, right hand, left palm, right palm.
 const HANDS := {
-	Pose.WAIT: [Vector3(-0.27, -0.7, 0.05), Vector3(0.27, -0.7, 0.05), Vector3.RIGHT, Vector3.LEFT],
+	Pose.WAIT: [Vector3(-0.23, -0.7, 0.05), Vector3(0.23, -0.7, 0.05), Vector3.RIGHT, Vector3.LEFT],
 	Pose.BY_THE_CHAIR: [Vector3(-0.31, -0.4, 0.33), Vector3(0.56, -0.5, -0.12), Vector3(0.4, 1.0, 0.1), Vector3.DOWN],
 	Pose.ARMS_WIDE: [Vector3(-0.71, -0.24, 0.2), Vector3(0.71, -0.24, 0.2), Vector3(0.0, 0.6, 1.0), Vector3(0.0, 0.6, 1.0)],
 }
 const ELBOWS := {
-	Pose.WAIT: [Vector3(-0.2, 0, -1), Vector3(0.2, 0, -1)],
+	Pose.WAIT: [Vector3(-0.08, 0, -1), Vector3(0.08, 0, -1)],
 	Pose.BY_THE_CHAIR: [Vector3(-0.6, -1, -0.4), Vector3(0.5, -1, -0.6)],
 	Pose.ARMS_WIDE: [Vector3(0, -1, -0.3), Vector3(0, -1, -0.3)],
 }

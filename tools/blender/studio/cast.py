@@ -58,6 +58,82 @@ def load_parts(path):
     return list(bpy.context.selected_objects)
 
 
+def fit_jacket():
+    # The upper rings form the straight shoulder seam from the collar to the sleeve.
+    torso = bpy.data.objects['torso'].data
+    for vertex in torso.vertices:
+        p = vertex.co
+        down = -p.z * 1000
+        if down > 194:
+            continue
+        width = np.interp(down, [50,78,108,150,193], [68,125,200,222,217])
+        edge = np.interp(abs(p.x)*1000 / width, [.58,.85,.96,1], [0,.48,.96,1])
+        target = np.interp(down, [50,78,108,122,136,150,193], [11,38,70,76,82,106,193])
+        p.z += edge * (down-target) / 1000
+        p.x *= 1 + edge * np.interp(down, [50,78,108,136,150,193], [-.12,0,.03,.068,0,0])
+
+    rings = [97,112,141,185,285,385]
+    for side, sign in [('Left', -1), ('Right', 1)]:
+        arm = 'Arm' + side
+        sleeve = bpy.data.objects[arm + 'Cloth']
+        spine = sleeve.vertex_groups.new(name='Spine')
+        for vertex in sleeve.data.vertices:
+            p = vertex.co
+            down = -p.z * 1000
+            if 386 < down < 545:
+                # Ease the cuffward taper into the elbow folds.
+                offset = np.interp(down, [385,407,465,530,545], [7,10,8,2,0])
+                p.x -= sign * offset/1000
+            if down > 386:
+                continue
+            center = np.interp(down, rings, [196,187,187,189,189,193])
+            radius = np.interp(down, rings, [22,55,75,80,73,64])
+            width = np.interp(down, rings, [26,44,55,65,66,61])
+            across = (p.x*sign*1000 - 200)/radius
+            p.x = sign * (center + across*width)/1000
+            p.y *= np.interp(down, rings, [.75,.65,.90,.97,1,1])
+            height = np.interp(down, rings, [84,87,126,215,285,385])
+            if down < 100:
+                height += 9 * min(0, across-.9)
+            p.z = -height/1000
+            # Hold the seam against the spine while the sleeve follows the arm.
+            fixed = np.interp(down, rings, [1,1,.73,.11,0,0])
+            spine.add([vertex.index], fixed, 'REPLACE')
+            sleeve.vertex_groups[arm].add([vertex.index], 1-fixed, 'REPLACE')
+
+
+def comb_hair(mesh):
+    # Tuck the hidden scalp under the lowered crown, including the back.
+    for vertex in bpy.data.objects['face'].data.vertices:
+        p = vertex.co
+        inset = np.interp(p.z, [.186,.211,.238], [0,.14,.24])
+        p.x *= 1-inset
+        p.y = -.015 + (p.y+.015)*(1-inset)
+        p.z -= max(0, p.z-.186)*.38
+
+    # Keep the roots at the temples. The part is on the right of the portrait.
+    for vertex in mesh.vertices:
+        p = vertex.co
+        x, h = p.x*1000, p.z*1000
+        if h < 115:
+            continue
+        if x < -82:
+            x = -82 + (x+82)*.45
+        spread = np.interp(h, [115,150,180,210,239,260,265],
+                           [3,8,2,-1,-1,0,0] if x < 0 else [0,2,2,0,2,0,0])
+        roots = np.interp(abs(x), [61,75], [0,1])
+        p.x = (x + roots*(np.sign(x)*spread - np.interp(h,[125,205,265],[0,2,6])))/1000
+        if x < -55 and h < 190:
+            p.x += .002 * (1-roots)
+            p.y -= .003 * (1-roots)
+        if x > 45:
+            p.x -= .006 * np.interp(h, [205,219,232], [0,1,0])
+        p.z = np.interp(h, [115,155,190,228,251,265], [115,155,185,216,235,249])/1000
+        if x > 30 and h > 206:
+            # Break the slope where the lifted front lock meets the shorter side.
+            p.z += .009 * np.interp(x, [30,44,55,64], [0,1,1,0]) * np.interp(h, [206,232,250,265], [0,1,1,0])
+
+
 def torso(rig, actor):
     body, head, y, z, scale = CAST[actor]
     # The old set GLB contains the studio as well as the host.
@@ -125,11 +201,7 @@ def torso(rig, actor):
         studio.only(o)
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         if actor == 'host' and o.name == 'hair':
-            for vertex in o.data.vertices:
-                if vertex.co.z > .19:
-                    vertex.co.z = .19 + (vertex.co.z - .19) * .85
-                if vertex.co.x < -.082:
-                    vertex.co.x = -.082 + (vertex.co.x + .082) * .45
+            comb_hair(o.data)
         if actor == 'host' and o.name == 'ears':
             for vertex in o.data.vertices:
                 vertex.co.x *= .95
@@ -315,6 +387,7 @@ def build(actor):
     if host:
         import host_uv
         host_uv.apply()
+        fit_jacket()
     textures(actor)
     rig.o.data.display_type = 'STICK'
     rig.o.show_in_front = False
