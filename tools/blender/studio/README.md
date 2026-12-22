@@ -37,3 +37,33 @@ Bake them again after moving furniture or walls. Import messages about `room_ope
 ~/Downloads/Godot-4.3/Godot.app/Contents/MacOS/Godot --headless --path ../../../game -s "$PWD/collect_room.gd" -- /tmp/room.bin
 /Applications/Blender.app/Contents/MacOS/Blender -b --python shadows.py -- /tmp/room.bin ../../../game/assets/studio/room_shadows.png
 ```
+
+## Walking actors in Blender 5.3
+
+Open `models/host.blend`, `models/reporter.blend`, `models/nina.blend` or
+`models/waitress.blend`. Play frames 0 to 29 to preview the walk. Enable
+overlays and select Skeleton in Pose Mode to see the bones. The face meshes
+are attached to Head. Keep their UVs and the names of the materials when
+replacing the portraits. The texture paths for each actor and the separate
+mouth poses live in the matching scene in `game/scenes/`.
+
+Run these commands from the repository root with Blender on PATH.
+
+To export a saved edit, pass just that actor's file. This exports geometry
+and skin weights to `game/assets/crew/` and leaves the preview in Blender.
+
+```sh
+blender -b tools/blender/studio/models/host.blend --python-exit-code 1 --python tools/blender/studio/cast.py
+```
+
+To regenerate all four actors from the original torso and head assets,
+omit the file. This overwrites manual edits to these four models.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python tools/blender/studio/cast.py
+```
+
+In Godot, Figure drives the spine and head. Limb solves the two-bone chains
+in character space. Left and Right refer to the picture. End nodes remain
+available for props. Check the paper at the desk, the microphone during the
+report, the newspaper on the sofa and the wave in the cafe after edits.
