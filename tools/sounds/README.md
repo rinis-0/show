@@ -1,6 +1,6 @@
 # Studio sounds
 
-The canned sounds of the show: the hum of the empty studio, recorded applause, laughter and the news sting.
+The canned sounds of the show: the hum of the empty studio, recorded applause and laughter.
 Everything is synthesized, there are no samples. Needs Python with `numpy` and `soundfile`.
 
 ```bash

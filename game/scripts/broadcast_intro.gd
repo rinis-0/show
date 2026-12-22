@@ -4,10 +4,18 @@ extends Node3D
 ## Esc skips the whole opening.
 
 signal finished
+signal cue_requested(stream: AudioStream)
 
 ## {"shots": [{"name": "...", "caption": "...", "sound": "...", "hush": "...", "seconds": 5, "line": "..."}]}
 @export_file("*.json") var speech_file := ""
 @export var on_air: OnAir
+
+## Music of the pictures. The empty studio stays quiet, the title theme greets the audience.
+const CUES := {
+	"enter": preload("res://assets/music/broadcast/02_host.wav"),
+	"wide": preload("res://assets/music/broadcast/01_on_air.wav"),
+	"desk": preload("res://assets/music/broadcast/03_desk.wav"),
+}
 
 var _shots: Array = []
 ## E goes to the next picture, also when nobody speaks.
@@ -55,6 +63,8 @@ func _show(shot: Dictionary) -> void:
 		on_air.hush(shot["hush"], 2.5)
 	if shot.has("sound"):
 		on_air.sound(shot["sound"])
+	if CUES.has(shot["name"]):
+		cue_requested.emit(CUES[shot["name"]])
 	if shot.has("line"):
 		on_air.host.loud = shot.get("loud", false)
 		await on_air.say(shot["line"])

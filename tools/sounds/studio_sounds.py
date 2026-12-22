@@ -1,4 +1,4 @@
-"""Make the canned sounds of the show: hum, applause, laughter and the news sting.
+"""Make the canned sounds of the show: hum, applause and laughter.
 Usage: python studio_sounds.py ../../game/assets/sounds
 Needs numpy and soundfile. Everything is synthesized, no samples are used.
 """
@@ -71,26 +71,7 @@ def laughter(seconds=5.5, people=26):
     return fade(tape(wet), .12, 1.4)
 
 
-def sting(seconds=4.2):
-    """A cheap news sting: a galloping synth, brass chords and a drum."""
-    n = int(seconds * RATE); out = np.zeros(n); note = lambda m: 440 * 2 ** ((m - 69) / 12)
-    def play(m, at, long, level, bright):
-        size = int((long + .25) * RATE); t = np.arange(size) / RATE; x = np.zeros(size)
-        for detune in (-.004, .003):
-            for h in range(1, 14):
-                f = note(m) * h * (1 + detune)
-                if f < 7000: x += np.sin(2 * np.pi * f * t + h) / h * np.exp(-h / bright * (1 + t * 2))
-        x *= np.clip(t / .012, 0, 1) * np.where(t < long, 1, np.exp(-(t - long) / .06)); i = int(at * RATE); m2 = min(size, n - i); out[i:i + m2] += x[:m2] * level
-    beat = .13
-    for i in range(12): play((62, 62, 62, 65, 62, 62, 62, 67, 62, 62, 69, 70)[i], i * beat, .08, .22, 5)
-    for at, chord in ((0, (50, 57, 62)), (4 * beat, (48, 55, 64)), (8 * beat, (46, 53, 62)), (12 * beat, (50, 57, 62, 66, 74))):
-        for m in chord: play(m, at, .4 if at < 1.5 else 1.5, .3, 7)
-        size = int(.5 * RATE); t = np.arange(size) / RATE; i = int(at * RATE); m2 = min(size, n - i)
-        out[i:i + m2] += (np.sin(2 * np.pi * (62 * t + 14 * (1 - np.exp(-t / .05)) * .3)) * np.exp(-t / .16) * 1.6)[:m2]
-    x = band(out, 60, 5200); return fade(np.tanh(x / np.abs(x).max() * 1.5), .004, 1.2)
-
-
 if __name__ == '__main__':
-    for name, x, peak in (('hum', hum(), .35), ('applause', applause(), .7), ('laughter', laughter(), .7), ('news_sting', sting(), .7)):
+    for name, x, peak in (('hum', hum(), .35), ('applause', applause(), .7), ('laughter', laughter(), .7)):
         x = x / np.abs(x).max() * peak; sf.write(f'{sys.argv[1]}/{name}.ogg', x.astype('float32'), RATE, format='OGG', subtype='VORBIS')
         print(name, round(len(x) / RATE, 1), 's, level', round(20 * np.log10(np.sqrt((x ** 2).mean())), 1), 'dB')
