@@ -131,3 +131,10 @@ theme_override_colors/font_color = Color(0.42, 0.37, 0.32, 1)
 theme_override_font_sizes/font_size = 14
 text = "[E] Положить на место"
 horizontal_alignment = 1
+
+[node name="Fade" type="ColorRect" parent="."]
+visible = false
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
