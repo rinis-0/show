@@ -184,8 +184,8 @@ def torso(rig, actor):
     if actor in ('host', 'reporter'):
         host = actor == 'host'
         for i, h in enumerate((-.465,-.555) if host else (-.304,-.38,-.456,-.532)):
-            z = .131 if host else np.interp(-h,(.3,.4,.52,.7),(.116,.112,.126,.158))
-            o = tube('Button'+str(i), np.array([.008,h,z]),
+            front = .131 if host else np.interp(-h,(.3,.4,.52,.7),(.116,.112,.126,.158))
+            o = tube('Button'+str(i), np.array([.008,h,front]),
                      [(-.007,.009),(.003,.011),(.007,.009)],'lapel' if host else 'seam', True)
             chest = fade((h + .56) / .4)
             rig.skin(o,['Spine','Hips'], np.tile([chest,1-chest],(len(o.data.vertices),1)))
