@@ -56,12 +56,12 @@ func move_hand(to: Vector3, time: float) -> void:
 	await _smooth().tween_property(_grip, "position", to, time).finished
 
 
-func _pose_arm(arm: int, side: float, swing: float) -> Array[Vector3]:
+func _busy_hand(arm: int, side: float) -> Array[Vector3]:
 	if arm == 0 and holding != Thing.NOTHING:
 		return [_grip.position + WRIST, Vector3(-0.55, -1.0, -0.35)]
 	if reading:
 		return [_paper.transform * PAPER_EDGES[arm], Vector3(0.6 * side, -1.0, -0.4)]
-	return super(arm, side, swing)
+	return super(arm, side)
 
 
 func _look_down() -> Basis:

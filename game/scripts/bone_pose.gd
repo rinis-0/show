@@ -22,6 +22,11 @@ func find(bone: String) -> int:
 	return _skeleton.find_bone(bone)
 
 
+## Where the joint of the bone is at rest.
+func joint(bone: int) -> Vector3:
+	return _rests[bone].origin
+
+
 ## Turns the bone from its rest. Without a place its joint stays where it is at rest.
 func turn(bone: int, turned: Basis, at := _rests[bone].origin) -> void:
 	var place := Transform3D(turned * _rests[bone].basis, at)

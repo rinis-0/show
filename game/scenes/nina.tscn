@@ -17,9 +17,8 @@
 
 [node name="Nina" type="Node3D"]
 script = ExtResource("person")
-standing_height = 1.38
+standing_height = 1.41
 walk_speed = 1.05
-step = 0.46
 stance = 0.085
 head_material = "face"
 mouth_open = ExtResource("tex_open")

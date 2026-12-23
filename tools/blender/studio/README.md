@@ -63,7 +63,9 @@ omit the file. This overwrites manual edits to these four models.
 blender -b --factory-startup --python-exit-code 1 --python tools/blender/studio/cast.py
 ```
 
-In Godot, Figure drives the spine and head. Limb solves the two-bone chains
+`limbs.py` has the sizes of the sleeves, legs, hands and shoes. The movements come from `tools/motion`.
+
+In Godot, Person puts the bones into a movement. Limb solves the two-bone chains
 in character space. Left and Right refer to the picture. End nodes remain
 available for props. Check the paper at the desk, the microphone during the
 report, the newspaper on the sofa and the wave in the cafe after edits.

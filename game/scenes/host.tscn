@@ -2,12 +2,18 @@
 
 [ext_resource type="Script" path="res://scripts/host.gd" id="host"]
 [ext_resource type="Script" path="res://scripts/limb.gd" id="limb"]
-[ext_resource type="Texture2D" path="res://assets/crew/anchor_open.png" id="tex_open"]
-[ext_resource type="Texture2D" path="res://assets/crew/anchor_wide.png" id="tex_wide"]
+[ext_resource type="Texture2D" path="res://assets/host_head/host_head_open.png" id="tex_open"]
+[ext_resource type="Texture2D" path="res://assets/host_head/host_head_wide.png" id="tex_wide"]
 [ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
 [ext_resource type="PackedScene" path="res://assets/crew/host.glb" id="model"]
-[ext_resource type="Texture2D" path="res://assets/crew/anchor_suit.png" id="tex_host_suit"]
-[ext_resource type="Texture2D" path="res://assets/crew/anchor_face.png" id="tex_head"]
+[ext_resource type="Texture2D" path="res://assets/textures/host_suit.png" id="tex_host_suit"]
+[ext_resource type="Texture2D" path="res://assets/host_head/host_head.png" id="tex_head"]
+[ext_resource type="Texture2D" path="res://assets/textures/host_lapel.png" id="tex_host_lapel"]
+[ext_resource type="Texture2D" path="res://assets/textures/host_tie.png" id="tex_host_tie"]
+[ext_resource type="Texture2D" path="res://assets/textures/host_shirt.png" id="tex_host_shirt"]
+[ext_resource type="Texture2D" path="res://assets/textures/host_skin.png" id="tex_skin"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal_dark.png" id="tex_shoe"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="tex_paper"]
 [ext_resource type="Texture2D" path="res://assets/textures/host_sheet.png" id="tex_host_sheet"]
 
 [sub_resource type="ShaderMaterial" id="sheet"]
@@ -20,18 +26,22 @@ size = Vector3(0.245, 0.17, 0.003)
 
 [node name="Host" type="Node3D"]
 script = ExtResource("host")
+movements = "res://assets/motion/host.json"
+gestures = 0.55
+torso = 0.64
 head_material = "host_head"
 mouth_open = ExtResource("tex_open")
 mouth_wide = ExtResource("tex_wide")
 textures = {
-"shirt": ExtResource("tex_host_suit"),
-"metal": ExtResource("tex_host_suit"),
-"shoe": ExtResource("tex_host_suit"),
+"shirt": ExtResource("tex_host_shirt"),
+"cuff": ExtResource("tex_paper"),
+"metal": ExtResource("tex_shoe"),
+"shoe": ExtResource("tex_shoe"),
 "host_head": ExtResource("tex_head"),
-"lapel": ExtResource("tex_host_suit"),
-"skin": ExtResource("tex_host_suit"),
+"lapel": ExtResource("tex_host_lapel"),
+"skin": ExtResource("tex_skin"),
 "suit": ExtResource("tex_host_suit"),
-"tie": ExtResource("tex_host_suit")
+"tie": ExtResource("tex_host_tie")
 }
 
 [node name="Model" parent="." instance=ExtResource("model")]
@@ -72,5 +82,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.06)
 visible = false
 
 [node name="Sheet" type="MeshInstance3D" parent="DeskArms"]
-transform = Transform3D(1, 0, 0, 0, 0.9848, 0.1736, 0, -0.1736, 0.9848, 0, -0.325, 0.635)
+transform = Transform3D(1, 0, 0, 0, 0.9848, 0.1736, 0, -0.1736, 0.9848, 0, -0.325, 0.66)
 mesh = SubResource("SheetMesh")
