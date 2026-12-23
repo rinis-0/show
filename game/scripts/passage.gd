@@ -4,6 +4,8 @@ extends Interactable
 
 ## Where the player has come in. Empty means that the scene begins from the beginning.
 static var entrance := ""
+## The locations the player has been to stay in memory: coming back is quick.
+static var _known := {}
 
 @export_file("*.tscn") var leads_to := ""
 ## The name of the entrance there.
@@ -29,4 +31,10 @@ func interact() -> void:
 static func go(tree: SceneTree, scene: String, arrive: String) -> void:
 	await tree.process_frame
 	entrance = arrive
-	tree.change_scene_to_file.call_deferred(scene)
+	remember(scene)
+	tree.change_scene_to_packed.call_deferred(_known[scene])
+
+
+static func remember(scene: String) -> void:
+	if not _known.has(scene):
+		_known[scene] = load(scene)
