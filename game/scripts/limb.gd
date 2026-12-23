@@ -5,7 +5,7 @@ extends Node3D
 @export var upper_length := 0.3
 @export var lower_length := 0.27
 
-var _rig: Skeleton3D
+var _pose: BonePose
 var _upper: int
 var _lower: int
 var _tip: int
@@ -13,11 +13,11 @@ var _forearm := Basis.IDENTITY
 @onready var _end: Node3D = $End
 
 
-func bind(rig: Skeleton3D) -> void:
-	_rig = rig
-	_upper = rig.find_bone(name)
-	_lower = rig.find_bone(name + "Bend")
-	_tip = rig.find_bone(name + "End")
+func bind(pose: BonePose) -> void:
+	_pose = pose
+	_upper = pose.find(name)
+	_lower = pose.find(name + "Bend")
+	_tip = pose.find(name + "End")
 
 
 ## Bend towards the pole, keeping the sleeve untwisted as the elbow opens.
@@ -33,8 +33,8 @@ func reach(target: Vector3, bend: Vector3) -> void:
 	_end.position = way * far
 	var upper := Basis(Quaternion(Vector3.DOWN, joint.normalized()))
 	_forearm = Basis(Quaternion(joint.normalized(), (_end.position - joint).normalized())) * upper
-	_turn(_upper, upper, position)
-	_turn(_lower, _forearm, position + joint)
+	_pose.turn(_upper, upper, position)
+	_pose.turn(_lower, _forearm, position + joint)
 
 
 func turn_palm(to: Vector3) -> void:
@@ -44,16 +44,9 @@ func turn_palm(to: Vector3) -> void:
 		x = _forearm.x
 	_end.basis = Basis(x, y, x.cross(y))
 	# Both sockets use +X for the palm. The meshes are mirror images.
-	_turn(_tip, _end.basis * Basis(Vector3.UP, PI if position.x > 0 else 0.0), position + _end.position)
+	_pose.turn(_tip, _end.basis * Basis(Vector3.UP, PI if position.x > 0 else 0.0), position + _end.position)
 
 
 func turn_foot(pitch: float) -> void:
 	_end.rotation = Vector3(pitch, 0.0, 0.0)
-	_turn(_tip, _end.basis, position + _end.position)
-
-
-func _turn(index: int, rotation_in_body: Basis, at: Vector3) -> void:
-	var pose := _rig.get_bone_global_rest(index)
-	pose.basis = rotation_in_body * pose.basis
-	pose.origin = at
-	_rig.set_bone_global_pose(index, pose)
+	_pose.turn(_tip, _end.basis, position + _end.position)

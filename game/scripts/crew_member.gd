@@ -46,7 +46,10 @@ func _ready() -> void:
 	super()
 	_material = material_named(face)
 	_calm = _material.get_shader_parameter("albedo_tex")
-	find_children("*", "Skeleton3D", true, false)[0].add_child(_look)
+	var skeleton: Skeleton3D = find_children("*", "Skeleton3D", true, false)[0]
+	# The cap and the glasses are not bent, they only follow the head.
+	BodyParts.join(skeleton, func(part: MeshInstance3D) -> String: return part.name)
+	skeleton.add_child(_look)
 	_look.target = to_global(Vector3(0.0, 1.4, 3.0))
 	for animation in _player.get_animation_list():
 		_player.get_animation(animation).loop_mode = Animation.LOOP_LINEAR

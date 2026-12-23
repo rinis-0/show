@@ -35,10 +35,13 @@ var _facing := 0.0
 var _face: ShaderMaterial
 var _mouth_closed: Texture2D
 var _next_mouth := 0.0
+## The meshes of the body, by the names from _group_of.
+var _parts := {}
 
-@onready var _rig: Skeleton3D = $Model.find_children("*", "Skeleton3D", true, false)[0]
-@onready var _head_bone := _rig.find_bone("Head")
-@onready var _spine := _rig.find_bone("Spine")
+@onready var _skeleton: Skeleton3D = $Model.find_children("*", "Skeleton3D", true, false)[0]
+@onready var _bones := BonePose.new(_skeleton)
+@onready var _head_bone := _bones.find("Head")
+@onready var _spine := _bones.find("Spine")
 @onready var _head: Node3D = $Head
 @onready var _arms: Array[Limb] = [$ArmLeft, $ArmRight]
 @onready var _legs: Array[Limb] = [$LegLeft, $LegRight]
@@ -47,9 +50,17 @@ var _next_mouth := 0.0
 func _ready() -> void:
 	super()
 	for limb: Limb in _arms + _legs:
-		limb.bind(_rig)
+		limb.bind(_bones)
 	_face = material_named(head_material)
 	_mouth_closed = _face.get_shader_parameter("albedo_tex")
+	_parts = BodyParts.join(_skeleton, _group_of)
+	_parts["head"].material_override = _face
+
+
+## Parts of one group become one mesh. What has to hide or to look different needs a group of its own.
+func _group_of(part: MeshInstance3D) -> String:
+	var texture: Texture2D = part.get_active_material(0).get_shader_parameter("albedo_tex")
+	return "head" if texture == _mouth_closed and part.name != "neck" else "body"
 
 
 ## Walks there step by step, through the other points if there are any.
@@ -84,12 +95,8 @@ func _process(delta: float) -> void:
 func _pose_body() -> void:
 	var turn := sin(_walked * TAU) * 0.05 * _stride
 	var breath := sin(_time * 1.65) * 0.009
-	var spine := _rig.get_bone_global_rest(_spine)
-	spine.basis = Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, breath) * spine.basis
-	_rig.set_bone_global_pose(_spine, spine)
-	var head := _rig.get_bone_global_rest(_head_bone)
-	head.basis = _head.basis * head.basis
-	_rig.set_bone_global_pose(_head_bone, head)
+	_bones.turn(_spine, Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, breath))
+	_bones.turn(_head_bone, _head.basis)
 
 
 func _walk(delta: float) -> void:
