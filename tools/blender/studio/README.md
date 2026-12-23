@@ -34,7 +34,7 @@ The soft shadows of the whole studio are baked into `game/assets/studio/room_sha
 Bake them again after moving furniture or walls. Import messages about `room_open` in headless mode are harmless.
 
 ```bash
-~/Downloads/Godot-4.3/Godot.app/Contents/MacOS/Godot --headless --path ../../../game -s "$PWD/collect_room.gd" -- /tmp/room.bin
+~/Downloads/Godot-4.7/Godot.app/Contents/MacOS/Godot --headless --path ../../../game -s "$PWD/collect_room.gd" -- /tmp/room.bin
 /Applications/Blender.app/Contents/MacOS/Blender -b --python shadows.py -- /tmp/room.bin ../../../game/assets/studio/room_shadows.png
 ```
 

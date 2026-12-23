@@ -1,6 +1,6 @@
 # Project: Efir, kotorogo net (working title)
 
-3D narrative game in the style of Mouthwashing. Engine: Godot 4.3, language: GDScript.
+3D narrative game in the style of Mouthwashing. Engine: Godot 4.7.1, language: GDScript.
 Look: PS2 (low-poly models with smooth light, painted textures of 256 or 512 pixels, soft light and haze; nothing of PS1: no large pixels, no trembling vertices, no dithering; see docs/design.md), first person view. Linear story, small locations.
 
 Docs (all in Russian, in docs/):
@@ -99,7 +99,8 @@ If a task conflicts with this section, say it before doing the work. Do not repa
   - scenes/, scripts/, assets/, dialogue/
 
 ## Godot notes
-- Everybody works in Godot 4.3 (stable, the standard version, not .NET). Do not open and save the project in a newer version: it rewrites `project.godot` and the import files. Changing the version is a separate task that both people agree on.
+- Everybody works in Godot 4.7.1 (stable, the standard version, not .NET). Do not open and save the project in another version: it rewrites `project.godot` and the import files. Changing the version is a separate task that both people agree on.
+- Commit the `.uid` file next to every new script and shader. Godot makes it by itself and scenes find the script by it.
 - Use signals and an autoload event bus instead of hard links between nodes.
 - Dialogue lives in data files (JSON) in game/dialogue/, not in code.
 - Do not commit the .godot/ folder.
