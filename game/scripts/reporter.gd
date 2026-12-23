@@ -19,7 +19,7 @@ var holding := Thing.NOTHING:
 		$Grip.visible = value != Thing.NOTHING
 		$Grip/Mic.visible = value == Thing.MIC
 		$Grip/Zucchini.visible = value == Thing.ZUCCHINI
-		$ArmLeft/End/Hand.visible = value == Thing.NOTHING
+		_parts["palm"].visible = value == Thing.NOTHING
 ## Sits with an open newspaper.
 var reading := false:
 	set(value):
@@ -34,11 +34,17 @@ func _ready() -> void:
 	super()
 	_grip.position = HAND_DOWN
 	# The collar is almost flat on the coat: its shadow would be a black spot.
-	for part in $Model.get_children():
-		if part.name.contains("lapel") or part.name.contains("collar"):
-			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_parts["collar"].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holding = Thing.NOTHING
 	reading = false
+
+
+func _group_of(part: MeshInstance3D) -> String:
+	if part.name == "ArmLeftPalm":
+		return "palm"
+	if part.name.contains("lapel") or part.name.contains("collar"):
+		return "collar"
+	return super(part)
 
 
 ## The thing in the hand goes up to the face or down.
@@ -50,12 +56,12 @@ func move_hand(to: Vector3, time: float) -> void:
 	await _smooth().tween_property(_grip, "position", to, time).finished
 
 
-func _pose_arm(arm: int, side: float, swing: float) -> Array[Vector3]:
+func _busy_hand(arm: int, side: float) -> Array[Vector3]:
 	if arm == 0 and holding != Thing.NOTHING:
 		return [_grip.position + WRIST, Vector3(-0.55, -1.0, -0.35)]
 	if reading:
 		return [_paper.transform * PAPER_EDGES[arm], Vector3(0.6 * side, -1.0, -0.4)]
-	return super(arm, side, swing)
+	return super(arm, side)
 
 
 func _look_down() -> Basis:

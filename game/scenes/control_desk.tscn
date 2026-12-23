@@ -1,0 +1,23 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/retro_model.gd" id="retro_model"]
+[ext_resource type="PackedScene" path="res://assets/studio/desk.glb" id="model"]
+[ext_resource type="Texture2D" path="res://assets/studio/desk.png" id="picture"]
+
+[sub_resource type="BoxShape3D" id="Box1"]
+size = Vector3(2.1, 0.86, 0.65)
+
+[node name="ControlDesk" type="Node3D"]
+script = ExtResource("retro_model")
+textures = {"desk": ExtResource("picture")}
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Box1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0)
+shape = SubResource("Box1")
+
+[node name="Dials" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, -0.1)

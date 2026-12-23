@@ -22,6 +22,9 @@ var _called := false
 
 
 func _ready() -> void:
+	Passage.remember(scene_file_path)
+	# After the shapes of the walls are counted.
+	WarmUp.draw.call_deferred($Screen/World)
 	_seats.append(_his_seat)
 	for seat: Seat in _seats:
 		seat.taken.connect(_on_seat_taken)

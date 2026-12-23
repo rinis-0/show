@@ -10,6 +10,8 @@ uniform float specular : hint_range(0.0, 1.0) = 0.15;
 // Texture tiles per meter in world space. 0 = use the UV of the mesh.
 uniform float world_tiles = 0.0;
 
+#include "corner_shadow.gdshaderinc"
+
 varying vec3 world_pos;
 varying vec3 world_normal;
 
@@ -31,7 +33,7 @@ vec2 pick_uv(vec2 mesh_uv) {
 
 void fragment() {
 	vec3 color = texture(albedo_tex, pick_uv(UV)).rgb;
-	ALBEDO = color;
+	ALBEDO = color * corner_shadow(world_pos, world_normal);
 	EMISSION = color * emission_color;
 	ROUGHNESS = roughness;
 	SPECULAR = specular;

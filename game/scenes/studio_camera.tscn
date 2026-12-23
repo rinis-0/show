@@ -1,0 +1,37 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/retro_model.gd" id="retro_model"]
+[ext_resource type="PackedScene" path="res://assets/studio/camera.glb" id="model"]
+[ext_resource type="Texture2D" path="res://assets/studio/camera.png" id="picture"]
+
+[sub_resource type="BoxShape3D" id="Box1"]
+size = Vector3(0.6, 0.14, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box2"]
+size = Vector3(0.12, 1.1, 0.12)
+
+[sub_resource type="BoxShape3D" id="Box3"]
+size = Vector3(0.22, 0.4, 0.5)
+
+[node name="StudioCamera" type="Node3D"]
+script = ExtResource("retro_model")
+textures = {"camera": ExtResource("picture")}
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Box1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+shape = SubResource("Box1")
+
+[node name="Box2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("Box2")
+
+[node name="Box3" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.36, 0.03)
+shape = SubResource("Box3")
+
+[node name="Viewfinder" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.49, 0.28)

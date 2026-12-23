@@ -18,6 +18,9 @@ extends Node
 
 
 func _ready() -> void:
+	Passage.remember(scene_file_path)
+	# After the shapes of the walls are counted.
+	WarmUp.draw.call_deferred($Screen/World)
 	if Passage.entrance != "":
 		_begin_after_show(_entrances.get_node(Passage.entrance))
 		return

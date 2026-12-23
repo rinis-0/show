@@ -1,11 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/person.gd" id="person"]
-[ext_resource type="Script" path="res://scripts/low_poly_tube.gd" id="tube"]
 [ext_resource type="Script" path="res://scripts/limb.gd" id="limb"]
-[ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
-[ext_resource type="PackedScene" path="res://assets/people/nina_head.glb" id="head"]
-[ext_resource type="PackedScene" path="res://assets/people/nina_body.glb" id="body"]
+[ext_resource type="PackedScene" path="res://assets/crew/nina.glb" id="body"]
 [ext_resource type="Texture2D" path="res://assets/people/nina_face.png" id="tex_face"]
 [ext_resource type="Texture2D" path="res://assets/people/nina_face_open.png" id="tex_open"]
 [ext_resource type="Texture2D" path="res://assets/people/nina_face_wide.png" id="tex_wide"]
@@ -18,41 +15,18 @@
 [ext_resource type="Texture2D" path="res://assets/reporter/reporter_seam.png" id="tex_tights"]
 [ext_resource type="Texture2D" path="res://assets/textures/metal_dark.png" id="tex_shoe"]
 
-[sub_resource type="ShaderMaterial" id="cardigan"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_cardigan")
-
-[sub_resource type="ShaderMaterial" id="edge"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_edge")
-
-[sub_resource type="ShaderMaterial" id="shoe"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_shoe")
-
-[sub_resource type="ShaderMaterial" id="skin"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_skin")
-
-[sub_resource type="ShaderMaterial" id="skirt"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_skirt")
-
-[sub_resource type="ShaderMaterial" id="tights"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_tights")
-
 [node name="Nina" type="Node3D"]
 script = ExtResource("person")
-standing_height = 1.38
+standing_height = 1.41
 walk_speed = 1.05
-step = 0.46
 stance = 0.085
 head_material = "face"
 mouth_open = ExtResource("tex_open")
 mouth_wide = ExtResource("tex_wide")
-parts = PackedStringArray("cardigan", "edge", "top", "chest", "buttons", "skirt", "neck")
 textures = {
+"skin": ExtResource("tex_skin"),
+"tights": ExtResource("tex_tights"),
+"shoe": ExtResource("tex_shoe"),
 "buttons": ExtResource("tex_buttons"),
 "cardigan": ExtResource("tex_cardigan"),
 "chest": ExtResource("tex_skin"),
@@ -70,104 +44,13 @@ textures = {
 [node name="Head" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.002)
 
-[node name="Model" parent="Head" instance=ExtResource("head")]
-transform = Transform3D(1.06, 0, 0, 0, 1.06, 0, 0, 0, 1.06, 0, 0.103, 0.008)
-
 [node name="ArmLeft" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.166, -0.094, 0)
 script = ExtResource("limb")
 upper_length = 0.27
 lower_length = 0.25
 
-[node name="Upper" type="Node3D" parent="ArmLeft"]
-
-[node name="Lower" type="Node3D" parent="ArmLeft"]
-
 [node name="End" type="Node3D" parent="ArmLeft"]
-
-[node name="Sleeve" type="MeshInstance3D" parent="ArmLeft/Upper"]
-material_override = SubResource("cardigan")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0.03, 0, 0, -0.005, 0, 0, -0.09, 0, 0, -0.2, 0, 0, -0.29, 0)
-radii = PackedFloat32Array(0.03, 0.054, 0.061, 0.058, 0.054)
-sides = 7
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Sleeve" type="MeshInstance3D" parent="ArmLeft/Lower"]
-material_override = SubResource("cardigan")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0.03, 0, 0, -0.02, 0, 0, -0.12, 0, 0, -0.232, 0)
-radii = PackedFloat32Array(0.044, 0.054, 0.054, 0.051)
-sides = 7
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Wrist" type="MeshInstance3D" parent="ArmLeft/Lower"]
-material_override = SubResource("skin")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.215, 0, 0, -0.262, 0)
-radii = PackedFloat32Array(0.028, 0.024)
-sides = 6
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Hand" type="Node3D" parent="ArmLeft/End"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
-
-[node name="Palm" type="MeshInstance3D" parent="ArmLeft/End/Hand"]
-material_override = SubResource("skin")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0.02, 0, 0, -0.013, 0, 0, -0.052, 0, 0, -0.082, 0)
-radii = PackedFloat32Array(0.022, 0.029, 0.036, 0.032)
-sides = 6
-up = Vector3(1, 0, 0)
-thickness = 0.42
-
-[node name="Finger1" type="MeshInstance3D" parent="ArmLeft/End/Hand"]
-material_override = SubResource("skin")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.073, -0.0255, 0.004, -0.1099, -0.02856, 0.013, -0.136, -0.029325)
-radii = PackedFloat32Array(0.0095, 0.0087, 0.0055)
-sides = 5
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Finger2" type="MeshInstance3D" parent="ArmLeft/End/Hand"]
-material_override = SubResource("skin")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.073, -0.0085, 0.004, -0.11485, -0.00952, 0.013, -0.145, -0.009775)
-radii = PackedFloat32Array(0.0095, 0.0087, 0.0055)
-sides = 5
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Finger3" type="MeshInstance3D" parent="ArmLeft/End/Hand"]
-material_override = SubResource("skin")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.073, 0.0085, 0.004, -0.1121, 0.00952, 0.013, -0.14, 0.009775)
-radii = PackedFloat32Array(0.0095, 0.0087, 0.0055)
-sides = 5
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Finger4" type="MeshInstance3D" parent="ArmLeft/End/Hand"]
-material_override = SubResource("skin")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.073, 0.0255, 0.004, -0.1044, 0.02856, 0.013, -0.126, 0.029325)
-radii = PackedFloat32Array(0.0095, 0.0087, 0.0055)
-sides = 5
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Thumb" type="MeshInstance3D" parent="ArmLeft/End/Hand"]
-material_override = SubResource("skin")
-script = ExtResource("tube")
-points = PackedVector3Array(0.004, -0.021, -0.025, 0.013, -0.052, -0.048, 0.018, -0.08, -0.053)
-radii = PackedFloat32Array(0.0118, 0.0105, 0.0065)
-sides = 5
-up = Vector3(0, 0, 1)
-thickness = 1.0
 
 [node name="ArmRight" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.166, -0.094, 0)
@@ -175,94 +58,7 @@ script = ExtResource("limb")
 upper_length = 0.27
 lower_length = 0.25
 
-[node name="Upper" type="Node3D" parent="ArmRight"]
-
-[node name="Lower" type="Node3D" parent="ArmRight"]
-
 [node name="End" type="Node3D" parent="ArmRight"]
-
-[node name="Sleeve" type="MeshInstance3D" parent="ArmRight/Upper"]
-material_override = SubResource("cardigan")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0.03, 0, 0, -0.005, 0, 0, -0.09, 0, 0, -0.2, 0, 0, -0.29, 0)
-radii = PackedFloat32Array(0.03, 0.054, 0.061, 0.058, 0.054)
-sides = 7
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Sleeve" type="MeshInstance3D" parent="ArmRight/Lower"]
-material_override = SubResource("cardigan")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0.03, 0, 0, -0.02, 0, 0, -0.12, 0, 0, -0.232, 0)
-radii = PackedFloat32Array(0.044, 0.054, 0.054, 0.051)
-sides = 7
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Wrist" type="MeshInstance3D" parent="ArmRight/Lower"]
-material_override = SubResource("skin")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.215, 0, 0, -0.262, 0)
-radii = PackedFloat32Array(0.028, 0.024)
-sides = 6
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Hand" type="Node3D" parent="ArmRight/End"]
-
-[node name="Palm" type="MeshInstance3D" parent="ArmRight/End/Hand"]
-material_override = SubResource("skin")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0.02, 0, 0, -0.013, 0, 0, -0.052, 0, 0, -0.082, 0)
-radii = PackedFloat32Array(0.022, 0.029, 0.036, 0.032)
-sides = 6
-up = Vector3(1, 0, 0)
-thickness = 0.42
-
-[node name="Finger1" type="MeshInstance3D" parent="ArmRight/End/Hand"]
-material_override = SubResource("skin")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.073, -0.0255, 0.004, -0.1099, -0.02856, 0.013, -0.136, -0.029325)
-radii = PackedFloat32Array(0.0095, 0.0087, 0.0055)
-sides = 5
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Finger2" type="MeshInstance3D" parent="ArmRight/End/Hand"]
-material_override = SubResource("skin")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.073, -0.0085, 0.004, -0.11485, -0.00952, 0.013, -0.145, -0.009775)
-radii = PackedFloat32Array(0.0095, 0.0087, 0.0055)
-sides = 5
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Finger3" type="MeshInstance3D" parent="ArmRight/End/Hand"]
-material_override = SubResource("skin")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.073, 0.0085, 0.004, -0.1121, 0.00952, 0.013, -0.14, 0.009775)
-radii = PackedFloat32Array(0.0095, 0.0087, 0.0055)
-sides = 5
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Finger4" type="MeshInstance3D" parent="ArmRight/End/Hand"]
-material_override = SubResource("skin")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.073, 0.0255, 0.004, -0.1044, 0.02856, 0.013, -0.126, 0.029325)
-radii = PackedFloat32Array(0.0095, 0.0087, 0.0055)
-sides = 5
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Thumb" type="MeshInstance3D" parent="ArmRight/End/Hand"]
-material_override = SubResource("skin")
-script = ExtResource("tube")
-points = PackedVector3Array(0.004, -0.021, -0.025, 0.013, -0.052, -0.048, 0.018, -0.08, -0.053)
-radii = PackedFloat32Array(0.0118, 0.0105, 0.0065)
-sides = 5
-up = Vector3(0, 0, 1)
-thickness = 1.0
 
 [node name="LegLeft" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.078, -0.6, 0)
@@ -270,47 +66,7 @@ script = ExtResource("limb")
 upper_length = 0.372
 lower_length = 0.372
 
-[node name="Upper" type="Node3D" parent="LegLeft"]
-
-[node name="Lower" type="Node3D" parent="LegLeft"]
-
 [node name="End" type="Node3D" parent="LegLeft"]
-
-[node name="Stocking" type="MeshInstance3D" parent="LegLeft/Upper"]
-material_override = SubResource("tights")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0.03, 0, 0, -0.15, 0, 0, -0.38, 0)
-radii = PackedFloat32Array(0.075, 0.068, 0.052)
-sides = 7
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Shin" type="MeshInstance3D" parent="LegLeft/Lower"]
-material_override = SubResource("tights")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0.03, 0, 0, -0.03, 0, 0, -0.13, 0, 0, -0.27, 0, 0, -0.37, 0)
-radii = PackedFloat32Array(0.05, 0.05, 0.054, 0.04, 0.03)
-sides = 7
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Boot" type="MeshInstance3D" parent="LegLeft/End"]
-material_override = SubResource("shoe")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.02, -0.065, 0, -0.03, -0.045, 0, -0.035, 0.04, 0, -0.05, 0.115, 0, -0.056, 0.15)
-radii = PackedFloat32Array(0.026, 0.036, 0.039, 0.033, 0.017)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 0.72
-
-[node name="Heel" type="MeshInstance3D" parent="LegLeft/End"]
-material_override = SubResource("tights")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.045, -0.045, 0, -0.079, -0.045)
-radii = PackedFloat32Array(0.023, 0.018)
-sides = 5
-up = Vector3(0, 0, 1)
-thickness = 1.0
 
 [node name="LegRight" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.078, -0.6, 0)
@@ -318,69 +74,4 @@ script = ExtResource("limb")
 upper_length = 0.372
 lower_length = 0.372
 
-[node name="Upper" type="Node3D" parent="LegRight"]
-
-[node name="Lower" type="Node3D" parent="LegRight"]
-
 [node name="End" type="Node3D" parent="LegRight"]
-
-[node name="Stocking" type="MeshInstance3D" parent="LegRight/Upper"]
-material_override = SubResource("tights")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0.03, 0, 0, -0.15, 0, 0, -0.38, 0)
-radii = PackedFloat32Array(0.075, 0.068, 0.052)
-sides = 7
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Shin" type="MeshInstance3D" parent="LegRight/Lower"]
-material_override = SubResource("tights")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0.03, 0, 0, -0.03, 0, 0, -0.13, 0, 0, -0.27, 0, 0, -0.37, 0)
-radii = PackedFloat32Array(0.05, 0.05, 0.054, 0.04, 0.03)
-sides = 7
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Boot" type="MeshInstance3D" parent="LegRight/End"]
-material_override = SubResource("shoe")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.02, -0.065, 0, -0.03, -0.045, 0, -0.035, 0.04, 0, -0.05, 0.115, 0, -0.056, 0.15)
-radii = PackedFloat32Array(0.026, 0.036, 0.039, 0.033, 0.017)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 0.72
-
-[node name="Heel" type="MeshInstance3D" parent="LegRight/End"]
-material_override = SubResource("tights")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.045, -0.045, 0, -0.079, -0.045)
-radii = PackedFloat32Array(0.023, 0.018)
-sides = 5
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Lap" type="MeshInstance3D" parent="."]
-material_override = SubResource("skirt")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.6, -0.08, 0, -0.585, 0.1, 0, -0.59, 0.3, 0, -0.6, 0.385)
-radii = PackedFloat32Array(0.17, 0.185, 0.185, 0.17)
-sides = 10
-up = Vector3(0, 1, 0)
-thickness = 0.5
-
-[node name="Cuff" type="MeshInstance3D" parent="ArmLeft/Lower"]
-material_override = SubResource("edge")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.195, 0, 0, -0.24, 0)
-radii = PackedFloat32Array(0.056, 0.058)
-sides = 7
-up = Vector3(0, 0, 1)
-
-[node name="Cuff" type="MeshInstance3D" parent="ArmRight/Lower"]
-material_override = SubResource("edge")
-script = ExtResource("tube")
-points = PackedVector3Array(0, -0.195, 0, 0, -0.24, 0)
-radii = PackedFloat32Array(0.056, 0.058)
-sides = 7
-up = Vector3(0, 0, 1)

@@ -88,6 +88,8 @@ func play() -> void:
 	await _talk.play("hello")
 	await _call_waitress()
 	$Waitress/Notepad.show()
+	_waitress.take(LEFT, $Waitress/Notepad/Left, 0.5)
+	_waitress.take(RIGHT, $Waitress/Notepad/Right, 0.5)
 	await _talk.play("order")
 	await _cut_to_later(LATER[0], _serve)
 	await _talk.play("dinner")
@@ -128,6 +130,8 @@ func _serve() -> void:
 		_dishes.get_node(dish).visible = dish == _dish
 	_put(_waitress, $Places/Counter)
 	$Waitress/Notepad.hide()
+	_waitress.let_go(LEFT, 0.1)
+	_waitress.let_go(RIGHT, 0.1)
 	_look(_nina, CLOSE + 4.0, 0.0)
 
 

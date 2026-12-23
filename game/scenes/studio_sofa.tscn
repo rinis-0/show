@@ -1,0 +1,27 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/retro_model.gd" id="retro_model"]
+[ext_resource type="PackedScene" path="res://assets/studio/sofa.glb" id="model"]
+[ext_resource type="Texture2D" path="res://assets/studio/sofa.png" id="picture"]
+
+[sub_resource type="BoxShape3D" id="Box1"]
+size = Vector3(1.7, 0.42, 0.85)
+
+[sub_resource type="BoxShape3D" id="Box2"]
+size = Vector3(1.7, 0.42, 0.2)
+
+[node name="StudioSofa" type="Node3D"]
+script = ExtResource("retro_model")
+textures = {"sofa": ExtResource("picture")}
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Box1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+shape = SubResource("Box1")
+
+[node name="Box2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -0.33)
+shape = SubResource("Box2")
