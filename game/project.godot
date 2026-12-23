@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Efir"
 run/main_scene="res://scenes/act1_studio_air.tscn"
-config/features=PackedStringArray("4.3", "GL Compatibility")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [gui]
 
