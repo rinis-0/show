@@ -6,6 +6,8 @@ extends Node
 const AFTER := "After"
 ## Nina calls when the player is this near, in meters.
 const NEAR := 4.6
+## Before the date the door leads back to the studio, after it the evening goes on at home.
+const HOME := "res://scenes/act1_home.tscn"
 
 @onready var _player: Player = $Screen/World/Player
 @onready var _ui: InteractionUI = $InteractionUI
@@ -77,6 +79,10 @@ func _end_date() -> void:
 	(_objects.get_node("Counter") as Remark).key = "counter_after"
 	(_objects.get_node("Tv") as Remark).key = "tv_after" if _date.tv_is_on() else "tv_off"
 	_objects.get_node("Napkin/Reach").set_deferred("disabled", false)
+	var door: Passage = _objects.get_node("Door")
+	door.leads_to = HOME
+	door.arrive_at = ""
+	door.prompt = "Пойти домой"
 
 
 func _on_pause_menu_skip_requested() -> void:
