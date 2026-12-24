@@ -11,7 +11,7 @@ const WHITE := Color(0.94, 0.94, 0.9)
 ## Seconds for one card with words.
 @export var card_time := 3.6
 
-## "off", "snow", "concert", "garden", "ads" or "fishing".
+## "off", "snow", "concert", "garden", "ads", "fishing" or "card".
 var program := "off":
 	set(value):
 		program = value
@@ -61,6 +61,8 @@ func _draw() -> void:
 			_draw_ads()
 		"fishing":
 			_draw_fishing()
+		"card":
+			_draw_end_card()
 	if _since_channel < 3.5:
 		_write(str(channel), Vector2(162, 50), 22, Color(0.3, 1.0, 0.4))
 
@@ -116,6 +118,16 @@ func _draw_fishing() -> void:
 	draw_rect(Rect2(float_at - Vector2(2, 4), Vector2(4, 7)), Color(0.85, 0.15, 0.1))
 	draw_rect(Rect2(0, 122, 200, 38), Color(0.05, 0.12, 0.1, 0.72))
 	_write_card(_card(), 139.0, WHITE)
+
+
+## The channel has gone to sleep and left a note. Pale letters with a hard shadow on blue.
+func _draw_end_card() -> void:
+	_fill(Color(0.04, 0.07, 0.36))
+	var lines := _card()
+	for i in lines.size():
+		var at := Vector2(0, 42.0 + i * 19.0)
+		for part: Array in [[Vector2(1.5, 1.5), Color(0.0, 0.0, 0.06)], [Vector2.ZERO, Color(0.95, 0.92, 0.66)]]:
+			draw_string(ThemeDB.fallback_font, at + part[0], lines[i], HORIZONTAL_ALIGNMENT_CENTER, SIZE.x, 16, part[1])
 
 
 func _fill(color: Color) -> void:

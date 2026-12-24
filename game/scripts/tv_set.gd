@@ -6,6 +6,7 @@ extends Node3D
 const LIGHTS := {
 	"snow": Color(0.8, 0.85, 0.9), "concert": Color(1.0, 0.5, 0.7), "garden": Color(0.7, 1.0, 0.8),
 	"ads": Color(0.35, 0.45, 1.0), "fishing": Color(0.75, 0.9, 1.0),
+	"card": Color(0.4, 0.5, 1.0),
 }
 
 @export var sounds := {}
