@@ -6,14 +6,11 @@
 [ext_resource type="Texture2D" path="res://assets/people/nina_face.png" id="tex_face"]
 [ext_resource type="Texture2D" path="res://assets/people/nina_face_open.png" id="tex_open"]
 [ext_resource type="Texture2D" path="res://assets/people/nina_face_wide.png" id="tex_wide"]
-[ext_resource type="Texture2D" path="res://assets/people/nina_buttons.png" id="tex_buttons"]
-[ext_resource type="Texture2D" path="res://assets/people/nina_cardigan.png" id="tex_cardigan"]
-[ext_resource type="Texture2D" path="res://assets/people/nina_edge.png" id="tex_edge"]
-[ext_resource type="Texture2D" path="res://assets/people/nina_skin.png" id="tex_skin"]
-[ext_resource type="Texture2D" path="res://assets/people/nina_skirt.png" id="tex_skirt"]
-[ext_resource type="Texture2D" path="res://assets/people/nina_top.png" id="tex_top"]
-[ext_resource type="Texture2D" path="res://assets/reporter/reporter_seam.png" id="tex_tights"]
-[ext_resource type="Texture2D" path="res://assets/textures/metal_dark.png" id="tex_shoe"]
+[ext_resource type="Texture2D" path="res://assets/people/nina_wear_upper.png" id="tex_upper"]
+[ext_resource type="Texture2D" path="res://assets/people/nina_wear_skirt.png" id="tex_skirt"]
+[ext_resource type="Texture2D" path="res://assets/people/nina_wear_leg.png" id="tex_leg"]
+[ext_resource type="Texture2D" path="res://assets/people/nina_wear_hand.png" id="tex_hand"]
+[ext_resource type="Texture2D" path="res://assets/people/nina_wear_shoe.png" id="tex_shoe"]
 
 [node name="Nina" type="Node3D"]
 script = ExtResource("person")
@@ -24,19 +21,14 @@ head_material = "face"
 mouth_open = ExtResource("tex_open")
 mouth_wide = ExtResource("tex_wide")
 textures = {
-"skin": ExtResource("tex_skin"),
-"tights": ExtResource("tex_tights"),
-"shoe": ExtResource("tex_shoe"),
-"buttons": ExtResource("tex_buttons"),
-"cardigan": ExtResource("tex_cardigan"),
-"chest": ExtResource("tex_skin"),
-"edge": ExtResource("tex_edge"),
 "face": ExtResource("tex_face"),
 "hair": ExtResource("tex_face"),
 "lining": ExtResource("tex_face"),
-"neck": ExtResource("tex_skin"),
-"skirt": ExtResource("tex_skirt"),
-"top": ExtResource("tex_top")
+"wear_upper": ExtResource("tex_upper"),
+"wear_skirt": ExtResource("tex_skirt"),
+"wear_leg": ExtResource("tex_leg"),
+"wear_hand": ExtResource("tex_hand"),
+"wear_shoe": ExtResource("tex_shoe")
 }
 
 [node name="Model" parent="." instance=ExtResource("body")]

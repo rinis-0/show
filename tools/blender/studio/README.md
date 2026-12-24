@@ -69,3 +69,19 @@ In Godot, Person puts the bones into a movement. Limb solves the two-bone chains
 in character space. Left and Right refer to the picture. End nodes remain
 available for props. Check the paper at the desk, the microphone during the
 report, the newspaper on the sofa and the wave in the cafe after edits.
+
+## Nina: a ready body with our clothes
+
+The body under the clothes of Nina is not made by us. It is "Body Female - Realistic" by Dan Ulrich from the
+Human Base Meshes of Blender Studio, version 1.4.1, license CC0 (author and license are written in the file itself):
+https://download.blender.org/demo/asset-bundles/human-base-meshes/
+
+- `ready_body.py` puts the body on our skeleton: arms and legs straight down, fingers together.
+- `nina_wear.py` cuts the cardigan, the skirt, the stockings and the shoes along this body and paints
+  `game/assets/people/nina_wear_*.png`. The head and the hair are the same as before.
+
+To build her again, unpack the bundle and run in this folder:
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender -b --python cast.py -- nina path/to/human_base_meshes_bundle.blend
+```

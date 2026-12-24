@@ -29,7 +29,7 @@ class Rig:
 
     def skin(self, o, names, weights):
         """Gives every point of the mesh to its bones, four at most."""
-        weights = np.array(weights); few = np.sort(weights, 1)[:, -4:-3] if weights.shape[1] > 4 else 0; weights = np.where(weights >= few, weights, 0); weights = np.where(weights < .02, 0, weights); weights /= weights.sum(1, keepdims=True)
+        weights = np.array(weights); place = np.argsort(np.argsort(-weights, 1), 1); weights = np.where(place < 4, weights, 0); weights = np.where(weights < .02, 0, weights); weights /= weights.sum(1, keepdims=True)
         for i, n in enumerate(names):
             g = o.vertex_groups.new(name=n)
             for v in np.nonzero(weights[:, i])[0]: g.add([int(v)], float(weights[v, i]), 'REPLACE')

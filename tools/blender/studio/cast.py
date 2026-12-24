@@ -16,6 +16,7 @@ sys.path.insert(0, str(HERE))
 import studio
 from rig import Rig, save, nod
 import limbs
+import nina_wear
 
 # Original body, face, neck pivot and model scale in the game.
 CAST = {
@@ -59,9 +60,7 @@ def load_parts(path):
 
 
 def torso(rig, actor):
-    body, head, y, z, scale = CAST[actor]
-    # The face over the joint of the neck.
-    lift = (y + .126, z + .012) if actor == 'host' else (y + .103, z + .008)
+    body, _, y, _, _ = CAST[actor]
     # The old set GLB contains the studio as well as the host.
     keep = {'neck','torso','shirt','tie','knot','lapel','collar','lav_mic'}
     for o in load_parts(body):
@@ -103,7 +102,16 @@ def torso(rig, actor):
             names += ['LegLeftHem','LegRightHem']
             weights = weights[:2] + [w*(1-behind) for w in weights[2:]] + [w*behind for w in weights[2:]]
         rig.skin(o, names, np.stack(weights, 1))
-    for o in load_parts(head):
+
+
+def head(rig, actor):
+    _, file, y, z, scale = CAST[actor]
+    # The face over the joint of the neck.
+    lift = (y + .126, z + .012) if actor == 'host' else (y + .103, z + .008)
+    if actor == 'nina':
+        # Her new shoulders are lower than the old ones: the head goes down to them.
+        lift = (lift[0] - nina_wear.LOWER_HEAD, lift[1])
+    for o in load_parts(file):
         if actor == 'reporter':
             o.data.materials[0] = material('reporter_head')
         o.scale *= scale
@@ -134,7 +142,8 @@ def preview_walk(rig):
     scene.frame_set(6)
 
 
-def build(actor):
+def build(actor, ready=None):
+    """ready: the file of Human Base Meshes, for Nina."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
     host = actor == 'host'
@@ -160,8 +169,12 @@ def build(actor):
             if not arm and not host:
                 bones[name+'Hem'] = (name,a,b)
     rig = Rig('Skeleton',bones)
-    torso(rig,actor)
-    limbs.limbs(rig, actor)
+    if actor == 'nina':
+        nina_wear.wear(rig, ready)
+    else:
+        torso(rig,actor)
+        limbs.limbs(rig, actor)
+    head(rig,actor)
     textures(actor)
     rig.o.data.display_type = 'STICK'
     rig.o.show_in_front = False
@@ -196,7 +209,8 @@ if __name__ == '__main__':
         save(GAME/'assets'/'crew'/f'{actor}.glb',
              [rig] + [o for o in rig.children if o.type == 'MESH'])
     else:
-        # Names after -- build only these actors.
-        names = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else CAST
-        for actor in names:
-            build(actor)
+        # Names after -- build only these actors. Nina needs the file with the ready body: see nina_wear.py.
+        args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+        ready = next((a for a in args if a.endswith('.blend')), None)
+        for actor in [a for a in args if a in CAST] or [a for a in CAST if a != 'nina' or ready]:
+            build(actor, ready)
