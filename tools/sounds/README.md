@@ -14,3 +14,6 @@ python studio_sounds.py ../../game/assets/sounds
 `cafe.ogg` is a loop too. It also makes `bell.ogg`, the bell over the door.
 
 `interface_sounds.py` makes the sounds of the buttons (press, release, the tick of a slider) in the same way.
+
+`home_sounds.py` makes the flat of the host: `home.ogg` (the evening air), `yard_morning.ogg`, `fridge.ogg`, `clock.ogg` and `drip.ogg` are loops,
+`switch.ogg`, `tv_button.ogg` and `bed.ogg` are heard once.
