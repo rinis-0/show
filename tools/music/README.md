@@ -33,3 +33,5 @@ python cafe_radio.py ../../game/assets/music
 
 `tv_tunes.py` composes what the TV set in the cafe plays: `tv_notes.ogg` under the paid notes of channel 86
 and `tv_fishing.ogg` for the programme about fishing. It is run in the same way, both are loops.
+
+`home_tape.py` composes the cassette in the flat of the host, a slow waltz. It is run in the same way, `home_tape.ogg` is a loop.
