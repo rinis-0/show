@@ -1,0 +1,481 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/retro_screen.gdshader" id="retro_screen_s"]
+[ext_resource type="Script" path="res://scripts/free_walk.gd" id="free_walk_s"]
+[ext_resource type="Script" path="res://scripts/retro_viewport.gd" id="retro_viewport_s"]
+[ext_resource type="PackedScene" path="res://scenes/channel86.tscn" id="channel86_p"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player_p"]
+[ext_resource type="AudioStream" path="res://assets/sounds/switch.ogg" id="switch_a"]
+[ext_resource type="AudioStream" path="res://assets/sounds/control_room.ogg" id="control_room_a"]
+[ext_resource type="Script" path="res://scripts/passage.gd" id="passage_s"]
+[ext_resource type="Script" path="res://scripts/lamp_switch.gd" id="lamp_switch_s"]
+[ext_resource type="Script" path="res://scripts/seat.gd" id="seat_s"]
+[ext_resource type="Script" path="res://scripts/tv_set.gd" id="tv_set_s"]
+[ext_resource type="Script" path="res://scripts/tv_program.gd" id="tv_program_s"]
+[ext_resource type="Script" path="res://scripts/remark.gd" id="remark_s"]
+[ext_resource type="PackedScene" path="res://scenes/interaction_ui.tscn" id="interaction_ui_p"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause_menu_p"]
+
+[sub_resource type="ShaderMaterial" id="ScreenMaterial"]
+shader = ExtResource("retro_screen_s")
+
+[sub_resource type="BoxShape3D" id="ToOfficeReach"]
+size = Vector3(0.16, 2.1, 0.92)
+
+[sub_resource type="BoxShape3D" id="ToCableReach"]
+size = Vector3(0.16, 2.1, 0.92)
+
+[sub_resource type="BoxShape3D" id="PanelReach"]
+size = Vector3(0.2, 0.24, 0.14)
+
+[sub_resource type="BoxShape3D" id="HallReach"]
+size = Vector3(0.2, 0.24, 0.14)
+
+[sub_resource type="BoxShape3D" id="DeskLampReach"]
+size = Vector3(0.3, 0.5, 0.34)
+
+[sub_resource type="BoxShape3D" id="GuardLampReach"]
+size = Vector3(0.26, 0.46, 0.34)
+
+[sub_resource type="BoxShape3D" id="OperatorReach"]
+size = Vector3(0.62, 0.5, 0.6)
+
+[sub_resource type="BoxShape3D" id="BenchLeftReach"]
+size = Vector3(0.5, 0.6, 0.5)
+
+[sub_resource type="BoxShape3D" id="BenchRightReach"]
+size = Vector3(0.5, 0.6, 0.5)
+
+[sub_resource type="QuadMesh" id="OnAirQuad"]
+size = Vector2(0.415, 0.325)
+
+[sub_resource type="BoxShape3D" id="MonitorsReach"]
+size = Vector3(0.62, 1, 0.2)
+
+[sub_resource type="BoxShape3D" id="RacksReach"]
+size = Vector3(1.6, 0.9, 0.16)
+
+[sub_resource type="BoxShape3D" id="HandsetReach"]
+size = Vector3(0.12, 0.36, 0.14)
+
+[sub_resource type="BoxShape3D" id="NotesReach"]
+size = Vector3(0.36, 0.22, 0.12)
+
+[sub_resource type="BoxShape3D" id="ScheduleReach"]
+size = Vector3(0.24, 0.26, 0.12)
+
+[sub_resource type="BoxShape3D" id="JournalReach"]
+size = Vector3(0.48, 0.12, 0.34)
+
+[sub_resource type="BoxShape3D" id="JacketReach"]
+size = Vector3(0.5, 0.42, 0.16)
+
+[sub_resource type="BoxShape3D" id="TapesReach"]
+size = Vector3(2.1, 1.9, 0.24)
+
+[sub_resource type="BoxShape3D" id="PlayerReach"]
+size = Vector3(0.5, 0.62, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxesReach"]
+size = Vector3(0.52, 0.5, 0.4)
+
+[sub_resource type="BoxShape3D" id="WindowReach"]
+size = Vector3(2, 0.95, 0.12)
+
+[sub_resource type="BoxShape3D" id="VisitorsReach"]
+size = Vector3(0.48, 0.12, 0.34)
+
+[sub_resource type="BoxShape3D" id="PortraitsReach"]
+size = Vector3(1.06, 0.6, 0.12)
+
+[sub_resource type="BoxShape3D" id="EmptyReach"]
+size = Vector3(0.48, 0.6, 0.12)
+
+[sub_resource type="BoxShape3D" id="PosterReach"]
+size = Vector3(0.12, 0.86, 0.62)
+
+[node name="Channel86Walk" type="Node"]
+script = ExtResource("free_walk_s")
+time = Vector2i(18, 20)
+
+[node name="Screen" type="SubViewportContainer" parent="."]
+texture_filter = 2
+material = SubResource("ScreenMaterial")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+stretch = true
+script = ExtResource("retro_viewport_s")
+
+[node name="World" type="SubViewport" parent="Screen"]
+handle_input_locally = false
+audio_listener_enable_3d = true
+positional_shadow_atlas_size = 2048
+render_target_update_mode = 4
+
+[node name="Place" parent="Screen/World" instance=ExtResource("channel86_p")]
+
+[node name="Player" parent="Screen/World" instance=ExtResource("player_p")]
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, 5.75, 0, 7.39)
+
+[node name="Click" type="AudioStreamPlayer3D" parent="Screen/World"]
+stream = ExtResource("switch_a")
+volume_db = -6.0
+unit_size = 2.0
+
+[node name="Entrances" type="Node3D" parent="Screen/World"]
+
+[node name="Seats" type="Node3D" parent="Screen/World"]
+
+[node name="Switches" type="Node3D" parent="Screen/World"]
+
+[node name="Objects" type="Node3D" parent="Screen/World"]
+
+[node name="Air" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("control_room_a")
+volume_db = -9.0
+autoplay = true
+
+[node name="Door" type="Marker3D" parent="Screen/World/Entrances"]
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, 5.75, 0, 7.39)
+
+[node name="Cable" type="Marker3D" parent="Screen/World/Entrances"]
+transform = Transform3D(0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, 0.34202, 0.75, 0, 7.35)
+
+[node name="ToOffice" type="Area3D" parent="Screen/World/Objects" node_paths=PackedStringArray("ui")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.34, 1.05, 7.39)
+monitoring = false
+script = ExtResource("passage_s")
+leads_to = "res://scenes/office_walk.tscn"
+arrive_at = "Archive"
+ui = NodePath("../../../../InteractionUI")
+prompt = "Вернуться в администрацию"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/ToOffice"]
+shape = SubResource("ToOfficeReach")
+
+[node name="ToCable" type="Area3D" parent="Screen/World/Objects" node_paths=PackedStringArray("ui")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.06, 1.05, 7.35)
+monitoring = false
+script = ExtResource("passage_s")
+leads_to = "res://scenes/cable_walk.tscn"
+arrive_at = "Door"
+ui = NodePath("../../../../InteractionUI")
+prompt = "Дальше: кабельная компания"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/ToCable"]
+shape = SubResource("ToCableReach")
+
+[node name="Panel" type="Area3D" parent="Screen/World/Switches" node_paths=PackedStringArray("room", "click")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.48, 1.25, 4.95)
+monitoring = false
+script = ExtResource("lamp_switch_s")
+room = NodePath("../../Place")
+group = "panel"
+click = NodePath("../../Click")
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Switches/Panel"]
+shape = SubResource("PanelReach")
+
+[node name="Hall" type="Area3D" parent="Screen/World/Switches" node_paths=PackedStringArray("room", "click")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.88, 1.25, 5.19)
+monitoring = false
+script = ExtResource("lamp_switch_s")
+room = NodePath("../../Place")
+group = "hall"
+click = NodePath("../../Click")
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Switches/Hall"]
+shape = SubResource("HallReach")
+
+[node name="DeskLamp" type="Area3D" parent="Screen/World/Switches" node_paths=PackedStringArray("room", "click")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.46, 1, 0.9)
+monitoring = false
+script = ExtResource("lamp_switch_s")
+room = NodePath("../../Place")
+group = "desk"
+on_prompt = "Включить лампу"
+off_prompt = "Выключить лампу"
+click = NodePath("../../Click")
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Switches/DeskLamp"]
+shape = SubResource("DeskLampReach")
+
+[node name="GuardLamp" type="Area3D" parent="Screen/World/Switches" node_paths=PackedStringArray("room", "click")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.72, 1, 6.97)
+monitoring = false
+script = ExtResource("lamp_switch_s")
+room = NodePath("../../Place")
+group = "hall"
+on_prompt = "Включить лампу"
+off_prompt = "Выключить лампу"
+click = NodePath("../../Click")
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Switches/GuardLamp"]
+shape = SubResource("GuardLampReach")
+
+[node name="Operator" type="Area3D" parent="Screen/World/Seats"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0.62, 1.95)
+monitoring = false
+script = ExtResource("seat_s")
+prompt = "Сесть за пульт"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Seats/Operator"]
+shape = SubResource("OperatorReach")
+
+[node name="Place" type="Marker3D" parent="Screen/World/Seats/Operator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.62, -0.09)
+
+[node name="Beside" type="Marker3D" parent="Screen/World/Seats/Operator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.95, -0.62, 0.3)
+
+[node name="BenchLeft" type="Area3D" parent="Screen/World/Seats"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.65, 0.55, 5.48)
+monitoring = false
+script = ExtResource("seat_s")
+prompt = "Сесть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Seats/BenchLeft"]
+shape = SubResource("BenchLeftReach")
+
+[node name="Place" type="Marker3D" parent="Screen/World/Seats/BenchLeft"]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, -0.55, 0.07)
+
+[node name="Beside" type="Marker3D" parent="Screen/World/Seats/BenchLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.55, 0.67)
+
+[node name="BenchRight" type="Area3D" parent="Screen/World/Seats"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.17, 0.55, 5.48)
+monitoring = false
+script = ExtResource("seat_s")
+prompt = "Сесть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Seats/BenchRight"]
+shape = SubResource("BenchRightReach")
+
+[node name="Place" type="Marker3D" parent="Screen/World/Seats/BenchRight"]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, -0.55, 0.07)
+
+[node name="Beside" type="Marker3D" parent="Screen/World/Seats/BenchRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.55, 0.67)
+
+[node name="OnAir" type="Node3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.84, 1.39, 0.645)
+script = ExtResource("tv_set_s")
+brightness = 0.3
+
+[node name="Picture" type="SubViewport" parent="Screen/World/OnAir"]
+size = Vector2i(400, 320)
+size_2d_override = Vector2i(200, 160)
+size_2d_override_stretch = true
+render_target_update_mode = 4
+
+[node name="Program" type="Control" parent="Screen/World/OnAir/Picture"]
+script = ExtResource("tv_program_s")
+text_file = "res://dialogue/channel86_tv.json"
+
+[node name="Screen" type="MeshInstance3D" parent="Screen/World/OnAir"]
+cast_shadow = 0
+mesh = SubResource("OnAirQuad")
+
+[node name="Light" type="OmniLight3D" parent="Screen/World/OnAir"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0.35)
+light_specular = 0.4
+omni_range = 4.0
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="Screen/World/OnAir"]
+volume_db = -10.0
+unit_size = 2.0
+max_db = 0.0
+bus = &"Music"
+
+[node name="Monitors" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.84, 0.62, 0.62)
+monitoring = false
+script = ExtResource("remark_s")
+text_file = "res://dialogue/channel86_remarks.json"
+key = "monitors"
+prompt = "Смотреть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Monitors"]
+shape = SubResource("MonitorsReach")
+
+[node name="Racks" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.35, 1.62, 0.62)
+monitoring = false
+script = ExtResource("remark_s")
+text_file = "res://dialogue/channel86_remarks.json"
+key = "racks"
+prompt = "Осмотреть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Racks"]
+shape = SubResource("RacksReach")
+
+[node name="Handset" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.72, 1.1, 0.7)
+monitoring = false
+script = ExtResource("remark_s")
+text_file = "res://dialogue/channel86_remarks.json"
+key = "handset"
+prompt = "Снять трубку"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Handset"]
+shape = SubResource("HandsetReach")
+
+[node name="Notes" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.5, 0.9, 0.7)
+monitoring = false
+script = ExtResource("remark_s")
+text_file = "res://dialogue/channel86_remarks.json"
+key = "notes"
+prompt = "Прочитать записку"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Notes"]
+shape = SubResource("NotesReach")
+
+[node name="Schedule" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.83, 0.92, 0.7)
+monitoring = false
+script = ExtResource("remark_s")
+text_file = "res://dialogue/channel86_remarks.json"
+key = "schedule"
+prompt = "Прочитать сетку"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Schedule"]
+shape = SubResource("ScheduleReach")
+
+[node name="Journal" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.24, 0.78, 1.18)
+monitoring = false
+script = ExtResource("remark_s")
+text_file = "res://dialogue/channel86_remarks.json"
+key = "journal"
+prompt = "Открыть журнал"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Journal"]
+shape = SubResource("JournalReach")
+
+[node name="Jacket" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.56, 0.93, 2.24)
+monitoring = false
+script = ExtResource("remark_s")
+text_file = "res://dialogue/channel86_remarks.json"
+key = "jacket"
+prompt = "Осмотреть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Jacket"]
+shape = SubResource("JacketReach")
+
+[node name="Tapes" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.1, 1.2, 0.4)
+monitoring = false
+script = ExtResource("remark_s")
+text_file = "res://dialogue/channel86_remarks.json"
+key = "tapes"
+prompt = "Осмотреть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Tapes"]
+shape = SubResource("TapesReach")
+
+[node name="Player" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.1, 1, 3.3)
+monitoring = false
+script = ExtResource("remark_s")
+text_file = "res://dialogue/channel86_remarks.json"
+key = "player"
+prompt = "Осмотреть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Player"]
+shape = SubResource("PlayerReach")
+
+[node name="Boxes" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.36, 0.24, 2.95)
+monitoring = false
+script = ExtResource("remark_s")
+text_file = "res://dialogue/channel86_remarks.json"
+key = "boxes"
+prompt = "Осмотреть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Boxes"]
+shape = SubResource("BoxesReach")
+
+[node name="Window" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.3, 1.52, 5.18)
+monitoring = false
+script = ExtResource("remark_s")
+text_file = "res://dialogue/channel86_remarks.json"
+key = "window"
+prompt = "Посмотреть через стекло"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Window"]
+shape = SubResource("WindowReach")
+
+[node name="Visitors" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.3, 0.8, 7.05)
+monitoring = false
+script = ExtResource("remark_s")
+text_file = "res://dialogue/channel86_remarks.json"
+key = "visitors"
+prompt = "Прочитать"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Visitors"]
+shape = SubResource("VisitorsReach")
+
+[node name="Portraits" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.85, 1.62, 8.34)
+monitoring = false
+script = ExtResource("remark_s")
+text_file = "res://dialogue/channel86_remarks.json"
+key = "portraits"
+prompt = "Осмотреть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Portraits"]
+shape = SubResource("PortraitsReach")
+
+[node name="Empty" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.75, 1.62, 8.34)
+monitoring = false
+script = ExtResource("remark_s")
+text_file = "res://dialogue/channel86_remarks.json"
+key = "empty"
+prompt = "Осмотреть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Empty"]
+shape = SubResource("EmptyReach")
+
+[node name="Poster" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.06, 1.65, 5.95)
+monitoring = false
+script = ExtResource("remark_s")
+text_file = "res://dialogue/channel86_remarks.json"
+key = "poster"
+prompt = "Прочитать"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Poster"]
+shape = SubResource("PosterReach")
+
+[node name="InteractionUI" parent="." instance=ExtResource("interaction_ui_p")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("pause_menu_p")]
+
+[connection signal="interacted" from="Screen/World/Objects/ToOffice" to="Screen/World/Player" method="set_can_move" binds= [false]]
+[connection signal="interacted" from="Screen/World/Objects/ToCable" to="Screen/World/Player" method="set_can_move" binds= [false]]
+[connection signal="remark_requested" from="Screen/World/Objects/Monitors" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Racks" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Handset" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Notes" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Schedule" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Journal" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Jacket" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Tapes" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Player" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Boxes" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Window" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Visitors" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Portraits" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Empty" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Poster" to="InteractionUI" method="show_remark"]
+[connection signal="stand_requested" from="Screen/World/Player" to="." method="_on_player_stand_requested"]
+[connection signal="target_changed" from="Screen/World/Player" to="InteractionUI" method="show_prompt"]
+[connection signal="reading_started" from="InteractionUI" to="Screen/World/Player" method="set_can_move" binds= [false]]
+[connection signal="reading_finished" from="InteractionUI" to="Screen/World/Player" method="set_can_move" binds= [true]]
