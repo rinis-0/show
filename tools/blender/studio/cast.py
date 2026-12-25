@@ -1,4 +1,4 @@
-"""Build the four walking actors in Blender. Godot drives the bones with moving targets."""
+"""Build the walking actors in Blender. Godot drives the bones with moving targets."""
 import re
 import sys
 from pathlib import Path
@@ -8,6 +8,7 @@ import bpy
 import bmesh
 import numpy as np
 from mathutils import Matrix, Vector, Quaternion
+from mathutils.bvhtree import BVHTree
 
 HERE = Path(__file__).resolve().parent
 GAME = HERE.parents[2] / "game"
@@ -16,7 +17,13 @@ sys.path.insert(0, str(HERE))
 import studio
 from rig import Rig, save, nod
 import limbs
+import man_head
 import nina_wear
+import old_man_head
+import old_man_wear
+import tape_editor_head
+import tape_editor_wear
+from ready_body import MAN, Bust, bust
 
 # Original body, face, neck pivot and model scale in the game.
 CAST = {
@@ -25,6 +32,11 @@ CAST = {
     "nina": ("people/nina_body", "people/nina_head", .05, -.002, 1.06),
     "waitress": ("people/waitress_body", "people/waitress_head", .056, -.002, 1.06),
 }
+# Men with a ready body: clothes, head and the joint of the neck.
+MEN = {"tape_editor": (tape_editor_wear, tape_editor_head, .030, -.020),
+       "old_man": (old_man_wear, old_man_head, .030, -.020)}
+# These need the file with the ready bodies.
+READY = {"nina", *MEN}
 
 
 def fade(x):
@@ -59,11 +71,20 @@ def load_parts(path):
     return list(bpy.context.selected_objects)
 
 
+# The places are measured on the ready body of a woman, a little higher because her head is higher.
+LERA_BUST = Bust(side=.088, height=-.200, reach=.147, wide=.080, rise=.135, falls=.105, stretch=.200, soft=.014, slope=.75)
+
+
 def torso(rig, actor):
     body, _, y, _, _ = CAST[actor]
     # The old set GLB contains the studio as well as the host.
     keep = {'neck','torso','shirt','tie','knot','lapel','collar','lav_mic'}
-    for o in load_parts(body):
+    parts = load_parts(body)
+    coat = None
+    if actor == 'reporter':
+        m = next(o for o in parts if o.name == 'coat')
+        coat = BVHTree.FromPolygons([m.matrix_world @ v.co for v in m.data.vertices], [f.vertices[:] for f in m.data.polygons])
+    for o in parts:
         if actor == 'host' and o.name.split('.')[0] not in keep:
             bpy.data.objects.remove(o, do_unlink=True)
             continue
@@ -79,9 +100,23 @@ def torso(rig, actor):
                 x, back, h = v.co
                 if o.name == 'apron':
                     v.co.y -= .012
+        if coat and o.name != 'neck':
+            # More points over the chest, or it would have corners.
+            for longest in (.030, .016, .011):
+                near = [e for e in bm.edges if e.calc_length() > longest and all(-.38 < v.co.z < -.04 and v.co.y < -.02 for v in e.verts)]
+                bmesh.ops.subdivide_edges(bm, edges=near, cuts=1, use_grid_fill=True)
+            bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
         bm.to_mesh(o.data)
         bm.free()
         o.data.shade_smooth()
+        if actor == 'reporter' and o.name != 'neck':
+            # Her coat is made to measure: it follows the chest and the waist.
+            p = studio.points_of(o)
+            # The lapels move together with the coat under them.
+            hits = [coat.ray_cast(Vector((x, -1, h)), Vector((0, 1, 0)))[0] for x, h, _ in p]
+            p[:, 2] += bust(p, LERA_BUST, np.array([-hit.y if hit else d for hit, d in zip(hits, p[:, 2])]))
+            p[:, [0, 2]] *= 1 - .13 * np.exp(-((p[:, 1:2] + .395) / .085) ** 2)
+            o.data.vertices.foreach_set('co', studio.to_blender(p).astype(np.float32).ravel())
         x, h, depth = studio.points_of(o).T
         chest = fade((h + .56) / .4)
         # A jacket only gives way to the thighs, a skirt and a coat go with them.
@@ -118,7 +153,20 @@ def head(rig, actor):
         o.location += Vector((0, -lift[1], lift[0]))
         studio.only(o)
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        if actor == 'nina' and not o.name.startswith('face'):
+            for v in o.data.vertices:
+                v.co.z += nina_wear.SHORTER_HAIR * float(np.clip((.02 - v.co.z) / .15, 0, 1))
         rig.skin(o, ['Head'], np.ones((len(o.data.vertices), 1)))
+
+
+def sizes(actor):
+    """The hips and the neck, then the arms and the legs: to the side, the upper joint, two lengths."""
+    if actor in MEN:
+        s = MAN
+        return s.hip_y, MEN[actor][2:], (s.arm_x, s.arm_top, s.arm_top - s.elbow_y, s.elbow_y - s.wrist_y), (s.leg_x, s.hip_y, s.hip_y - s.knee_y, s.knee_y - s.ankle_y)
+    if actor == 'host':
+        return -.64, CAST[actor][2:4], (.2, -.165, .3, .27), (.092, -.64, .422, .422)
+    return -.6, CAST[actor][2:4], (.166, -.094, .27, .25), (.078, -.6, .372, .372)
 
 
 def preview_walk(rig):
@@ -143,22 +191,18 @@ def preview_walk(rig):
 
 
 def build(actor, ready=None):
-    """ready: the file of Human Base Meshes, for Nina."""
+    """ready: the file of Human Base Meshes, for the actors from READY."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
-    host = actor == 'host'
-    hip = -.64 if host else -.6
-    y,z = CAST[actor][2:4]
+    trousers = actor == 'host' or actor in MEN
+    hip, (y, z), arms, legs = sizes(actor)
     bones = {'Hips': (None,(0,hip,0),(0,-.4,0)),
              'Spine': ('Hips',(0,-.4,0),(0,0,0)),
              'Head': ('Spine',(0,y,z),(0,y+.2,z))}
     for side, sign in [('Left',-1),('Right',1)]:
         for part in ('Arm','Leg'):
             arm = part=='Arm'
-            if arm:
-                x, top, upper, lower = (.2,-.165,.3,.27) if host else (.166,-.094,.27,.25)
-            else:
-                x, top, upper, lower = (.092,hip,.422,.422) if host else (.078,hip,.372,.372)
+            x, top, upper, lower = arms if arm else legs
             a = np.array([x*sign,top,0])
             b = a - (0,upper,0)
             c = b - (0,lower,0)
@@ -166,15 +210,19 @@ def build(actor, ready=None):
             bones[name] = ('Spine' if arm else 'Hips',a,b)
             bones[name+'Bend'] = (name,b,c)
             bones[name+'End'] = (name+'Bend',c,c+((0,-.14,0) if arm else (0,-.04,.14)))
-            if not arm and not host:
+            if not arm and not trousers:
                 bones[name+'Hem'] = (name,a,b)
     rig = Rig('Skeleton',bones)
     if actor == 'nina':
         nina_wear.wear(rig, ready)
+    elif actor in MEN:
+        MEN[actor][0].wear(rig, ready)
+        man_head.put_on(rig, actor, ready, MAN, MEN[actor][1])
     else:
         torso(rig,actor)
         limbs.limbs(rig, actor)
-    head(rig,actor)
+    if actor not in MEN:
+        head(rig,actor)
     textures(actor)
     rig.o.data.display_type = 'STICK'
     rig.o.show_in_front = False
@@ -199,7 +247,7 @@ if __name__ == '__main__':
     if bpy.data.filepath:
         # Temporary session for exporting edits. Never save over the animation.
         actor = Path(bpy.data.filepath).stem
-        if actor not in CAST:
+        if actor not in CAST and actor not in MEN:
             raise ValueError("Expected a walking actor")
         rig = next(o for o in bpy.context.scene.objects if o.type == 'ARMATURE')
         rig.animation_data_clear()
@@ -209,8 +257,9 @@ if __name__ == '__main__':
         save(GAME/'assets'/'crew'/f'{actor}.glb',
              [rig] + [o for o in rig.children if o.type == 'MESH'])
     else:
-        # Names after -- build only these actors. Nina needs the file with the ready body: see nina_wear.py.
+        # Names after -- build only these actors. Those from READY need the file with the ready bodies.
         args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
         ready = next((a for a in args if a.endswith('.blend')), None)
-        for actor in [a for a in args if a in CAST] or [a for a in CAST if a != 'nina' or ready]:
+        everybody = [*CAST, *MEN]
+        for actor in [a for a in args if a in everybody] or [a for a in everybody if a not in READY or ready]:
             build(actor, ready)

@@ -1,6 +1,6 @@
 # Movements of people
 
-`game/assets/motion/women.json` (Lera, Nina, the waitress) and `host.json` are made from the Universal Animation Library (Standard) by Quaternius,
+`game/assets/motion/women.json` (Lera, Nina, the waitress), `men.json` (the tape editor, the old man) and `host.json` are made from the Universal Animation Library (Standard) by Quaternius,
 license CC0: https://quaternius.com/packs/universalanimationlibrary.html
 
 To make it again, download the library, take `Godot/AnimationLibrary_Godot_Standard.glb` from it and run
