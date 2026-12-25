@@ -8,6 +8,7 @@ import bpy
 import bmesh
 import numpy as np
 from mathutils import Matrix, Vector, Quaternion
+from mathutils.bvhtree import BVHTree
 
 HERE = Path(__file__).resolve().parent
 GAME = HERE.parents[2] / "game"
@@ -22,7 +23,7 @@ import old_man_head
 import old_man_wear
 import tape_editor_head
 import tape_editor_wear
-from ready_body import MAN
+from ready_body import MAN, Bust, bust
 
 # Original body, face, neck pivot and model scale in the game.
 CAST = {
@@ -70,11 +71,20 @@ def load_parts(path):
     return list(bpy.context.selected_objects)
 
 
+# The places are measured on the ready body of a woman, a little higher because her head is higher.
+LERA_BUST = Bust(side=.088, height=-.200, reach=.147, wide=.080, rise=.135, falls=.105, stretch=.200, soft=.014, slope=.75)
+
+
 def torso(rig, actor):
     body, _, y, _, _ = CAST[actor]
     # The old set GLB contains the studio as well as the host.
     keep = {'neck','torso','shirt','tie','knot','lapel','collar','lav_mic'}
-    for o in load_parts(body):
+    parts = load_parts(body)
+    coat = None
+    if actor == 'reporter':
+        m = next(o for o in parts if o.name == 'coat')
+        coat = BVHTree.FromPolygons([m.matrix_world @ v.co for v in m.data.vertices], [f.vertices[:] for f in m.data.polygons])
+    for o in parts:
         if actor == 'host' and o.name.split('.')[0] not in keep:
             bpy.data.objects.remove(o, do_unlink=True)
             continue
@@ -90,9 +100,23 @@ def torso(rig, actor):
                 x, back, h = v.co
                 if o.name == 'apron':
                     v.co.y -= .012
+        if coat and o.name != 'neck':
+            # More points over the chest, or it would have corners.
+            for longest in (.030, .016, .011):
+                near = [e for e in bm.edges if e.calc_length() > longest and all(-.38 < v.co.z < -.04 and v.co.y < -.02 for v in e.verts)]
+                bmesh.ops.subdivide_edges(bm, edges=near, cuts=1, use_grid_fill=True)
+            bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
         bm.to_mesh(o.data)
         bm.free()
         o.data.shade_smooth()
+        if actor == 'reporter' and o.name != 'neck':
+            # Her coat is made to measure: it follows the chest and the waist.
+            p = studio.points_of(o)
+            # The lapels move together with the coat under them.
+            hits = [coat.ray_cast(Vector((x, -1, h)), Vector((0, 1, 0)))[0] for x, h, _ in p]
+            p[:, 2] += bust(p, LERA_BUST, np.array([-hit.y if hit else d for hit, d in zip(hits, p[:, 2])]))
+            p[:, [0, 2]] *= 1 - .13 * np.exp(-((p[:, 1:2] + .395) / .085) ** 2)
+            o.data.vertices.foreach_set('co', studio.to_blender(p).astype(np.float32).ravel())
         x, h, depth = studio.points_of(o).T
         chest = fade((h + .56) / .4)
         # A jacket only gives way to the thighs, a skirt and a coat go with them.

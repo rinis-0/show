@@ -16,9 +16,10 @@ from wear import Clothes, light, paint, paint_hand, skin_hand, skin_leg, skin_sh
 
 HEM, CUFF, SKIRT_TOP, SKIRT_HEM = -.605, -.572, -.42, -.955
 # Triangles of the light meshes.
-UPPER, HAND, LEG = 2300, 560, 520
+UPPER, HAND, LEG = 3000, 560, 520
 # How much lower the head sits than on the other bodies, and how much wider the neck of the model is made.
 LOWER_HEAD, WIDE_NECK = .057, 1.15
+BUST = body.Bust(side=.066, height=-.232, reach=.181, wide=.066, rise=.100, falls=.070, stretch=.130)
 # How much shorter the hair is under the jaw, so that it still lies on the shoulders.
 SHORTER_HAIR = .015
 
@@ -33,8 +34,8 @@ def opening(p):
 
 
 def neckline(p):
-    """Below zero is the skin over the top. It goes close under the collar bones: a deep one makes the neck look long."""
-    return -.094 + 5.0 * p[..., 0] ** 2 - p[..., 1]
+    """Below zero is the skin over the top. A soft V for the evening, down to the chest."""
+    return -.207 + 1.25 * np.sqrt(p[..., 0] ** 2 + .0004) - p[..., 1]
 
 
 class Dress(Clothes):
@@ -55,10 +56,13 @@ class Dress(Clothes):
         angle, far = np.arctan2(p[:, 0], p[:, 2]), np.hypot(p[:, 0], p[:, 2])
         hang = np.maximum(self.drape.at(angle, y), np.where(y < SKIRT_TOP, self.skirt_drape.at(angle, y) + .012, 0))
         hang -= .008 * (1 - cloth)
+        # The waist: the cloth comes back to the body under the chest.
+        hang *= 1 - np.exp(-((y + .395) / .070) ** 2) * (.15 * ramp(np.cos(angle), .0, .8) + .07 * np.abs(np.sin(angle)))
         k = ramp(-y, .11, .20) * (1 - ramp(sleeve, .15, .7))
         wide = far * (1 - k) + np.maximum(hang, far * .9) * k
         p[:, [0, 2]] *= (wide / np.maximum(far, 1e-6))[:, None]
         p = body.smooth(p, self.pairs, 4, ramp(-y, .12, .2) * cloth)
+        p[:, 2] += body.bust(p, BUST) * (1 - sleeve)
         # The knitted cuff is a little wider than the wrist.
         cuff = ramp(-y, .53, .555) * (sleeve > .5)
         p += n * (.004 * cuff)[:, None]
