@@ -18,7 +18,9 @@ HEM, CUFF, SKIRT_TOP, SKIRT_HEM = -.605, -.572, -.42, -.955
 # Triangles of the light meshes.
 UPPER, HAND, LEG = 2300, 560, 520
 # How much lower the head sits than on the other bodies, and how much wider the neck of the model is made.
-LOWER_HEAD, WIDE_NECK = .042, 1.12
+LOWER_HEAD, WIDE_NECK = .057, 1.15
+# How much shorter the hair is under the jaw, so that it still lies on the shoulders.
+SHORTER_HAIR = .015
 
 
 def opening(p):
@@ -31,8 +33,8 @@ def opening(p):
 
 
 def neckline(p):
-    """Below zero is the skin over the top."""
-    return -.128 + 6.0 * p[..., 0] ** 2 - p[..., 1]
+    """Below zero is the skin over the top. It goes close under the collar bones: a deep one makes the neck look long."""
+    return -.094 + 5.0 * p[..., 0] ** 2 - p[..., 1]
 
 
 class Dress(Clothes):
@@ -284,7 +286,7 @@ def paint_upper(at, normal, open_, relief, arm):
     pit = np.exp(-(x / .012) ** 2 - ((y + .050) / .013) ** 2)
     cords = np.exp(-((side - .020 - .28 * np.maximum(y + .045, 0)) / .007) ** 2) * ramp(y, -.05, -.01)
     front_neck = ramp(d, -.01, .02)
-    bare = bare * (1 + front_neck * (-.13 * hollow + .09 * ridge - .07 * pit + .05 * cords) - .22 * ramp(y, .01, .055))[..., None]
+    bare = bare * (1 + front_neck * (-.24 * hollow + .13 * ridge - .11 * pit + .06 * cords) - .34 * ramp(y, -.040, .015))[..., None]
     bare = mix(bare, color(170, 128, 116), .25 * front_neck * ramp(-y, .06, .12))
     bare = bare * (1 - .38 * np.clip(1 - hem * -1 / .012, 0, 1) * (hem < 0))[..., None]
     inner = np.where((hem > 0)[..., None] & (d > 0)[..., None], jersey, bare)

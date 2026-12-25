@@ -129,6 +129,9 @@ def head(rig, actor):
         o.location += Vector((0, -lift[1], lift[0]))
         studio.only(o)
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        if actor == 'nina' and not o.name.startswith('face'):
+            for v in o.data.vertices:
+                v.co.z += nina_wear.SHORTER_HAIR * float(np.clip((.02 - v.co.z) / .15, 0, 1))
         rig.skin(o, ['Head'], np.ones((len(o.data.vertices), 1)))
 
 
