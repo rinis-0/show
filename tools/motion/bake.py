@@ -23,6 +23,8 @@ ANKLE = .08
 BODIES = {
     'women': {'arm': .52, 'leg': .744, 'stance': .085, 'hands': (.05, .055), 'swing': .85, 'feet': .052, 'step': 1, 'lift': 0,
               'toes': 9, 'sway': (.8, 1.3, 1.4), 'desk': False},
+    'men': {'arm': .565, 'leg': .84, 'stance': .1, 'hands': (.045, .07), 'swing': .7, 'feet': .062, 'step': .95, 'lift': .008,
+            'toes': 11, 'sway': (.6, .9, .6), 'desk': False},
     'host': {'arm': .57, 'leg': .844, 'stance': .115, 'hands': (.05, .085), 'swing': .7, 'feet': .078, 'step': .9, 'lift': .012,
              'toes': 12, 'sway': (.6, .9, .6), 'desk': True},
 }
