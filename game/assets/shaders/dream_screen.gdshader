@@ -14,6 +14,8 @@ uniform float saturation : hint_range(0.0, 1.0) = 0.62;
 uniform vec3 tint : source_color = vec3(0.90, 0.95, 1.0);
 uniform float vignette : hint_range(0.0, 1.0) = 0.42;
 
+#include "stress_screen.gdshaderinc"
+
 const int TAPS = 16;
 
 void fragment() {
@@ -37,6 +39,7 @@ void fragment() {
 	vec3 color = mix(soft, max(soft, texture(TEXTURE, at + shift).rgb), ghost);
 	color = 1.0 - (1.0 - color) * (1.0 - wide / float(TAPS) * glow);
 	color = mix(vec3(dot(color, vec3(0.333))), color, saturation) * tint;
+	color = tired_eyes(color, UV, TIME);
 	color *= 1.0 - vignette * smoothstep(0.35, 1.9, dot(centered, centered));
 	COLOR = vec4(color * 0.94 + vec3(0.022, 0.024, 0.036), 1.0);
 }

@@ -18,6 +18,7 @@
 
 [sub_resource type="ShaderMaterial" id="sheet"]
 shader = ExtResource("surface")
+shader_parameter/wear = 0.0
 shader_parameter/albedo_tex = ExtResource("tex_host_sheet")
 
 [sub_resource type="BoxMesh" id="SheetMesh"]

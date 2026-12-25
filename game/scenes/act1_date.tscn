@@ -37,6 +37,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/napkin.png" id="tex_napkin"]
 [ext_resource type="Texture2D" path="res://assets/textures/metal_dark.png" id="tex_metal_dark"]
 [ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="tex_paper"]
+[ext_resource type="Script" path="res://scripts/gloom.gd" id="gloom"]
 
 [sub_resource type="ShaderMaterial" id="ScreenMaterial"]
 shader = ExtResource("screen")
@@ -964,6 +965,14 @@ vertical_alignment = 1
 [node name="TalkUI" parent="." instance=ExtResource("talk_ui")]
 
 [node name="InteractionUI" parent="." instance=ExtResource("interaction_ui")]
+
+[node name="Gloom" type="Node" parent="." node_paths=PackedStringArray("environment", "lights", "evening")]
+script = ExtResource("gloom")
+environment = NodePath("../Screen/World/Cafe/Environment")
+tint = Color(1.02, 0.98, 0.94, 1)
+lights = [NodePath("../Screen/World/Cafe/Bounce/Bounce1"), NodePath("../Screen/World/Cafe/Bounce/Bounce2"), NodePath("../Screen/World/Cafe/Bounce/Bounce3"), NodePath("../Screen/World/Cafe/BackHall/HallLight")]
+lights_left = [1.0, 0.55, 0.28, 0.12]
+evening = NodePath("../Screen/World/Evening")
 
 [node name="PauseMenu" parent="." instance=ExtResource("pause_menu")]
 

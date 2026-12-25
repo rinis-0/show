@@ -38,9 +38,15 @@ const OTHER_PICTURES := {
 @export var glints: Node3D
 @export var glass: Material
 
+## How much damp and cracks a material takes under stress. The others take all of it.
+const WEAR := {"prints": 0.4, "prints_lit": 0.2, "cabinet": 0.5, "gloss": 0.35, "matte": 0.45, "newspaper": 0.2, "punched": 0.4}
+
 var _materials: Array[ShaderMaterial] = []
 var _glint_energy := {}
 var _changes := {}
+## Group: its strength now, and how much of it the stress of the host leaves, see Gloom.
+var _levels := {}
+var _left := {}
 
 
 func _ready() -> void:
@@ -56,6 +62,13 @@ func _ready() -> void:
 			part.set_surface_override_material(surface, glass if material_name == "glass" else _paint(material_name, pictures))
 	for group: String in FULL:
 		_set_level(lamps.get(group, 0.0), group)
+
+
+## The lamps get weaker, but the switches go on working. Group: what is left of its light.
+func weaken(left: Dictionary) -> void:
+	_left = left
+	for group: String in _levels:
+		_set_level(_levels[group], group)
 
 
 func is_lit(group: String) -> bool:
@@ -83,6 +96,7 @@ func _paint(material_name: String, pictures: Dictionary) -> ShaderMaterial:
 	var shine: Vector2 = SHINE.get(material_name, Vector2(0.95, 0.1))
 	material.set_shader_parameter("roughness", shine.x)
 	material.set_shader_parameter("specular", shine.y)
+	material.set_shader_parameter("wear", WEAR.get(material_name, 1.0))
 	if material_name == "prints_lit":
 		material.set_shader_parameter("glow", 0.55)
 	_materials.append(material)
@@ -90,6 +104,8 @@ func _paint(material_name: String, pictures: Dictionary) -> ShaderMaterial:
 
 
 func _set_level(level: float, group: String) -> void:
+	_levels[group] = level
+	level *= _left.get(group, 1.0)
 	for material in _materials:
 		var shade: Array = SHADES.get(material.resource_name, ["", 0.0])
 		if shade[0] == group:

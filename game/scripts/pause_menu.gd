@@ -7,6 +7,9 @@ signal skip_requested
 
 ## The menu comes and goes softly, but it works from the first moment.
 const FADE := 0.1
+## How dark the game is behind the menu, and while the look of the place is being tested.
+const SHADE := 0.55
+const SHADE_TEST := 0.0
 const SETTINGS_FILE := "user://settings.cfg"
 
 ## There is something to skip.
@@ -21,6 +24,8 @@ var _is_open := false
 
 @onready var _feel: SoftPress = $SoftPress
 @onready var _view: Control = $View
+@onready var _shade: ColorRect = $View/Shade
+@onready var _stress: HSlider = $View/Center/Panel/Content/Stress/Slider
 @onready var _skip: Button = $View/Center/Panel/Content/Skip
 @onready var _resume: Button = $View/Center/Panel/Content/Resume
 ## Audio bus: its slider.
@@ -41,6 +46,7 @@ func _ready() -> void:
 		_set_volume(slider.value, bus)
 		slider.value_changed.connect(_set_volume.bind(bus))
 		slider.value_changed.connect(_feel.tick.unbind(1))
+	_set_up_stress()
 	for button: Button in [_resume, _skip, $View/Center/Panel/Content/Quit]:
 		_feel.wire(button)
 	_skip.visible = can_skip
@@ -64,6 +70,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _open() -> void:
 	_is_open = true
+	_shade.color.a = SHADE
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_fade(1.0)
@@ -106,6 +113,26 @@ func _set_volume(value: float, bus: String) -> void:
 	AudioServer.set_bus_volume_db(index, linear_to_db(value))
 	AudioServer.set_bus_mute(index, value <= 0.0)
 	_sliders[bus].get_parent().get_node("Value").text = "%d%%" % roundi(value * 100)
+
+
+## Only while the game is being made: the player must never see the stress as a number.
+func _set_up_stress() -> void:
+	_stress.get_parent().visible = OS.is_debug_build()
+	_stress.value = Gloom.stress
+	_show_stress(_stress.value)
+	_stress.value_changed.connect(_on_stress_changed)
+
+
+func _on_stress_changed(value: float) -> void:
+	Gloom.stress = roundi(value)
+	_show_stress(value)
+	_feel.tick()
+	# The place has to be seen while it changes.
+	create_tween().tween_property(_shade, "color:a", SHADE_TEST, 0.2)
+
+
+func _show_stress(value: float) -> void:
+	_stress.get_parent().get_node("Value").text = "%d из %d" % [roundi(value), Gloom.WORST]
 
 
 func _save() -> void:

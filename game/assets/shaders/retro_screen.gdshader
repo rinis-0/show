@@ -10,6 +10,8 @@ uniform float grain : hint_range(0.0, 0.1) = 0.014;
 // How far the glow goes, in parts of the height of the picture.
 uniform float glow_size = 0.009;
 
+#include "stress_screen.gdshaderinc"
+
 float hash(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
 	q += dot(q, q.yzx + 33.33);
@@ -60,6 +62,7 @@ void fragment() {
 	color = 1.0 - (1.0 - color) * (1.0 - bright / total * glow);
 
 	color = mix(vec3(dot(color, vec3(0.333))), color, saturation);
+	color = tired_eyes(color, UV, TIME);
 	vec2 centered = UV * 2.0 - 1.0;
 	color *= 1.0 - vignette * max(dot(centered, centered) - 0.5, 0.0);
 	color = color * 0.96 + vec3(0.016, 0.016, 0.026);

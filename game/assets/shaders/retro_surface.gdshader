@@ -11,6 +11,7 @@ uniform float specular : hint_range(0.0, 1.0) = 0.15;
 uniform float world_tiles = 0.0;
 
 #include "corner_shadow.gdshaderinc"
+#include "stress.gdshaderinc"
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -33,6 +34,8 @@ vec2 pick_uv(vec2 mesh_uv) {
 
 void fragment() {
 	vec3 color = texture(albedo_tex, pick_uv(UV)).rgb;
+	// A lamp stays clean.
+	color = max(emission_color.r, emission_color.b) > 0.3 ? color : spoil(color, world_pos, world_normal);
 	ALBEDO = color * corner_shadow(world_pos, world_normal);
 	EMISSION = color * emission_color;
 	ROUGHNESS = roughness;

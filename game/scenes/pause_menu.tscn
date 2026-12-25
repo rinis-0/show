@@ -116,6 +116,27 @@ custom_minimum_size = Vector2(58, 0)
 layout_mode = 2
 horizontal_alignment = 2
 
+[node name="Stress" type="HBoxContainer" parent="View/Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Name" type="Label" parent="View/Center/Panel/Content/Stress"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Стресс (тест)"
+
+[node name="Slider" type="HSlider" parent="View/Center/Panel/Content/Stress"]
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+min_value = 1.0
+max_value = 4.0
+value = 1.0
+
+[node name="Value" type="Label" parent="View/Center/Panel/Content/Stress"]
+custom_minimum_size = Vector2(58, 0)
+layout_mode = 2
+horizontal_alignment = 2
+
 [node name="Resume" type="Button" parent="View/Center/Panel/Content"]
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2

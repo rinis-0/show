@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://scripts/seat.gd" id="seat_s"]
 [ext_resource type="PackedScene" path="res://scenes/interaction_ui.tscn" id="interaction_ui_p"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause_menu_p"]
+[ext_resource type="Script" path="res://scripts/gloom.gd" id="gloom"]
+[ext_resource type="PackedScene" path="res://scenes/dream_guests.tscn" id="guests"]
 
 [sub_resource type="ShaderMaterial" id="ScreenMaterial"]
 shader = ExtResource("dream_screen_s")
@@ -99,6 +101,11 @@ render_target_update_mode = 4
 
 [node name="Player" parent="Screen/World" instance=ExtResource("player_p")]
 transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 2.7, 0, 2.9)
+
+[node name="Guests" parent="Screen/World" node_paths=PackedStringArray("walk", "place", "player") instance=ExtResource("guests")]
+walk = NodePath("../../..")
+place = NodePath("../Place")
+player = NodePath("../Player")
 
 [node name="Click" type="AudioStreamPlayer3D" parent="Screen/World"]
 stream = ExtResource("switch_a")
@@ -325,6 +332,18 @@ transform = Transform3D(-0.88295, 0, 0.46947, 0, 1, 0, -0.46947, 0, -0.88295, 0.
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.298, -0.62, 0.909)
 
 [node name="InteractionUI" parent="." instance=ExtResource("interaction_ui_p")]
+
+[node name="Gloom" type="Node" parent="." node_paths=PackedStringArray("environment", "room")]
+script = ExtResource("gloom")
+environment = NodePath("../Screen/World/Place/Environment")
+tint = Color(0.93, 0.97, 1.05, 1)
+room = NodePath("../Screen/World/Place")
+groups = {
+"flat": [1.0, 0.95, 0.9, 0.86],
+"corridor": [1.0, 0.92, 0.84, 0.76],
+"office": [1.0, 0.92, 0.84, 0.78],
+"screens": [1.0, 0.96, 0.9, 0.84]
+}
 
 [node name="PauseMenu" parent="." instance=ExtResource("pause_menu_p")]
 

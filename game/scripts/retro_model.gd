@@ -8,6 +8,8 @@ const SURFACE_SHADER := preload("res://assets/shaders/retro_surface.gdshader")
 ## Other textures for the imported materials, by material name.
 @export var textures: Dictionary = {}
 
+## How much the stress spoils it, see Gloom. People stay as they are.
+var _wear := 1.0
 var _materials: Array[ShaderMaterial] = []
 
 
@@ -29,6 +31,7 @@ func _convert(source: BaseMaterial3D) -> ShaderMaterial:
 	material.resource_name = source.resource_name
 	material.shader = SURFACE_SHADER
 	material.set_shader_parameter("albedo_tex", textures.get(source.resource_name, source.albedo_texture))
+	material.set_shader_parameter("wear", _wear)
 	if source.uv1_triplanar:
 		material.set_shader_parameter("world_tiles", source.uv1_scale.x)
 	if source.emission_enabled:

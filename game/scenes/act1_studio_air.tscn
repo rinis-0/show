@@ -38,6 +38,7 @@
 [ext_resource type="Script" path="res://scripts/music.gd" id="music"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause_menu"]
 [ext_resource type="AudioStream" path="res://assets/music/studio_theme.ogg" id="studio_theme"]
+[ext_resource type="Script" path="res://scripts/gloom.gd" id="gloom"]
 
 [sub_resource type="BoxShape3D" id="ToOfficeReach"]
 size = Vector3(0.95, 2.1, 0.24)
@@ -623,6 +624,12 @@ visible = false
 visible = false
 
 [node name="InteractionUI" parent="." instance=ExtResource("interaction_ui")]
+
+[node name="Gloom" type="Node" parent="." node_paths=PackedStringArray("environment", "lights")]
+script = ExtResource("gloom")
+environment = NodePath("../Screen/World/Location/Environment")
+tint = Color(0.95, 1, 0.99, 1)
+lights = [NodePath("../Screen/World/Location/Lights/SoftDirection"), NodePath("../Screen/World/Location/Lights/StudioTubeLight"), NodePath("../Screen/World/Location/Lights/StudioTubeLight2"), NodePath("../Screen/World/Location/Lights/CorridorTubeLight"), NodePath("../Screen/World/Location/Lights/CorridorTubeLight2"), NodePath("../Screen/World/Location/Lights/CorridorTubeLight3")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("pause_menu")]
 

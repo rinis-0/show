@@ -42,6 +42,10 @@ var _look := HeadLook.new()
 @onready var _material: ShaderMaterial
 
 
+func _init() -> void:
+	_wear = 0.0
+
+
 func _ready() -> void:
 	super()
 	_material = material_named(face)
