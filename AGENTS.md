@@ -26,6 +26,8 @@ Read only the file you need for the current task. Do not load all docs without a
 
 Every change is checked against this section, like code is checked for errors.
 
+**The joke: an ordinary working day.** From nine to six people carefully do things that mostly have no sense, for an average salary, and tomorrow they begin again. Show it through what the player does with their own hands, never through a speech about it. Laugh at the order of things, not at the people. See "Сатира на рабочий день" in docs/design.md.
+
 **The feeling: Kafka, "The Trial".** There is no villain and no monster. There is a procedure, and it is always correct.
 - Horror comes from order, not from chaos: a polite refusal, a form that needs another form, a door that leads to one more waiting room.
 - People are calm and a little tired. They answer a different question than the one that was asked. Nobody is evil, nobody is responsible.
