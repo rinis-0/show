@@ -55,6 +55,12 @@ func _ready() -> void:
 	_show(stress)
 
 
+## For a place out of the past: the stress of today can not touch it.
+func stay_clean() -> void:
+	set_process(false)
+	_show(1.0)
+
+
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set("stress", 0.0)
 

@@ -22,6 +22,8 @@ const PLACE_SHINE := {
 @export var groups := {}
 ## Material: the group whose lamp is inside, and how much it glows. An empty group glows always.
 @export var shades := {}
+## Usual lamps that are only for people and furniture leave this layer out: the light of the walls is counted already.
+@export_flags_3d_render var layers := 1
 
 
 func _ready() -> void:
@@ -29,6 +31,7 @@ func _ready() -> void:
 		_glint_energy[glint] = glint.light_energy
 	for part: MeshInstance3D in $Model.find_children("*", "MeshInstance3D", true, false):
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		part.layers = layers
 		for surface in part.mesh.get_surface_count():
 			var material_name := part.mesh.surface_get_material(surface).resource_name
 			part.set_surface_override_material(surface, glass if material_name == "glass" else _paint(material_name, {}))

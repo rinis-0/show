@@ -21,6 +21,7 @@ const PHOTO_TIME := 5.0
 func _ready() -> void:
 	Passage.remember(scene_file_path)
 	WarmUp.draw.call_deferred($Screen/World)
+	_take_years_away()
 	for thing: String in ["Palych", "Operator", "Kettle", "Bucket", "Mirror", "Cassettes"]:
 		(_objects.get_node(thing) as Remark).text_file = REMARKS
 	_ui.hide()
@@ -32,6 +33,17 @@ func _ready() -> void:
 	_broadcast_ui.fade(false, 1.2)
 	_broadcast_ui.warm_up()
 	_broadcast.play()
+
+
+## The room is new: no prop under the ceiling, no bucket, no peeled paint.
+func _take_years_away() -> void:
+	($Gloom as Gloom).stay_clean()
+	var model: Node3D = $Screen/World/Location/Model
+	var wear: Node3D = model.get_node("Wear")
+	_on_air.behind_camera.erase(wear)
+	wear.hide()
+	(model.get_node("WearSolid") as StaticBody3D).collision_layer = 0
+	(_objects.get_node("Bucket") as Remark).prompt = "Посмотреть на потолок"
 
 
 ## The guests come in while the screen is dark.

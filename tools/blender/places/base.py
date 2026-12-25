@@ -18,6 +18,8 @@ kit.COLORS[:] = list(json.loads((HERE / 'colors.json').read_text())); PRINTS.cle
 HOME = ('cabinet', 'linen', 'leather', 'floor_planks', 'pine_panel', 'carpet_beige', 'wallpaper', 'pine', 'plaid', 'ceiling')
 OURS = dict(vinyl_check=.5, office_wall=.45, ceiling_tiles=1 / 1.2, raised_floor=1 / 1.2, mint_wall=.5, mint_light=.5, hospital_tile=1.25, plaster_warm=.6, laminate=1.1, door_red=.9, carpet_dark=.8, cloth_blue=2.6, cardboard=2.0, blanket_brown=1.6, punched=5.0, whitewash=.5)
 kit.TILES.update(OURS); k = Kit(); rng = k.rng
+# The parts that get baked light. Wear and Stands can be hidden by the game. Proxy only throws shadows: it stands for furniture that belongs to the game.
+LIT = ('Room', 'Tulle', 'Wear', 'Stands')
 
 
 def floor(x0, z0, x1, z1, material): k.sheet([(x0, 0, z1), (x1, 0, z1), (x1, 0, z0), (x0, 0, z0)], material)
@@ -63,6 +65,7 @@ def material(name):
     if name in bpy.data.materials: return bpy.data.materials[name]
     m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; s = t.nodes['Principled BSDF']; s.inputs['Roughness'].default_value = .9; s.inputs['Specular IOR Level'].default_value = .1
     file = GAME / (f'{NAME}/prints.png' if name.startswith('prints') else 'places/colors.png' if name in ('matte', 'gloss') else f'home/{name}.png' if name in HOME else 'home/linen.png' if name in ('tulle', 'shade') else f'places/{name}.png')
+    if not file.exists(): file = GAME / f'textures/{name}.png'
     if file.exists(): i = t.nodes.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(str(file), check_existing=True); uv = t.nodes.new('ShaderNodeUVMap'); uv.uv_map = 'UVMap'; t.links.new(uv.outputs[0], i.inputs[0]); t.links.new(i.outputs[0], s.inputs['Base Color'])
     elif not name.startswith(('glass', 'bulb_', 'tube')): raise SystemExit('no picture for ' + name)
     return m
@@ -82,7 +85,7 @@ def hidden(faces, near=.05):
 
 def finish(lights, windows=(), thin={}, ground=None, size=2048):
     """Lights: group -> (scale of its picture, lamps), see home/light.py. Ground: x0, z0, x1, z1 of the floor to walk on."""
-    lit = [f for g in ('Room', 'Tulle') for f in k.parts.get(g, ())]; ends = {}; quads = ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)); bpy.ops.wm.read_factory_settings(use_empty=True)
+    lit = [f for g in LIT for f in k.parts.get(g, ())]; ends = {}; quads = ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)); bpy.ops.wm.read_factory_settings(use_empty=True)
     for f in lit: a, b = ends.get(f[5], (np.full(2, 1e9), np.full(2, -1e9))); ends[f[5]] = np.minimum(a, f[6].min(0)), np.maximum(b, f[6].max(0))
     dark = hidden(lit); charts = pack({c: (b - a) * (.02 if c in dark else 1) for c, (a, b) in ends.items()}, size)
 
@@ -103,7 +106,8 @@ def finish(lights, windows=(), thin={}, ground=None, size=2048):
             faces.append(f); mats.append(names.index(mat)); uvs.extend(q); normals.extend(to_blender(n)); lights_.extend(on_map(chart, light))
         me = bpy.data.meshes.new(name); me.from_pydata(to_blender(np.array(verts)).tolist(), [], faces); [me.materials.append(material(m)) for m in names]; me.polygons.foreach_set('material_index', mats); me.polygons.foreach_set('use_smooth', [True] * len(faces)); uv = np.array(uvs); uv[:, 1] = 1 - uv[:, 1]
         me.uv_layers.new(name='UVMap').data.foreach_set('uv', uv.ravel()); me.uv_layers.new(name='Light').data.foreach_set('uv', np.array(lights_).ravel()); assert len(me.loops) == len(normals); me.normals_split_custom_set(np.array(normals).tolist()); bpy.context.collection.objects.link(bpy.data.objects.new(name, me)); print(name, len(faces), 'faces', len(names), 'materials')
-    v = np.array([p for box in k.solids for p in box]); me = bpy.data.meshes.new('Solid'); me.from_pydata(to_blender(v).tolist(), [], [[i * 8 + a for a in q] for i in range(len(k.solids)) for q in quads]); bpy.context.collection.objects.link(bpy.data.objects.new('Solid-colonly', me))
+    for name, boxes in (('Solid', k.solids), ('WearSolid', k.worn)):
+        if boxes: v = np.array([p for box in boxes for p in box]); me = bpy.data.meshes.new(name); me.from_pydata(to_blender(v).tolist(), [], [[i * 8 + a for a in q] for i in range(len(boxes)) for q in quads]); bpy.context.collection.objects.link(bpy.data.objects.new(name + '-colonly', me))
     x0, z0, x1, z1 = ground; me = bpy.data.meshes.new('Ground'); me.from_pydata([(x0, -z0, 0), (x1, -z0, 0), (x1, -z1, 0), (x0, -z1, 0)], [], [[3, 2, 1, 0]]); bpy.context.collection.objects.link(bpy.data.objects.new('Ground-colonly', me))
     for name, data in (('charts', [[int(v) for v in c[:4]] for c in charts.values()]), ('lights', dict(name=NAME, size=size, groups=lights, windows=windows, thin=thin))): text = bpy.data.texts.new(name); text.write(json.dumps(data)); text.use_fake_user = True
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT)); print('saved', OUT)

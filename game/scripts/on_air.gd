@@ -7,6 +7,8 @@ extends Node3D
 signal speaker_changed(who: String)
 
 @export var ui: BroadcastUI
+## Its baked light belongs to the room, so it is almost off while the audience is watching.
+@export var room: BakedPlace
 ## Off while the audience is watching: only the lamps of the set are left.
 @export var room_lights: Array[Light3D] = []
 ## Stands where the picture is taken from, so it is hidden while on air.
@@ -22,6 +24,8 @@ const VIEWS := {
 	"wide": [21.0, Vector3(-0.3, -0.06, 0.0), 27.0],
 }
 const ZOOM_TIME := 9.0
+## What is left of the light of the room while on air: the corners are dark, but they are there.
+const ROOM_ON_AIR := 0.12
 
 ## Sounds that are fading out: name and tween.
 var _hushed := {}
@@ -108,6 +112,8 @@ func _stop_hushing(sound_name: String) -> void:
 
 func _set_on_air(on_air: bool) -> void:
 	$Lights.visible = on_air
+	for group: String in room.groups:
+		room.dim(group, ROOM_ON_AIR if on_air else 1.0)
 	for light in room_lights:
 		light.visible = not on_air
 	for prop in behind_camera:
