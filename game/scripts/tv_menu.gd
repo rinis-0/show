@@ -1,16 +1,16 @@
 class_name TvMenu
 extends Control
 ## The menu as a card of the channel: a title, a note, rows that can be chosen, and the settings.
-## It lives inside of a TV picture, see tv_card.gdshader. The volume is kept between runs.
+## It lives inside of a TV picture, see tv_card.gdshader. What is set up here is kept in Settings.
 
 ## The player has chosen a row, by the name given to `show_rows`.
 signal chosen(row: String)
 ## The test slider has been moved.
 signal stress_tested
 
-const SETTINGS_FILE := "user://settings.cfg"
 const WORDS := "res://dialogue/menu.json"
 const ROW_HEIGHT := 46.0
+const NOTE_SIZE := 21
 ## Seconds for the picture to get as bad as the host feels.
 const CHANGE_TIME := 0.5
 
@@ -30,6 +30,9 @@ var _shown_stress := 1.0
 @onready var _list: VBoxContainer = $Card/Rows
 @onready var _settings: VBoxContainer = $Card/Settings
 @onready var _stress: HSlider = $Card/Settings/Stress/Slider
+@onready var _mouse: HSlider = $Card/Settings/Mouse/Slider
+@onready var _letters: HSlider = $Card/Settings/Letters/Slider
+@onready var _window: Button = $Card/Settings/Window/Switch
 ## Audio bus: its slider.
 @onready var _sliders := {
 	"Music": $Card/Settings/Music/Slider,
@@ -38,14 +41,19 @@ var _shown_stress := 1.0
 
 
 func _ready() -> void:
-	var saved := ConfigFile.new()
-	saved.load(SETTINGS_FILE)
+	Settings.recall()
 	for bus: String in _sliders:
 		var slider: HSlider = _sliders[bus]
-		slider.value = saved.get_value("volume", bus, slider.value)
-		_set_volume(slider.value, bus)
-		slider.value_changed.connect(_set_volume.bind(bus))
+		slider.value = Settings.volume[bus]
+		slider.value_changed.connect(func(value: float) -> void: Settings.set_volume(bus, value))
 		slider.value_changed.connect(_feel.tick.unbind(1))
+	_mouse.value = Settings.mouse
+	_mouse.value_changed.connect(func(value: float) -> void: Settings.mouse = value)
+	_mouse.value_changed.connect(_feel.tick.unbind(1))
+	_letters.value = Settings.TEXT_SIZES.find(Settings.text_size) + 1
+	_letters.value_changed.connect(_on_letters_changed)
+	_feel.wire(_window)
+	_window.pressed.connect(_on_window_pressed)
 	# Only while the game is being made: the player must never see the stress as a number.
 	$Card/Settings/Stress.visible = OS.is_debug_build()
 	_stress.value = Gloom.stress
@@ -91,10 +99,7 @@ func step_back() -> bool:
 
 
 func save() -> void:
-	var saved := ConfigFile.new()
-	for bus: String in _sliders:
-		saved.set_value("volume", bus, _sliders[bus].value)
-	saved.save(SETTINGS_FILE)
+	Settings.save()
 
 
 func _choose(row: String) -> void:
@@ -110,6 +115,7 @@ func _open_settings() -> void:
 	_stress.set_value_no_signal(Gloom.stress)
 	_heading.text = words["settings"]
 	_note.text = ""
+	_show_window()
 	(_sliders["Music"] as HSlider).grab_focus()
 
 
@@ -120,14 +126,26 @@ func _leave_settings() -> void:
 
 
 func _write() -> void:
+	_note.add_theme_font_size_override("font_size", NOTE_SIZE)
 	_heading.text = _title
 	_note.text = "\n".join(PackedStringArray(_notes[mini(Gloom.stress, _notes.size()) - 1]))
 
 
-func _set_volume(value: float, bus: String) -> void:
-	var index := AudioServer.get_bus_index(bus)
-	AudioServer.set_bus_volume_db(index, linear_to_db(value))
-	AudioServer.set_bus_mute(index, value <= 0.0)
+## The letters are shown at once in the size they will have.
+func _on_letters_changed(value: float) -> void:
+	Settings.text_size = Settings.TEXT_SIZES[int(value) - 1]
+	_feel.tick()
+	_note.text = words["letters"]
+	_note.add_theme_font_size_override("font_size", roundi(NOTE_SIZE * Settings.text_size))
+
+
+func _on_window_pressed() -> void:
+	Settings.set_full_screen(not Settings.is_full_screen())
+	_show_window()
+
+
+func _show_window() -> void:
+	_window.text = "ДА" if Settings.is_full_screen() else "НЕТ"
 
 
 func _on_stress_tested(value: float) -> void:

@@ -132,7 +132,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		_idle = 0.0
-		_move_cursor(event.screen_relative / scale)
+		_move_cursor(event.screen_relative / scale * Settings.mouse)
 	elif event.is_action_pressed("interact") or (event is InputEventMouseButton
 			and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		get_viewport().set_input_as_handled()

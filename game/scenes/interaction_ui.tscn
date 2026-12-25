@@ -46,6 +46,12 @@ font_color = Color(0.95, 0.92, 0.84, 1)
 outline_size = 6
 outline_color = Color(0, 0, 0, 0.8)
 
+[sub_resource type="LabelSettings" id="RemarkText"]
+font_size = 22
+font_color = Color(0.95, 0.92, 0.84, 1)
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.8)
+
 [node name="InteractionUI" type="CanvasLayer"]
 script = ExtResource("1_ui")
 
@@ -96,7 +102,24 @@ offset_bottom = -50.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/normal = SubResource("TextBack")
-label_settings = SubResource("HudText")
+label_settings = SubResource("RemarkText")
+horizontal_alignment = 1
+
+[node name="Keys" type="Label" parent="Hud"]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -40.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("TextBack")
+text = "[W] [A] [S] [D] ходить      Мышь: осмотреться      [E] взять, прочитать, поговорить      [Esc] меню"
 horizontal_alignment = 1
 
 [node name="RemarkTimer" type="Timer" parent="."]

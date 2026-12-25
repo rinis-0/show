@@ -3,6 +3,9 @@ extends Node
 ## then the reporter comes to talk, and the player is free to walk around the studio
 ## and to watch the tape with the show. Whoever comes in from another location finds the show over.
 
+## The player has been told how to walk.
+const CAN_WALK := "can_walk"
+
 @onready var _player: Player = $Screen/World/Location/Player
 @onready var _ui: InteractionUI = $InteractionUI
 @onready var _menu: PauseMenu = $PauseMenu
@@ -43,6 +46,7 @@ func _begin_after_show(place: Marker3D) -> void:
 	_player.global_transform = place.global_transform
 	_player.look_through_own_eyes()
 	_music.come_forward(2.0)
+	_teach_walking()
 
 
 func _on_pause_menu_skip_requested() -> void:
@@ -72,7 +76,14 @@ func _on_visit_finished(looking_at: Vector3) -> void:
 	_ui.show_prompt(null)
 
 
+func _teach_walking() -> void:
+	if Story.day == 1 and not Story.known.has(CAN_WALK):
+		Story.known[CAN_WALK] = true
+		_ui.show_keys()
+
+
 func _on_player_stand_requested() -> void:
+	_teach_walking()
 	_player.stand(_beside_seat)
 	_ui.idle_hint = ""
 	_ui.show_prompt(null)

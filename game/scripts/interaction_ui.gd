@@ -9,6 +9,9 @@ signal reading_finished
 const PAPERS := "res://dialogue/papers.json"
 const PUT_BACK := "[E] Положить на место"
 const KEEP := "[F] Оставить себе копию"
+const REMARK_SIZE := 22
+## How to walk is shown until the player has walked for so many seconds.
+const ENOUGH_WALKING := 1.4
 ## People speak a remark at this pace. The thoughts of the host are silent.
 const LETTERS_PER_SECOND := 26.0
 
@@ -25,11 +28,13 @@ var idle_hint := ""
 @onready var _title: Label = $Reader/Center/Sheet/Margin/Content/Title
 @onready var _text: Label = $Reader/Center/Sheet/Margin/Content/Text
 @onready var _hint: Label = $Reader/Center/Sheet/Margin/Content/Hint
+@onready var _keys: Label = $Hud/Keys
 @onready var _voice: Murmur = $Voice
 @onready var _stamp: Label = $Reader/Center/Sheet/Over/Stamp
 
 ## The paper that is being read, if it is one of those that can be kept.
 var _paper := ""
+var _walked := 0.0
 ## The letters of the remark that have been said.
 var _said := 0.0
 var _papers: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PAPERS))
@@ -46,6 +51,17 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_said += LETTERS_PER_SECOND * delta
 	_voice.reach(int(_said), delta)
+	if _keys.visible and _hud.visible and visible:
+		if Input.get_vector("move_left", "move_right", "move_forward", "move_back") != Vector2.ZERO:
+			_walked += delta
+		if _walked > ENOUGH_WALKING:
+			_keys.hide()
+
+
+## For the first steps of the player.
+func show_keys() -> void:
+	_walked = 0.0
+	_keys.show()
 
 
 func _input(event: InputEvent) -> void:
@@ -69,7 +85,7 @@ func show_prompt(target: Interactable) -> void:
 
 
 func show_remark(text: String) -> void:
-	_remark.text = text
+	Settings.fit_subtitle(_remark, text, REMARK_SIZE)
 	_said = 0.0
 	if OnAir.speaker_of(text) != "":
 		_voice.begin(text)

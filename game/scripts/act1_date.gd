@@ -68,6 +68,7 @@ func _on_date_finished(looking_at: Vector3) -> void:
 	_player.look_through_own_eyes()
 	_player.can_move = true
 	_ui.show()
+	Story.arrive(scene_file_path, AFTER)
 	_end_date()
 	_offer_to_stand()
 

@@ -370,7 +370,7 @@ func _wait(seconds: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if _free and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_turned = (_turned - event.screen_relative * MOUSE).clamp(-HEAD_LIMIT, HEAD_LIMIT)
+		_turned = (_turned - event.screen_relative * MOUSE * Settings.mouse).clamp(-HEAD_LIMIT, HEAD_LIMIT)
 
 
 func _process(delta: float) -> void:

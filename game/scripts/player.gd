@@ -115,8 +115,8 @@ func _update_target() -> void:
 
 
 func _look(motion: Vector2) -> void:
-	rotate_y(deg_to_rad(-motion.x * mouse_sensitivity))
-	var pitch := _head.rotation_degrees.x - motion.y * mouse_sensitivity
+	rotate_y(deg_to_rad(-motion.x * mouse_sensitivity * Settings.mouse))
+	var pitch := _head.rotation_degrees.x - motion.y * mouse_sensitivity * Settings.mouse
 	_head.rotation_degrees.x = clampf(pitch, -max_look_angle, max_look_angle)
 
 
