@@ -1,4 +1,5 @@
 """Bakes the light of the flat, every group of lamps on its own, and writes the model for the game.
+The other places (tools/blender/places) bring their own lamps inside of the .blend file.
 Usage: Blender -b home.blend --python-exit-code 1 --python light.py -- ../../../game/assets/home [samples] [groups]
 The game adds the pictures together: a lamp that is off is simply not added, so every lamp can be switched
 and still gives soft light from all walls. A picture keeps the square root of the light divided by its scale.
@@ -28,15 +29,17 @@ THIN = {'shade_ceiling': (.62, .55, .44), **{'shade_' + n: (.42, .31, .19) for n
 WINDOWS = [((0, 1.5, 3.35), (1, 0, 0), 1.6, 1.3), ((2.35, 1.57, -2.9), (0, 0, 1), .8, .9), ((8.3, 1.5, 3.65), (-1, 0, 0), 1.3, 1.3)]     # the middle, where it looks, width, height
 # The eye gets used to the dark, a picture does not: this power lifts the corners and holds back the walls next to a lamp.
 SOFT = .46
+NAME = 'home'
+if 'lights' in bpy.data.texts: q = json.loads(bpy.data.texts['lights'].as_string()); NAME, SIZE, GROUPS, WINDOWS, THIN = q['name'], q['size'], q['groups'], q['windows'], q['thin']
 place = lambda p: Vector((p[0], -p[2], p[1]))
-scene = bpy.context.scene; room, tulle = bpy.data.objects['Room'], bpy.data.objects['Tulle']
+scene = bpy.context.scene; parts = [bpy.data.objects[n] for n in ('Room', 'Tulle') if n in bpy.data.objects]
 
 
 def export():
     bpy.ops.object.select_all(action='DESELECT')
     for o in bpy.data.objects:
         if o.type == 'MESH': o.select_set(True); [setattr(l, 'active_render', l.name == 'UVMap') for l in o.data.uv_layers]
-    bpy.ops.export_scene.gltf(filepath=str(OUT / 'home.glb'), export_format='GLB', use_selection=True, export_yup=True, export_image_format='NONE', export_materials='EXPORT', export_normals=True)
+    bpy.ops.export_scene.gltf(filepath=str(OUT / f'{NAME}.glb'), export_format='GLB', use_selection=True, export_yup=True, export_image_format='NONE', export_materials='EXPORT', export_normals=True)
 
 
 def prepare():
@@ -90,7 +93,7 @@ def denoise(px):
     return out
 
 
-export(); [setattr(o.data.uv_layers, 'active', o.data.uv_layers['Light']) for o in (room, tulle)]; CHARTS = json.loads(bpy.data.texts['charts'].as_string()); TMP = Path(tempfile.mkdtemp())
+export(); [setattr(o.data.uv_layers, 'active', o.data.uv_layers['Light']) for o in parts]; CHARTS = json.loads(bpy.data.texts['charts'].as_string()); TMP = Path(tempfile.mkdtemp())
 GUIDE = np.zeros((SIZE, SIZE, 3), np.float32); shades = np.random.default_rng(2).uniform(.15, .95, (len(CHARTS), 3)); NORMAL = np.zeros_like(GUIDE)
 for (x, y, w, h), shade in zip(CHARTS, shades): GUIDE[y:y + h, x:x + w] = shade; NORMAL[y:y + h, x:x + w] = (shade - .55) * 2
 image = bpy.data.images.new('Light', SIZE, SIZE, alpha=False, float_buffer=True); image.colorspace_settings.name = 'Non-Color'; prepare()
@@ -99,7 +102,7 @@ prefs = bpy.context.preferences.addons['cycles'].preferences; prefs.compute_devi
 for d in prefs.devices: d.use = d.type == 'METAL'
 scene.render.bake.margin = 2; scene.render.bake.margin_type = 'EXTEND'
 for name in (args[2].split(',') if len(args) > 2 else GROUPS):
-    scale, things = GROUPS[name]; lamps(things); bpy.ops.object.select_all(action='DESELECT'); room.select_set(True); tulle.select_set(True); bpy.context.view_layer.objects.active = room
+    scale, things = GROUPS[name]; lamps(things); bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in parts]; bpy.context.view_layer.objects.active = parts[0]
     bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, use_clear=True); px = np.empty(SIZE * SIZE * 4, np.float32); image.pixels.foreach_get(px); px = denoise(px.reshape(SIZE, SIZE, 4)[..., :3])
     lit = px[px.max(-1) > 1e-4]; print(name, 'light', np.round(np.percentile(lit.max(-1), (10, 50, 90, 99, 99.9)), 3), flush=True)
     px = np.maximum(px, 0) ** SOFT; code = np.sqrt(np.clip(px / scale, 0, 1)) * 255; out = np.ones((SIZE, SIZE, 4), np.float32); out[..., :3] = np.round(code) / 255

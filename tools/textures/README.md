@@ -8,6 +8,7 @@ python cafe_textures.py ../../game/assets/textures
 python episode_textures.py ../../game/assets/textures
 python interface_textures.py ../../game/assets/ui
 python home_textures.py ../../game/assets/home ../blender/home/prints.json
+python place_textures.py ../../game/assets ../blender/places
 ```
 
 - `surface.py`: shared brushes: wood, cloth, tiles, leaves, scratches, stains, and a pen for signs. Start here for a new texture.
