@@ -7,6 +7,10 @@
 2. Open the folder `game/` as a project.
 3. Read `docs/design.md` and `docs/story.md`.
 
+## A game file for players
+In Godot: Editor, Manage Export Templates, download the templates of 4.7.1 (once). Then Project, Export, choose Windows or macOS and press Export Project. The files go to the folder `build/`, it is not a part of the repository.
+A Mac asks about an unknown developer at the first start: right click on the game, Open.
+
 ## Team workflow
 - One task per branch, merge through pull requests.
 - Rules for AI assistants are in `AGENTS.md`.
