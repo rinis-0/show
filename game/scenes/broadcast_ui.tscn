@@ -5,6 +5,8 @@
 [ext_resource type="Shader" path="res://assets/shaders/scanlines.gdshader" id="3_scanlines"]
 [ext_resource type="Script" path="res://scripts/title_card.gd" id="4_title"]
 [ext_resource type="PackedScene" path="res://scenes/soft_press.tscn" id="soft_press"]
+[ext_resource type="Script" path="res://scripts/murmur.gd" id="murmur"]
+[ext_resource type="AudioStream" path="res://assets/sounds/voice.wav" id="voice"]
 
 [sub_resource type="SystemFont" id="ChannelFont"]
 font_names = PackedStringArray("Georgia", "Times New Roman", "Liberation Serif", "serif")
@@ -204,3 +206,9 @@ mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="SoftPress" parent="." instance=ExtResource("soft_press")]
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("voice")
+volume_db = -14.0
+max_polyphony = 2
+script = ExtResource("murmur")

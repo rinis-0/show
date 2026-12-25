@@ -3,6 +3,10 @@
 [ext_resource type="Script" path="res://scripts/interaction_ui.gd" id="1_ui"]
 [ext_resource type="PackedScene" path="res://scenes/soft_press.tscn" id="soft_press"]
 [ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="serif"]
+[ext_resource type="Script" path="res://scripts/murmur.gd" id="murmur"]
+[ext_resource type="AudioStream" path="res://assets/sounds/voice.wav" id="voice"]
+[ext_resource type="AudioStream" path="res://assets/sounds/door_open.wav" id="door_open"]
+[ext_resource type="AudioStream" path="res://assets/sounds/door_close.wav" id="door_close"]
 
 [sub_resource type="StyleBoxFlat" id="Stamp"]
 content_margin_left = 12.0
@@ -186,3 +190,17 @@ mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="SoftPress" parent="." instance=ExtResource("soft_press")]
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("voice")
+volume_db = -14.0
+max_polyphony = 2
+script = ExtResource("murmur")
+
+[node name="DoorOpen" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("door_open")
+volume_db = -10.0
+
+[node name="DoorClose" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("door_close")
+volume_db = -10.0

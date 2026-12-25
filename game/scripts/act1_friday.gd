@@ -21,6 +21,8 @@ const LEAN_TIME := 1.6
 
 
 func _ready() -> void:
+	# The clock still goes, but it does not tick today.
+	_room_sounds.missing = ["Clock"]
 	Passage.remember(scene_file_path)
 	WarmUp.draw.call_deferred($Screen/World)
 	_begin_after_show(_entrances.get_node(Passage.entrance if Passage.entrance != "" else "Street"))
@@ -131,6 +133,7 @@ func _on_chair_used() -> void:
 	_menu.can_skip = true
 	_player.sit(_seat)
 	_enable("Chair", false)
+	_room_sounds.end()
 	_on_air.start()
 	_broadcast_ui.fade(false, 1.0)
 	_broadcast_ui.warm_up()
@@ -139,6 +142,7 @@ func _on_chair_used() -> void:
 
 func _on_broadcast_finished(_said: Array[String]) -> void:
 	_menu.can_skip = false
+	_room_sounds.begin()
 	_happened(RECORDED)
 	Story.arrive(scene_file_path, "Desk")
 	_player.can_move = true

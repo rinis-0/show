@@ -9,6 +9,8 @@ signal reading_finished
 const PAPERS := "res://dialogue/papers.json"
 const PUT_BACK := "[E] Положить на место"
 const KEEP := "[F] Оставить себе копию"
+## People speak a remark at this pace. The thoughts of the host are silent.
+const LETTERS_PER_SECOND := 26.0
 
 ## Offered when the player looks at nothing in particular, for example to stand up.
 var idle_hint := ""
@@ -23,16 +25,27 @@ var idle_hint := ""
 @onready var _title: Label = $Reader/Center/Sheet/Margin/Content/Title
 @onready var _text: Label = $Reader/Center/Sheet/Margin/Content/Text
 @onready var _hint: Label = $Reader/Center/Sheet/Margin/Content/Hint
+@onready var _voice: Murmur = $Voice
 @onready var _stamp: Label = $Reader/Center/Sheet/Over/Stamp
 
 ## The paper that is being read, if it is one of those that can be kept.
 var _paper := ""
+## The letters of the remark that have been said.
+var _said := 0.0
 var _papers: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PAPERS))
 
 
 func _ready() -> void:
 	_remark_timer.timeout.connect(_remark.hide)
 	super()
+	if Passage.came_through_door:
+		Passage.came_through_door = false
+		$DoorClose.play()
+
+
+func _process(delta: float) -> void:
+	_said += LETTERS_PER_SECOND * delta
+	_voice.reach(int(_said), delta)
 
 
 func _input(event: InputEvent) -> void:
@@ -57,6 +70,11 @@ func show_prompt(target: Interactable) -> void:
 
 func show_remark(text: String) -> void:
 	_remark.text = text
+	_said = 0.0
+	if OnAir.speaker_of(text) != "":
+		_voice.begin(text)
+	else:
+		_voice.hush()
 	_remark.show()
 	# Longer lines stay on screen longer.
 	_remark_timer.start(2.0 + text.length() * 0.05)
@@ -75,6 +93,8 @@ func _open(title: String, text: String, paper: String) -> void:
 	_paper = paper
 	_show_copy()
 	_remark.hide()
+	_voice.hush()
+	_feel.rustle()
 	_title.text = title
 	_text.text = text
 	_hud.hide()
@@ -89,7 +109,7 @@ func _keep() -> void:
 		return
 	Story.keep(_paper)
 	_show_copy()
-	_feel.tap(_hint)
+	_feel.stamp()
 	_feel.pop(_stamp)
 
 
@@ -97,6 +117,10 @@ func _show_copy() -> void:
 	var may_keep := _paper != "" and not Story.papers.has(_paper)
 	_stamp.visible = _paper != "" and not may_keep
 	_hint.text = KEEP + "      " + PUT_BACK if may_keep else PUT_BACK
+
+
+func open_door() -> void:
+	$DoorOpen.play()
 
 
 ## The whole screen, for the way to another location.
@@ -108,7 +132,7 @@ func fade(to_black: bool, time: float) -> void:
 
 
 func _close() -> void:
-	_feel.tap(_prompt)
+	_feel.rustle()
 	_reader.hide()
 	_hud.show()
 	reading_finished.emit()

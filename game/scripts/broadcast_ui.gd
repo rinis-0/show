@@ -20,6 +20,7 @@ var _speaking := false
 var _next := false
 
 @onready var _feel: SoftPress = $SoftPress
+@onready var _voice: Murmur = $Voice
 @onready var viewfinder: Control = $Viewfinder
 @onready var _photo: Control = $Pictures/Photo
 @onready var _title: TitleCard = $Title
@@ -48,11 +49,15 @@ func speak(line: String) -> void:
 	_line.text = line
 	_line.visible_characters = 0
 	_line.show()
+	_voice.begin(line)
 	var shown := 0.0
 	while shown < line.length() and not _next and not skipping:
-		shown += letters_per_second * await _next_frame()
+		var passed := await _next_frame()
+		shown += letters_per_second * passed
+		_voice.reach(int(shown), passed)
 		_line.visible_characters = int(shown)
 	_line.visible_characters = -1
+	_voice.hush()
 	line_spoken.emit()
 	await wait(line_pause + line.length() * 0.02)
 

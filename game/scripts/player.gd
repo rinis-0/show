@@ -17,6 +17,8 @@ signal stand_requested
 @export var sway_height := 0.012
 @export var sway_step_length := 1.5
 @export var sitting_eye_height := 1.24
+## The sound of a step, if the floor is not made of tiles.
+@export var floor_steps: AudioStream
 
 ## Turn off during dialogues and broadcasts.
 var can_move := true
@@ -25,13 +27,18 @@ var _sitting := false
 var _target: Interactable
 var _walked := 0.0
 var _sway := 0.0
+## How many times a foot has come down.
+var _steps_made := 0
 
 @onready var _head: Node3D = $Head
+@onready var _steps: AudioStreamPlayer = $Steps
 @onready var _reach: RayCast3D = $Head/Reach
 @onready var _head_height := _head.position.y
 
 
 func _ready() -> void:
+	if floor_steps:
+		_steps.stream = floor_steps
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -118,3 +125,8 @@ func _update_sway(delta: float) -> void:
 	_walked += speed * delta
 	_sway = move_toward(_sway, speed / walk_speed, delta * 3.0)
 	_head.position.y = _head_height + sin(_walked * TAU / sway_step_length) * sway_height * _sway
+	# The foot comes down when the eyes are at the lowest point.
+	var made := floori(_walked / sway_step_length + 0.25)
+	if made != _steps_made:
+		_steps_made = made
+		_steps.play()

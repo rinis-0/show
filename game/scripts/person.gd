@@ -17,6 +17,8 @@ const THIGH := 0.075
 ## How far the head turns to the side, radians.
 @export var neck_turn := 1.3
 
+const STEPS := preload("res://assets/sounds/steps_hard.tres")
+
 ## Looks at this one while talking and on the way.
 var listener: Node3D
 
@@ -36,6 +38,8 @@ var _changing := ""
 var _change := 0.0
 var _shoulders: Array[Vector3] = []
 var _hip_joints: Array[Vector3] = []
+var _steps := AudioStreamPlayer3D.new()
+var _steps_made := 0
 
 @onready var _hips := _bones.find("Hips")
 @onready var _motion := Motion.of(movements)
@@ -48,6 +52,11 @@ func _ready() -> void:
 		_hip_joints.append(_legs[i].position)
 	# The feet of the movement stay where they step.
 	_step_length = _motion.stride()
+	_steps.stream = STEPS
+	_steps.volume_db = -11.0
+	_steps.unit_size = 2.0
+	_steps.position.y = -standing_height
+	add_child(_steps)
 
 
 func walk_to(at: Vector3, then: Array[Vector3] = []) -> void:
@@ -113,6 +122,16 @@ func _smooth() -> Tween:
 func _stop() -> void:
 	if listener:
 		turn_to(listener.global_position)
+
+
+## Two steps in every round of the walk.
+func _walk(delta: float) -> void:
+	super(delta)
+	var made := floori(_walked * 2.0)
+	if made != _steps_made:
+		_steps_made = made
+		if visible:
+			_steps.play()
 
 
 func _process(delta: float) -> void:

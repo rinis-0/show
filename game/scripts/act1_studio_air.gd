@@ -13,6 +13,7 @@ extends Node
 @onready var _broadcast: Broadcast = $Screen/World/Broadcast
 @onready var _visit: Visit = $Screen/World/Visit
 @onready var _music: Music = $Music
+@onready var _room_sounds: RoomSounds = $Screen/World/RoomSounds
 @onready var _seat: Marker3D = $Screen/World/HostSeat
 @onready var _beside_seat: Marker3D = $Screen/World/BesideSeat
 
@@ -37,6 +38,7 @@ func _begin_after_show(place: Marker3D) -> void:
 	_broadcast_ui.show_hint("")
 	_broadcast_ui.fade(false, 0.7)
 	_on_air.sound("Hum")
+	_room_sounds.begin()
 	_visit.skip()
 	_player.global_transform = place.global_transform
 	_player.look_through_own_eyes()
@@ -53,6 +55,7 @@ func _on_intro_finished() -> void:
 
 
 func _on_broadcast_finished(said: Array[String]) -> void:
+	_room_sounds.begin()
 	_music.stay_under_speech()
 	_visit.play(said)
 
@@ -78,10 +81,12 @@ func _on_player_stand_requested() -> void:
 func _on_replay_started() -> void:
 	_player.can_move = false
 	_ui.hide()
+	_room_sounds.end()
 	_music.leave()
 
 
 func _on_replay_tape_stopped() -> void:
+	_room_sounds.begin()
 	_music.end_show()
 	_music.come_forward()
 

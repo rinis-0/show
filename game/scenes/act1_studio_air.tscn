@@ -28,6 +28,10 @@
 [ext_resource type="Script" path="res://scripts/on_air.gd" id="on_air"]
 [ext_resource type="Script" path="res://scripts/tv_camera.gd" id="tv_camera"]
 [ext_resource type="AudioStream" path="res://assets/sounds/hum.ogg" id="sound_hum"]
+[ext_resource type="Script" path="res://scripts/room_sounds.gd" id="room_sounds"]
+[ext_resource type="AudioStream" path="res://assets/sounds/studio_room.ogg" id="sound_room"]
+[ext_resource type="AudioStream" path="res://assets/sounds/bucket_drip.ogg" id="sound_drip"]
+[ext_resource type="AudioStream" path="res://assets/sounds/clock.ogg" id="sound_clock"]
 [ext_resource type="AudioStream" path="res://assets/sounds/applause.ogg" id="sound_applause"]
 [ext_resource type="AudioStream" path="res://assets/sounds/laughter.ogg" id="sound_laughter"]
 [ext_resource type="Script" path="res://scripts/broadcast_intro.gd" id="intro"]
@@ -181,6 +185,7 @@ stretch_shrink = 2
 script = ExtResource("retro_viewport")
 
 [node name="World" type="SubViewport" parent="Screen"]
+audio_listener_enable_3d = true
 handle_input_locally = false
 positional_shadow_atlas_size = 4096
 render_target_update_mode = 4
@@ -261,6 +266,25 @@ metadata/level = -18.0
 [node name="Laughter" type="AudioStreamPlayer" parent="Screen/World/OnAir/Sounds"]
 stream = ExtResource("sound_laughter")
 metadata/level = -17.0
+
+[node name="RoomSounds" type="Node3D" parent="Screen/World"]
+script = ExtResource("room_sounds")
+
+[node name="Air" type="AudioStreamPlayer" parent="Screen/World/RoomSounds"]
+stream = ExtResource("sound_room")
+volume_db = -10.0
+
+[node name="Clock" type="AudioStreamPlayer3D" parent="Screen/World/RoomSounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 1.95, -6.9)
+stream = ExtResource("sound_clock")
+volume_db = -10.0
+unit_size = 1.6
+
+[node name="Bucket" type="AudioStreamPlayer3D" parent="Screen/World/RoomSounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 0.2, -1.6)
+stream = ExtResource("sound_drip")
+volume_db = -12.0
+unit_size = 1.4
 
 [node name="Intro" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("on_air")]
 script = ExtResource("intro")

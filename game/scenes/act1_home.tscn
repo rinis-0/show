@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/retro_viewport.gd" id="retro_viewport_s"]
 [ext_resource type="PackedScene" path="res://scenes/home.tscn" id="home_p"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player_p"]
+[ext_resource type="AudioStream" path="res://assets/sounds/steps_soft.tres" id="steps_soft"]
 [ext_resource type="Script" path="res://scripts/tv_set.gd" id="tv_set_s"]
 [ext_resource type="AudioStream" path="res://assets/music/tv_notes.ogg" id="tv_notes_a"]
 [ext_resource type="Script" path="res://scripts/tv_program.gd" id="tv_program_s"]
@@ -148,6 +149,7 @@ lamps = {
 
 [node name="Player" parent="Screen/World" instance=ExtResource("player_p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 6.35)
+floor_steps = ExtResource("steps_soft")
 
 [node name="WakeUp" type="Marker3D" parent="Screen/World"]
 transform = Transform3D(0.25882, 0, -0.96593, 0, 1, 0, 0.96593, 0, 0.25882, 6.75, 0, 3.95)

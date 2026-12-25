@@ -56,6 +56,7 @@ func open() -> void:
 		slip.focus_entered.connect(slip.set_pressed.bind(true))
 		slip.focus_entered.connect(_show_paper.bind(paper))
 		_slips.add_child(slip)
+	_title.text = ""
 	_view.show()
 	_feel.pop(_folder)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -72,13 +73,13 @@ func _turn(by: int) -> void:
 
 func _show_paper(paper: String) -> void:
 	if _title.text != _papers[paper]["title"]:
-		_feel.tick()
+		_feel.rustle()
 	_title.text = _papers[paper]["title"]
 	_text.text = "\n\n".join(PackedStringArray(_papers[paper]["lines"]))
 
 
 func _close() -> void:
-	_feel.tap(_folder)
+	_feel.rustle()
 	_view.hide()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	closed.emit()
