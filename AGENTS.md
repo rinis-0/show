@@ -7,6 +7,7 @@ Docs (all in Russian, in docs/):
 - story.md: main plot
 - design.md: gameplay, style, MVP
 - scenes.md: scene list and owners
+- materials.md: what in the game is not made by us, and its licenses
 - characters.md, producers-scheme.md, scripts-and-broadcasts.md, contract.md, endings.md, open-questions.md
 Read only the file you need for the current task. Do not load all docs without a reason.
 

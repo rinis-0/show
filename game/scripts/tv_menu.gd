@@ -28,6 +28,7 @@ var _shown_stress := 1.0
 @onready var _heading: Label = $Card/Title
 @onready var _note: Label = $Card/Note
 @onready var _list: VBoxContainer = $Card/Rows
+@onready var _list_top := _list.position.y
 @onready var _settings: VBoxContainer = $Card/Settings
 @onready var _stress: HSlider = $Card/Settings/Stress/Slider
 @onready var _mouse: HSlider = $Card/Settings/Mouse/Slider
@@ -73,6 +74,7 @@ func show_rows(title: String, notes: Array, rows: Array) -> void:
 	_title = title
 	_notes = notes
 	_rows = rows
+	_list.position.y = _list_top
 	_settings.hide()
 	_list.show()
 	for old in _list.get_children():
@@ -88,6 +90,13 @@ func show_rows(title: String, notes: Array, rows: Array) -> void:
 		_list.add_child(button)
 	_write()
 	(_list.get_child(0) as Button).grab_focus()
+
+
+## A page to read, with one button. Its name is "back".
+func show_text(title: String, lines: Array) -> void:
+	show_rows(title, [lines], [["back", "НАЗАД"]])
+	_note.size.y = 0.0
+	_list.position.y = maxf(_note.position.y + _note.get_combined_minimum_size().y + 14.0, _list_top)
 
 
 ## Esc inside of the settings only leaves the settings.
