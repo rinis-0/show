@@ -238,6 +238,38 @@ def rest_fingers(p, arm, pairs, side, size, curl=.22):
     return p
 
 
+@dataclass
+class Bust:
+    """The chest of a woman under her clothes: two round shapes, the cloth lies on them and is stretched between them."""
+    # The roundest place: to the side, up and forward.
+    side: float
+    height: float
+    reach: float
+    # How far it goes to the side, up and down from there.
+    wide: float
+    rise: float
+    falls: float
+    # How flat the cloth is stretched to the middle, and how thick it is: a thick one has no edges.
+    stretch: float
+    soft: float = .007
+    # Half is a ball, more is a longer slope from the collar bones.
+    slope: float = .5
+
+
+def bust(p, size, depth=None):
+    """How far the clothes come forward. depth: where the cloth was before, if it is not at the points themselves."""
+    x, y, d = np.abs(p[:, 0]), p[:, 1], p[:, 2]
+    depth = d if depth is None else depth
+    side = np.where(x > size.side, (x - size.side) / size.wide, (size.side - x) / size.stretch)
+    up = y > size.height
+    r = np.hypot(side, (y - size.height) / np.where(up, size.rise, size.falls))
+    round_ = np.clip(1 - r * r, 0, 1) ** np.where(up, size.slope, .5)
+    ball = size.reach - .085 + .085 * round_ - .10 * np.maximum(r - 1, 0)
+    # The bigger of the two, with a soft edge.
+    more = size.soft * np.logaddexp(0, (ball - depth) / size.soft)
+    return more * ramp(d, .02, .07) * (1 - ramp(r, 1.1, 1.8))
+
+
 def normals_of(p, faces):
     n = np.zeros_like(p)
     for f in faces:
