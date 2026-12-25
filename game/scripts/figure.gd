@@ -48,6 +48,10 @@ var _parts := {}
 @onready var _legs: Array[Limb] = [$LegLeft, $LegRight]
 
 
+func _init() -> void:
+	_wear = 0.0
+
+
 func _ready() -> void:
 	super()
 	for limb: Limb in _arms + _legs:

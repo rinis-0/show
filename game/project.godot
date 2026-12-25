@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Efir"
-run/main_scene="res://scenes/act1_studio_air.tscn"
+run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [gui]
@@ -55,6 +55,7 @@ interact={
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
 
 [shader_globals]
 
@@ -69,4 +70,16 @@ room_low={
 room_size={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
+}
+stress={
+"type": "float",
+"value": 0.0
+}
+stress_grime={
+"type": "sampler2D",
+"value": "res://assets/textures/grime.png"
+}
+stress_tint={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
 }

@@ -37,6 +37,12 @@ var is_empty := false:
 			(lamps.get_node(part) as MeshInstance3D).material_override = _dark if value else null
 		_show()
 
+## The stress of the host, from 0 to 1, see Gloom: the day turns overcast and the lamps get weaker.
+var gloom := 0.0:
+	set(value):
+		gloom = value
+		_show()
+
 var _lamp_energy := {}
 var _dark := StandardMaterial3D.new()
 
@@ -51,23 +57,29 @@ func _ready() -> void:
 
 func _show() -> void:
 	sun.light_color = _between(SUN)
-	sun.light_energy = _between(SUN_ENERGY)
+	sun.light_energy = _between(SUN_ENERGY) * lerpf(1.0, 0.1, gloom)
 	sun.visible = sun.light_energy > 0.01
 	var air := environment.environment
-	air.ambient_light_color = _between(AMBIENT)
-	air.ambient_light_energy = _between(AMBIENT_ENERGY)
+	air.ambient_light_color = _overcast(_between(AMBIENT))
+	air.ambient_light_energy = _between(AMBIENT_ENERGY) * lerpf(1.0, 0.62, gloom)
 	var sky: ProceduralSkyMaterial = air.sky.sky_material
-	sky.sky_top_color = _between(SKY_TOP)
-	sky.sky_horizon_color = _between(SKY_LOW)
-	sky.ground_horizon_color = _between(SKY_LOW)
+	sky.sky_top_color = _overcast(_between(SKY_TOP))
+	sky.sky_horizon_color = _overcast(_between(SKY_LOW))
+	sky.ground_horizon_color = _overcast(_between(SKY_LOW))
 	for lamp: OmniLight3D in _lamp_energy:
-		lamp.light_energy = _lamp_energy[lamp] * _between(LAMPS)
+		lamp.light_energy = _lamp_energy[lamp] * _between(LAMPS) * lerpf(1.0, 0.5, gloom)
 		lamp.visible = not (is_empty and String(lamp.name) in EMPTY_LIGHTS)
 	for part: MeshInstance3D in awning.get_children():
 		var cloth := part.get_active_material(0) as ShaderMaterial
 		if cloth and cloth.get_shader_parameter("emission_color") != null:
 			cloth.set_shader_parameter("emission_color", Vector3.ONE * _between(AWNING))
 	night_lights.visible = hour > 1.3
+
+
+## The same color behind clouds.
+func _overcast(color: Color) -> Color:
+	var gray := color.get_luminance() * 0.75
+	return color.lerp(Color(gray, gray, gray * 1.05), gloom * 0.85)
 
 
 func _between(values: Array) -> Variant:

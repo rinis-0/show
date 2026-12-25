@@ -11,6 +11,9 @@ extends FreeWalk
 
 const CLOCK_SPEED := 0.6
 
+## Group of lamps: how much of its light is left for a moment, see Haunting.
+var sighs := {}
+
 var _levels := {}
 var _minutes := 0.0
 var _clocks: Array[Node]
@@ -43,5 +46,5 @@ func _show_light(delta: float) -> void:
 	var number := 0
 	for group: String in rooms:
 		_levels[group] = move_toward(_levels[group], 1.0 if _is_near(group) else 0.0, delta / change_time)
-		_place.dim(group, smoothstep(0.0, 1.0, _levels[group]) * (1.0 - breath * (0.5 + 0.5 * sin(now * 0.7 + number * 1.9))))
+		_place.dim(group, smoothstep(0.0, 1.0, _levels[group]) * (1.0 - breath * (0.5 + 0.5 * sin(now * 0.7 + number * 1.9))) * sighs.get(group, 1.0))
 		number += 1

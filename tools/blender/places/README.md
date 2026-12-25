@@ -1,4 +1,4 @@
-# The office, channel 86, the cable company, the hospital and the dreams
+# The studio, the office, channel 86, the cable company, the hospital and the dreams
 
 Every place is one script that builds everything: walls, furniture, small things and lamps. There is no model to edit by hand.
 Needs Blender 4.5 and the textures from `tools/textures/place_textures.py`.
@@ -8,13 +8,19 @@ blender -b --factory-startup --python-exit-code 1 --python office.py -- ../../..
 blender -b office.blend --python-exit-code 1 --python ../home/light.py -- ../../../game/assets/office 96
 ```
 
-The same for `channel86.py`, `cable.py`, `hospital.py` and `dreams.py`. The light of one place takes about five minutes.
+The same for `studio.py`, `channel86.py`, `cable.py`, `hospital.py` and `dreams.py`. The light of one place takes about five minutes.
 Do not make the textures again while the light is counted: Blender would see a missing picture and paint the walls pink.
 
 - `base.py`: rooms with doors and windows, and the way to Blender. The shapes themselves are in `../home/kit.py`.
 - `things.py`: furniture and small things that all places share. Zero is on the floor, the front looks to +z.
 - `dreams.py` models almost nothing. It runs the scripts of the flat, the hospital, the office and the control room, takes their shapes, cuts, bends and mirrors them and joins them with doors that can not be there. When one of these places changes, the dreams change with it after the two commands above.
 - `colors.json`: plain colors. `prints_<place>.json`: where the pictures are in `prints.png` of the place, written by `place_textures.py`.
+
+The studio is different in three ways:
+
+- The cameras, the control desk, the sofa and the curtains are models of the game (`tools/blender/studio`). In `studio.py` they are plain boxes in the part `Proxy`: they throw baked shadows and do not go to the game.
+- `Wear` holds everything that has gone bad with the years: props, the bucket, peeled paint. The memory of the first year hides it, so it throws no shadows. `Stands` are the lamps of the set, the camera on air does not see them.
+- People and furniture still get light from the usual lamps of `studio_whitebox.tscn`. On air the baked light is almost off and only the lamps of the set are left, see `scripts/on_air.gd`.
 
 The `.blend` files are temporary, do not commit them.
 

@@ -26,13 +26,18 @@ func interact() -> void:
 	go(get_tree(), leads_to, arrive_at)
 
 
+static func go(tree: SceneTree, scene: String, arrive: String) -> void:
+	entrance = arrive
+	Story.arrive(scene, arrive)
+	remember(scene)
+	change(tree, _known[scene])
+
+
 ## The old scene leaves right after its frame signal. Otherwise what still waits for that signal,
 ## for example an unfinished line, would wake up once more outside of the tree and hang.
-static func go(tree: SceneTree, scene: String, arrive: String) -> void:
+static func change(tree: SceneTree, scene: PackedScene) -> void:
 	await tree.process_frame
-	entrance = arrive
-	remember(scene)
-	tree.change_scene_to_packed.call_deferred(_known[scene])
+	tree.change_scene_to_packed.call_deferred(scene)
 
 
 static func remember(scene: String) -> void:

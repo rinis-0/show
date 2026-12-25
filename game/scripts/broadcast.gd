@@ -31,6 +31,7 @@ const OPERATOR := 30.0
 const RELAXED := 46.0
 const OWN_EYES := 60.0
 const MUSIC := {
+	"opening": preload("res://assets/music/show/opening.ogg"),
 	"news": preload("res://assets/music/show/news.ogg"),
 	"quiz": preload("res://assets/music/show/quiz.ogg"),
 	"fair": preload("res://assets/music/show/fair.ogg"),

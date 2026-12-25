@@ -251,6 +251,38 @@ put('door_hall', plate('ОБОРУДОВАНИЕ', 78, 'вход по журна
 place('hospital'); common(); put('board', hospital_board()); [put(f'number{n}', number(n)) for n in (1, 2, 3, 4, 5, 6)]; put('electric', electric()); put('screen_fish', screen('fish')); put('notice_quiet', notice('ТИШИНА', ('Тихий час с 14 до 16.', 'Остальное время тоже.'), 64, 28)); put('door_doctor', plate('ВРАЧ', 50, 'на обходе')); put('chart', form('ЛИСТ НАБЛЮДЕНИЯ', 10, False, 3.0)); put('hands', notice('МОЙТЕ РУКИ', ('перед приемом,', 'после приема,', 'вместо приема'), 50, 46, (196, 214, 206)))
 
 
+
+def cassettes(n=22, first=112):
+    """Home tapes with the number of the show written by hand. One of them is older than the others."""
+    d = Pen(n * 5, 38, (18, 18, 20), 5); f = d.font('Comic Sans MS', 3.1); g = d.font('Arial Bold', 1.9)
+    for i in range(n):
+        old = first + i == 127; x = i * 5; d.box((x + .2, .4, x + 4.8, 38), (48, 40, 36) if old else (30, 30, 33) if i % 5 else (52, 50, 54)); d.box((x + .9, 5, x + 4.1, 33), (206, 176, 112) if old else ((222, 216, 200), (214, 208, 196), (198, 206, 208))[i % 3])
+        d.box((x + .9, 5, x + 4.1, 9), (150, 44, 36) if old else (60, 78, 128)); d.center(x + 2.5, 5.9, '86', g, (232, 226, 210)); [d.center(x + 2.5, 11 + j * 4.2, c, f, BLUE) for j, c in enumerate(str(first + i))]; [d.line((x + 1.5, 26 + j * 2, x + 3.5, 26 + j * 2), (120, 118, 130), .25) for j in range(3)]
+    return aged(d, .08, blur=.25)
+
+
+def egg_tray():
+    """A cardboard tray for thirty eggs: the cheapest thing against echo."""
+    y, x = np.mgrid[0:240, 0:240] / 40.0; v = np.cos(2 * np.pi * x) * np.cos(2 * np.pi * y); gy, gx = np.gradient(v); shade = 1 + (gy * 2.6 + gx * 1.2) + v * .16; edge = np.minimum(np.minimum(x, 6 - x), np.minimum(y, 6 - y)); return paint((126, 118, 104), 4, 4, 240, 240) * np.clip(shade * (1 - .35 * np.exp(-(edge / .12) ** 2)), .35, 1.5)[..., None]
+
+
+def old_mirror():
+    """What a dull mirror remembers of the room."""
+    d = Pen(60, 68, (150, 156, 150)); d.box((0, 34, 60, 68), (60, 88, 82)); d.box((36, 0, 45, 68), (128, 132, 126)); d.box((36, 34, 45, 68), (52, 76, 72)); d.box((6, 20, 16, 68), (74, 50, 36)); a = d.done(7)
+    h, w = a.shape[:2]; y, x = np.mgrid[0:h, 0:w]; edge = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)); spots = np.clip(noise(h, w, 12) - 1.9 + 1.7 * np.exp(-(edge / 9) ** 2), 0, 1)[..., None]; return a * (1 - spots * .6) + np.array((40, 36, 32)) * spots * .6
+
+
+def letters_86(): d = Pen(80, 90, (196, 150, 60)); d.box((2, 2, 78, 88), (30, 42, 86), (222, 184, 90), 1.6); d.center(40, 6, '86', d.font('Arial Black', 48), (232, 188, 76)); d.center(40, 70, 'НОВОСТНОЕ РАГУ', d.font('Arial Bold', 7.6), (226, 218, 198)); return aged(d, .32, (70, 56, 40))
+def missing_cat(): d = Pen(42, 60, (218, 212, 194)); d.center(21, 4, 'ПРОПАЛ КОТ', d.font('Arial Bold', 5.6), INK); d.ellipse((12, 20, 30, 38), (70, 66, 64)); d.poly(((13, 25), (13, 15), (20, 21)), (70, 66, 64)); d.poly(((29, 25), (29, 15), (22, 21)), (70, 66, 64)); [d.ellipse((x, 26, x + 3, 29), (206, 196, 120)) for x in (15.5, 23.5)]; d.center(21, 42, 'Отзывается', d.font('Arial', 4), INK); d.center(21, 48, 'не всегда', d.font('Arial', 4), INK); return aged(d, .4)
+def quiet_lamp(): d = Pen(64, 24, (120, 24, 20)); d.box((1, 1, 63, 23), None, (60, 14, 12), 1); d.center(32, 2.6, 'ТИХО!', d.font('Arial Bold', 9), (250, 226, 200)); d.center(32, 13.6, 'ИДЕТ СЪЕМКА', d.font('Arial Bold', 6), (250, 226, 200)); return d.done(.3)
+
+
+place('studio'); common(); put('cassettes', cassettes()); put('egg_tray', egg_tray()); put('mirror', old_mirror()); put('letters_86', letters_86()); put('poster', poster_86()); put('pale', pale()); put('electric', electric()); put('quiet', quiet_lamp()); put('no_smoking', forbidden(False)); [put(f'tapes{i}', tapes()) for i in range(2)]; put('binders0', binders()); [put(f'box{i}', box_label(t)) for i, t in enumerate(('РЕКВИЗИТ', 'ПРОВОДА', 'НЕ НАШЕ'))]
+for name, text, small in (('notary', 'НОТАРИУС', 'заверено'), ('storage', 'СКЛАД', 'ключ у нотариуса'), ('insurance', 'СТРАХОВАНИЕ', 'по записи'), ('shoes', 'РЕМОНТ ОБУВИ', 'ключ на складе'), ('wc', 'ТУАЛЕТ', 'ключ в страховании'), ('exit', 'ВЫХОД', '')): put('door_' + name, plate(text, 76, small))
+put('for_rent', notice('СДАЕТСЯ', ('помещение', 'с историей', 'звонить вечером'), 60, 46)); put('cat', missing_cat()); put('slam', notice('АРЕНДАТОРАМ', ('дома Заводская, 12!', 'Просьба не хлопать', 'дверьми. Потолок.'), 62, 44)); put('schedule', notice('МОНТАЖ', ('Пн Новостное рагу', 'Вт Новостное рагу', 'Ср Новостное рагу', 'Чт Новостное рагу', 'Пт Новостное рагу'), 56, 50))
+put('note_tape', note(('Отдать до 7!', 'до 7 ВЕЧЕРА', '(вечера)'), size=4.6)); put('note_makeup', note(('Пудра', 'кончилась.', 'Не ищите'), (214, 180, 170))); put('note_roof', note(('Течет.', 'Ведро', 'не убирать'), (190, 206, 190)))
+
+
 def pack(prints, size):
     """Rows of pictures, the tall ones first. Every picture has a border of its own edge color, so nothing leaks in from the neighbour."""
     out = np.zeros((size, size, 3), 'uint8'); where = {}; u = v = row = 0; pad = 4

@@ -22,6 +22,8 @@ const PLACE_SHINE := {
 @export var groups := {}
 ## Material: the group whose lamp is inside, and how much it glows. An empty group glows always.
 @export var shades := {}
+## Usual lamps that are only for people and furniture leave this layer out: the light of the walls is counted already.
+@export_flags_3d_render var layers := 1
 
 
 func _ready() -> void:
@@ -29,6 +31,7 @@ func _ready() -> void:
 		_glint_energy[glint] = glint.light_energy
 	for part: MeshInstance3D in $Model.find_children("*", "MeshInstance3D", true, false):
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		part.layers = layers
 		for surface in part.mesh.get_surface_count():
 			var material_name := part.mesh.surface_get_material(surface).resource_name
 			part.set_surface_override_material(surface, glass if material_name == "glass" else _paint(material_name, {}))
@@ -49,7 +52,9 @@ func _paint(material_name: String, _pictures: Dictionary) -> ShaderMaterial:
 	material.set_shader_parameter("albedo_tex", _find_picture(material_name))
 	for group: String in groups:
 		material.set_shader_parameter("light_%d" % groups.keys().find(group), load("%s/light_%s.png" % [folder, group]))
-	var shine: Vector2 = PLACE_SHINE.get(material_name.get_slice("__", 1) if "__" in material_name else material_name, Vector2(0.95, 0.1))
+	var own := material_name.get_slice("__", 1) if "__" in material_name else material_name
+	var shine: Vector2 = PLACE_SHINE.get(own, Vector2(0.95, 0.1))
+	material.set_shader_parameter("wear", WEAR.get("prints" if own.begins_with("prints") else own, 1.0))
 	material.set_shader_parameter("roughness", shine.x)
 	material.set_shader_parameter("specular", shine.y)
 	if shades.has(material_name) and shades[material_name][0] == "":
@@ -75,6 +80,8 @@ func _find_picture(material_name: String) -> Texture2D:
 
 
 func _set_level(level: float, group: String) -> void:
+	_levels[group] = level
+	level *= _left.get(group, 1.0)
 	for material in _materials:
 		var shade: Array = shades.get(material.resource_name, ["", 0.0])
 		if shade[0] == group:

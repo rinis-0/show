@@ -60,8 +60,10 @@ The game begins cozy and turns into this step by step. The turning point is the 
 
 ## Interface
 
-**The feeling: iOS.** A button is so pleasant to press that the hand wants to do it again. We take the feeling from Apple, not the look: the look belongs to our world (paper, prompter, old TV). The menu is the desk of the studio with worn keys and faders, the answers are paper cards of the host. Nothing flat and nothing that looks like an app or a web page.
+**The feeling: things of the studio.** A key of an old TV set, a paper card in the hand, a cassette that goes in with a click. A button is so pleasant to press that the hand wants to do it again. Nothing looks like an app or a web page.
 
+- The menu is a TV set: a card of the channel on blue, pale yellow letters with a hard dark shadow, a picture of 4:3. The main menu is the TV in the flat of the host, the pause is a break in the broadcast. Its words are in `game/dialogue/menu.json`.
+- The answers are paper cards of the host.
 - Instant: the control reacts in the same frame the finger or the mouse goes down. Animation follows the hand, the hand never waits for animation.
 - Physical: pressed, it gets a little smaller (about 0.97) and comes back like a soft spring, in 0.15 to 0.3 s. No linear motion, no sudden jumps.
 - It has a voice: a short, soft, low click on press and a lighter one on release, quieter than speech, slightly different every time. On a gamepad, a light tap of vibration.
@@ -71,9 +73,10 @@ The game begins cozy and turns into this step by step. The turning point is the 
 - One family: the same action feels the same everywhere. Use the shared style and timings, do not tune every button by hand.
 - Always readable, also at stage 4. Text is never sacrificed to the mood.
 
-**Where the two meet.** The world falls apart, the button stays perfect. It is our most Kafkaesque detail: the nicest click in the game signs the contract.
-- Stress may spoil only the choice of an answer, as described in docs/design.md. It pulls the cursor, but it never eats a press and never adds a delay.
-- The pause menu, settings and subtitles are always honest, at any stage and any stress.
+**Where the two meet.** The world falls apart, the button works perfectly. It is our most Kafkaesque detail: the nicest click in the game signs the contract.
+- Stress pulls the cursor when the player chooses an answer, as described in docs/design.md, but it never eats a press and never adds a delay.
+- Stress changes the look of the menu, like the look of every place: the color leaves, the picture sags and doubles, the note under the title gets stranger. The menu never tells about the stress.
+- The names of the buttons, the settings and the subtitles are always honest. Everything in the menu works and can be read at any stress.
 
 ## Check before you finish
 

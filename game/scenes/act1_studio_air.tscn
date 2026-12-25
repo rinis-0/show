@@ -1,4 +1,4 @@
-[gd_scene load_steps=68 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/visit.gd" id="visit"]
 [ext_resource type="Script" path="res://scripts/talk.gd" id="talk"]
@@ -38,6 +38,15 @@
 [ext_resource type="Script" path="res://scripts/music.gd" id="music"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause_menu"]
 [ext_resource type="AudioStream" path="res://assets/music/studio_theme.ogg" id="studio_theme"]
+[ext_resource type="Script" path="res://scripts/gloom.gd" id="gloom"]
+[ext_resource type="PackedScene" path="res://scenes/editing_corner.tscn" id="editing_corner"]
+
+[sub_resource type="CylinderShape3D" id="EditorReach"]
+height = 1.3
+radius = 0.36
+
+[sub_resource type="BoxShape3D" id="CassettesReach"]
+size = Vector3(0.8, 0.5, 0.45)
 
 [sub_resource type="BoxShape3D" id="ToOfficeReach"]
 size = Vector3(0.95, 2.1, 0.24)
@@ -176,59 +185,6 @@ render_target_update_mode = 4
 
 [node name="Location" parent="Screen/World" instance=ExtResource("location")]
 
-[node name="HostBody" parent="Screen/World/Location/Studio/Set"]
-visible = false
-use_collision = false
-
-[node name="HostHead" parent="Screen/World/Location/Studio/Set"]
-visible = false
-use_collision = false
-
-[node name="ScriptSheet" parent="Screen/World/Location/Studio/EntryArea"]
-visible = false
-
-[node name="Backdrop" parent="Screen/World/Location/Studio/Set"]
-visible = false
-use_collision = false
-
-[node name="FakeCityView" parent="Screen/World/Location/Studio/Set"]
-visible = false
-use_collision = false
-
-[node name="SideFlat" parent="Screen/World/Location/Studio/Set"]
-visible = false
-use_collision = false
-
-[node name="SideFlat2" parent="Screen/World/Location/Studio/Set"]
-visible = false
-use_collision = false
-
-[node name="BackdropProp" parent="Screen/World/Location/Studio/Set"]
-visible = false
-
-[node name="LogoPanel" parent="Screen/World/Location/Studio/Set"]
-visible = false
-
-[node name="Logo" parent="Screen/World/Location/Studio/Set"]
-visible = false
-
-[node name="Desk" parent="Screen/World/Location/Studio/Set"]
-visible = false
-size = Vector3(1.66, 0.75, 0.74)
-
-[node name="DeskPaper" parent="Screen/World/Location/Studio/Set"]
-visible = false
-
-[node name="Mug" parent="Screen/World/Location/Studio/Set"]
-visible = false
-
-[node name="Mic" parent="Screen/World/Location/Studio/Set"]
-visible = false
-
-[node name="Kettle" parent="Screen/World/Location/Studio/EntryArea"]
-visible = false
-use_collision = false
-
 [node name="Teleprompter" parent="Screen/World/Location/Studio/Camera1"]
 material = SubResource("PrompterGlass")
 
@@ -252,11 +208,12 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.3, 0, 1.2)
 [node name="Office" type="Marker3D" parent="Screen/World/Entrances"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 1.55)
 
-[node name="OnAir" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui", "room_lights", "behind_camera")]
+[node name="OnAir" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui", "room", "room_lights", "behind_camera")]
 script = ExtResource("on_air")
+room = NodePath("../Location")
 ui = NodePath("../../../BroadcastUI")
 room_lights = [NodePath("../Location/Lights/SoftDirection"), NodePath("../Location/Lights/StudioTubeLight"), NodePath("../Location/Lights/StudioTubeLight2"), NodePath("../Location/Lights/SetSpot")]
-behind_camera = [NodePath("../Location/Studio/Camera1"), NodePath("../Operator"), NodePath("../PrompterFrame"), NodePath("../TallyPost"), NodePath("../Broadcast/Tally"), NodePath("../Location/Studio/LampStand"), NodePath("../Location/Studio/LampStand2"), NodePath("../Location/Studio/WearAndTear/CeilingProp"), NodePath("../Location/Studio/WearAndTear/CeilingPropPlank"), NodePath("../CurtainSet/Armchair"), NodePath("../CurtainSet/PlantTable")]
+behind_camera = [NodePath("../Location/Studio/Camera1"), NodePath("../Operator"), NodePath("../PrompterFrame"), NodePath("../TallyPost"), NodePath("../Broadcast/Tally"), NodePath("../Location/Model/Stands"), NodePath("../Location/Model/Wear"), NodePath("../CurtainSet/Armchair"), NodePath("../CurtainSet/PlantTable")]
 
 [node name="Camera" type="Camera3D" parent="Screen/World/OnAir"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 1.16, -1.6)
@@ -426,7 +383,32 @@ mesh = SubResource("TallyPostMesh")
 [node name="Operator" parent="Screen/World" instance=ExtResource("operator")]
 transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, 3.72, 0, -1.62)
 
+[node name="EditingCorner" parent="Screen/World" instance=ExtResource("editing_corner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.72, 0, -0.82)
+
 [node name="Objects" type="Node3D" parent="Screen/World"]
+
+[node name="Editor" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 0.85, -0.82)
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_studio_remarks.json"
+key = "editor"
+prompt = "Поговорить с монтажером"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Editor"]
+shape = SubResource("EditorReach")
+
+[node name="Cassettes" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, 0.62, -1.82)
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_studio_remarks.json"
+key = "cassettes"
+prompt = "Посмотреть кассеты"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Cassettes"]
+shape = SubResource("CassettesReach")
 
 [node name="Operator" type="Area3D" parent="Screen/World/Objects"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.72, 0.9, -1.62)
@@ -624,6 +606,19 @@ visible = false
 
 [node name="InteractionUI" parent="." instance=ExtResource("interaction_ui")]
 
+[node name="Gloom" type="Node" parent="." node_paths=PackedStringArray("environment", "room", "lights")]
+script = ExtResource("gloom")
+environment = NodePath("../Screen/World/Location/Environment")
+tint = Color(0.95, 1, 0.99, 1)
+room = NodePath("../Screen/World/Location")
+groups = {
+"studio": [1.0, 0.86, 0.7, 0.54],
+"set": [1.0, 0.95, 0.88, 0.8],
+"corridor": [1.0, 0.84, 0.66, 0.48],
+"booth": [1.0, 0.96, 0.9, 0.84]
+}
+lights = [NodePath("../Screen/World/Location/Lights/SoftDirection"), NodePath("../Screen/World/Location/Lights/StudioTubeLight"), NodePath("../Screen/World/Location/Lights/StudioTubeLight2"), NodePath("../Screen/World/Location/Lights/CorridorTubeLight"), NodePath("../Screen/World/Location/Lights/CorridorTubeLight2"), NodePath("../Screen/World/Location/Lights/CorridorTubeLight3")]
+
 [node name="PauseMenu" parent="." instance=ExtResource("pause_menu")]
 
 [connection signal="music_requested" from="Screen/World/Intro" to="Music" method="play_show"]
@@ -638,6 +633,9 @@ visible = false
 [connection signal="finished" from="Screen/World/Broadcast" to="." method="_on_broadcast_finished"]
 [connection signal="finished" from="Screen/World/Visit" to="." method="_on_visit_finished"]
 [connection signal="remark_requested" from="Screen/World/Objects/Operator" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Editor" to="InteractionUI" method="show_remark"]
+[connection signal="interacted" from="Screen/World/Objects/Editor" to="Screen/World/EditingCorner" method="answer"]
+[connection signal="remark_requested" from="Screen/World/Objects/Cassettes" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Palych" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Lera" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Zucchini" to="InteractionUI" method="show_remark"]

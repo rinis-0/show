@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/remark.gd" id="remark_s"]
 [ext_resource type="PackedScene" path="res://scenes/interaction_ui.tscn" id="interaction_ui_p"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause_menu_p"]
+[ext_resource type="Script" path="res://scripts/gloom.gd" id="gloom"]
 
 [sub_resource type="ShaderMaterial" id="ScreenMaterial"]
 shader = ExtResource("retro_screen_s")
@@ -448,6 +449,18 @@ prompt = "Открыть сейф"
 shape = SubResource("SafeReach")
 
 [node name="InteractionUI" parent="." instance=ExtResource("interaction_ui_p")]
+
+[node name="Gloom" type="Node" parent="." node_paths=PackedStringArray("environment", "room", "outside")]
+script = ExtResource("gloom")
+environment = NodePath("../Screen/World/Place/Environment")
+tint = Color(1, 0.98, 0.93, 1)
+room = NodePath("../Screen/World/Place")
+groups = {
+"day": [1.0, 0.72, 0.5, 0.36],
+"lamps": [1.0, 0.9, 0.8, 0.72],
+"desk": [1.0, 1.0, 0.95, 0.85]
+}
+outside = NodePath("../Screen/World/Place/Outside")
 
 [node name="PauseMenu" parent="." instance=ExtResource("pause_menu_p")]
 

@@ -8,21 +8,25 @@
 
 [sub_resource type="ShaderMaterial" id="skin"]
 shader = ExtResource("surface")
+shader_parameter/wear = 0.0
 shader_parameter/albedo_tex = ExtResource("tex_skin")
 shader_parameter/world_tiles = 4.0
 
 [sub_resource type="ShaderMaterial" id="cloth"]
 shader = ExtResource("surface")
+shader_parameter/wear = 0.0
 shader_parameter/albedo_tex = ExtResource("tex_cloth")
 shader_parameter/world_tiles = 2.0
 
 [sub_resource type="ShaderMaterial" id="dark"]
 shader = ExtResource("surface")
+shader_parameter/wear = 0.0
 shader_parameter/albedo_tex = ExtResource("tex_dark")
 shader_parameter/world_tiles = 2.0
 
 [sub_resource type="ShaderMaterial" id="trousers"]
 shader = ExtResource("surface")
+shader_parameter/wear = 0.0
 shader_parameter/albedo_tex = ExtResource("tex_trousers")
 shader_parameter/world_tiles = 2.0
 

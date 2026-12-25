@@ -33,7 +33,7 @@ def flat(p):
 
 class Kit:
     def __init__(self, seed=86):
-        self.rng = np.random.default_rng(seed); self.parts = {}; self.solids = []; self.turn, self.move = np.eye(3), np.zeros(3); self.group = 'Room'
+        self.rng = np.random.default_rng(seed); self.parts = {}; self.solids = []; self.worn = []; self.turn, self.move = np.eye(3), np.zeros(3); self.group = 'Room'
 
     @contextmanager
     def at(self, x=0, y=0, z=0, yaw=0, pitch=0, roll=0):
@@ -113,7 +113,7 @@ class Kit:
 
     def solid(self, at, size, yaw=0):
         """Nobody walks through this box."""
-        h = np.array(size, float) / 2; t = turned(yaw); pts = [self.turn @ (np.array(at, float) + t @ (h * (np.array(s) * 2 - 1))) + self.move for s in np.ndindex(2, 2, 2)]; self.solids.append(pts)
+        h = np.array(size, float) / 2; t = turned(yaw); pts = [self.turn @ (np.array(at, float) + t @ (h * (np.array(s) * 2 - 1))) + self.move for s in np.ndindex(2, 2, 2)]; (self.worn if self.group == 'Wear' else self.solids).append(pts)
 
     def mesh(self, material, points, faces, uvs, angle=50.0, flip=False, charts=None):
         """Any mesh: faces that meet at less than the angle become smooth. uvs: one for each corner of each face."""

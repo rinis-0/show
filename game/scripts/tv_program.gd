@@ -11,7 +11,7 @@ const WHITE := Color(0.94, 0.94, 0.9)
 ## Seconds for one card with words.
 @export var card_time := 3.6
 
-## "off", "snow", "concert", "garden", "ads", "fishing" or "card".
+## "off", "snow", "concert", "garden", "ads", "fishing", "chess" or "card".
 var program := "off":
 	set(value):
 		program = value
@@ -61,6 +61,8 @@ func _draw() -> void:
 			_draw_ads()
 		"fishing":
 			_draw_fishing()
+		"chess":
+			_draw_chess()
 		"card":
 			_draw_end_card()
 	if _since_channel < 3.5:
@@ -117,6 +119,25 @@ func _draw_fishing() -> void:
 	draw_line(tip, float_at, Color(0.9, 0.9, 0.9, 0.7), 1.0)
 	draw_rect(Rect2(float_at - Vector2(2, 4), Vector2(4, 7)), Color(0.85, 0.15, 0.1))
 	draw_rect(Rect2(0, 122, 200, 38), Color(0.05, 0.12, 0.1, 0.72))
+	_write_card(_card(), 139.0, WHITE)
+
+
+## Two empty chairs and a board. Nothing has moved for years.
+func _draw_chess() -> void:
+	_fill(Color(0.2, 0.16, 0.13))
+	draw_rect(Rect2(0, 96, 200, 64), Color(0.3, 0.2, 0.13))
+	for side: float in [-1.0, 1.0]:
+		var chair := Vector2(100 + side * 74, 62)
+		draw_rect(Rect2(chair - Vector2(13, 22), Vector2(26, 36)), Color(0.36, 0.12, 0.1))
+		draw_rect(Rect2(chair + Vector2(-15, 14), Vector2(30, 8)), Color(0.28, 0.09, 0.08))
+	for row in 8:
+		for column in 8:
+			var light := (row + column) % 2 == 0
+			draw_rect(Rect2(60 + column * 10, 26 + row * 10, 10, 10), Color(0.86, 0.78, 0.6) if light else Color(0.36, 0.22, 0.14))
+	for i in 7:
+		draw_circle(Vector2(65 + (i * 30) % 80, 41 - (i % 2) * 10), 3.4, Color(0.1, 0.08, 0.08))
+		draw_circle(Vector2(65 + (i * 50) % 80, 91 + (i % 2) * 10), 3.4, Color(0.97, 0.94, 0.86))
+	draw_rect(Rect2(0, 122, 200, 38), Color(0.06, 0.05, 0.12, 0.78))
 	_write_card(_card(), 139.0, WHITE)
 
 

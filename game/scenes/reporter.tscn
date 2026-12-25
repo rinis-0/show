@@ -25,18 +25,22 @@
 
 [sub_resource type="ShaderMaterial" id="hand"]
 shader = ExtResource("surface")
+shader_parameter/wear = 0.0
 shader_parameter/albedo_tex = ExtResource("tex_hand")
 
 [sub_resource type="ShaderMaterial" id="zucchini"]
 shader = ExtResource("surface")
+shader_parameter/wear = 0.0
 shader_parameter/albedo_tex = ExtResource("tex_zucchini")
 
 [sub_resource type="ShaderMaterial" id="leaf"]
 shader = ExtResource("surface")
+shader_parameter/wear = 0.0
 shader_parameter/albedo_tex = ExtResource("tex_leaf")
 
 [sub_resource type="ShaderMaterial" id="newspaper"]
 shader = ExtResource("surface")
+shader_parameter/wear = 0.0
 shader_parameter/albedo_tex = ExtResource("tex_newspaper")
 
 [node name="Reporter" type="Node3D"]
