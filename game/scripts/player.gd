@@ -21,7 +21,7 @@ signal stand_requested
 @export var floor_steps: AudioStream
 
 ## Whoever hurries through the last line presses the button once more. That press must not begin
-## the same talk again, so it is not heard for so many milliseconds.
+## the same talk again, so the same object does not hear it for so many milliseconds.
 const REST := 350
 
 ## Turn off during dialogues and broadcasts.
@@ -29,9 +29,13 @@ var can_move := true:
 	set(value):
 		if value and not can_move:
 			_rests_until = Time.get_ticks_msec() + REST
+		elif can_move and not value:
+			_busy_with = _target
 		can_move = value
 
 var _rests_until := 0
+## What the player was looking at when they were stopped.
+var _busy_with: Interactable
 var _sitting := false
 var _target: Interactable
 var _walked := 0.0
@@ -58,7 +62,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and can_move:
 		_look(event.screen_relative)
-	elif event.is_action_pressed("interact") and Time.get_ticks_msec() < _rests_until:
+	elif event.is_action_pressed("interact") and _target != null and _target == _busy_with and Time.get_ticks_msec() < _rests_until:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact") and can_move and _target != null:
 		get_viewport().set_input_as_handled()
