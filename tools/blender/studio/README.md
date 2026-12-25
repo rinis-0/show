@@ -40,8 +40,8 @@ Bake them again after moving furniture or walls. Import messages about `room_ope
 
 ## Walking actors in Blender 5.3
 
-Open `models/host.blend`, `models/reporter.blend`, `models/nina.blend` or
-`models/waitress.blend`. Play frames 0 to 29 to preview the walk. Enable
+Open `models/host.blend`, `models/reporter.blend`, `models/nina.blend`,
+`models/waitress.blend`, `models/tape_editor.blend` or `models/old_man.blend`. Play frames 0 to 29 to preview the walk. Enable
 overlays and select Skeleton in Pose Mode to see the bones. The face meshes
 are attached to Head. Keep their UVs and the names of the materials when
 replacing the portraits. The texture paths for each actor and the separate
@@ -56,8 +56,9 @@ and skin weights to `game/assets/crew/` and leaves the preview in Blender.
 blender -b tools/blender/studio/models/host.blend --python-exit-code 1 --python tools/blender/studio/cast.py
 ```
 
-To regenerate all four actors from the original torso and head assets,
-omit the file. This overwrites manual edits to these four models.
+To regenerate the host, the reporter and the waitress from the original torso
+and head assets, omit the file. This overwrites manual edits to these models.
+Nina, the tape editor and the old man need one more file, see below.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 --python tools/blender/studio/cast.py
@@ -85,3 +86,25 @@ To build her again, unpack the bundle and run in this folder:
 ```bash
 /Applications/Blender.app/Contents/MacOS/Blender -b --python cast.py -- nina path/to/human_base_meshes_bundle.blend
 ```
+
+## The tape editor and the old man: the same way for men
+
+The body under the clothes of both is "Body Male - Realistic" from the same bundle: Dan Ulrich,
+Human Base Meshes of Blender Studio, version 1.4.1, license CC0. The bundle itself is not kept in the repository.
+
+- `ready_body.py` has the sizes of both bodies: `WOMAN` for Nina, `MAN` for the men.
+- `man_head.py` turns the head of the body into the head of a person: mesh, hair, glasses, the open mouth.
+  `tape_editor_head.py` and `old_man_head.py` have only what is their own: the shape of the face, its painting, the haircut.
+- `wear.py` and `paint.py` are the common tools for clothes and painting, Nina uses them too.
+  `man_wear.py` has what men share: trousers, the collar of a shirt, the weights of the bones.
+- `tape_editor_wear.py` has the sweater, `old_man_wear.py` has the suit with lapels, the tie and the badge.
+
+To build one of them again, run in this folder with `tape_editor` or `old_man`. For the old man it writes `models/old_man.blend`,
+`game/assets/crew/old_man.glb` and the pictures `game/assets/people/old_man_*.png`, and overwrites the changes made by hand:
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender -b --disable-autoexec --python cast.py -- old_man path/to/human_base_meshes_bundle.blend
+```
+
+The scenes are `game/scenes/tape_editor.tscn` and `game/scenes/old_man.tscn`. Set `at_desk` of the tape editor to true when he sits at a desk with his hands on markers:
+the palms lie down and he looks at the monitors.

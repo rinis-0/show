@@ -1,7 +1,4 @@
-"""Nina: the clothes cut along a ready body, and their paint. Called from cast.py.
-
-Every mesh is made twice: a detailed one that only casts folds and shadows into the texture, and a light one for the game.
-"""
+"""Nina: the clothes cut along a ready body, and their paint. Called from cast.py, the common part is in wear.py."""
 import sys
 from pathlib import Path
 
@@ -13,14 +10,17 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import ready_body as body
 import studio
-from ready_body import fade, ramp
+from paint import clouds, color, crease, line, lit, mix, noise, skin
+from ready_body import WOMAN, fade, ramp
+from wear import Clothes, light, paint, paint_hand, skin_hand, skin_leg, skin_shoe, twin
 
-PEOPLE = HERE.parents[2] / 'game' / 'assets' / 'people'
 HEM, CUFF, SKIRT_TOP, SKIRT_HEM = -.605, -.572, -.42, -.955
 # Triangles of the light meshes.
 UPPER, HAND, LEG = 2300, 560, 520
 # How much lower the head sits than on the other bodies, and how much wider the neck of the model is made.
-LOWER_HEAD, WIDE_NECK = .042, 1.12
+LOWER_HEAD, WIDE_NECK = .057, 1.15
+# How much shorter the hair is under the jaw, so that it still lies on the shoulders.
+SHORTER_HAIR = .015
 
 
 def opening(p):
@@ -33,30 +33,15 @@ def opening(p):
 
 
 def neckline(p):
-    """Below zero is the skin over the top."""
-    return -.128 + 6.0 * p[..., 0] ** 2 - p[..., 1]
+    """Below zero is the skin over the top. It goes close under the collar bones: a deep one makes the neck look long."""
+    return -.094 + 5.0 * p[..., 0] ** 2 - p[..., 1]
 
 
-class Dress:
+class Dress(Clothes):
     def __init__(self, blend):
-        points, self.faces = body.load(blend)
-        self.p, self.arm, self.pairs = body.to_game(points, self.faces)
-        self.normal = body.normals_of(self.p, self.faces)
-        self.soft_arm = body.smooth(self.arm, self.pairs, 14)
+        super().__init__(blend, WOMAN)
         self.skirt_drape = body.Drape(self.p, self.arm, SKIRT_TOP, SKIRT_HEM - .02, .05, .012)
         self.drape = body.Drape(self.p, self.arm, -.10, HEM - .02, .10, .014)
-
-    def mesh(self, name, points, keep):
-        """The faces whose points are all kept."""
-        chosen = [f for f in self.faces if all(keep[i] for i in f)]
-        used = np.unique([i for f in chosen for i in f])
-        number = {j: i for i, j in enumerate(used)}
-        o = studio.mesh_object(name, points[used], [[number[i] for i in f] for f in chosen])
-        # Remembers which points belong to the arm: a sleeve and the side of the body lie close to each other.
-        group = o.vertex_groups.new(name='arm')
-        for i, j in enumerate(used):
-            group.add([i], float(self.soft_arm[j]), 'REPLACE')
-        return o
 
     def upper(self):
         p, y = self.p.copy(), self.p[:, 1]
@@ -102,53 +87,12 @@ class Dress:
         b.to_mesh(o.data)
         b.free()
 
-    def hand(self):
-        keep = (self.arm > .5) & (self.p[:, 1] < -.52) & (self.p[:, 0] > 0)
-        return self.mesh('hand', self.p, keep)
-
     def leg(self):
         p, y = self.p.copy(), self.p[:, 1]
         p = body.smooth(p, self.pairs, 3, y < -.7)
         p += body.normals_of(p, self.faces) * .002
         # The toes are inside of the shoe, nobody sees them.
-        return self.mesh('leg', p, (y < -.80) & (self.p[:, 0] > .002) & (self.p[:, 2] < .10) & (y > body.FLOOR + .02))
-
-    def shoe(self, around, along):
-        """A flat shoe: the hull of the foot, cut along the edge where the stocking begins."""
-        foot = self.p[(self.p[:, 0] > 0) & (self.p[:, 1] < -1.33)]
-        back, front = foot[:, 2].min() - .004, foot[:, 2].max() + .008
-        t = (1 - np.cos(np.linspace(0, np.pi, along))) / 2
-        angle = np.linspace(-np.pi, np.pi, around + 1)
-        ways = np.stack([np.sin(angle), np.cos(angle)], 1)
-        rings, middles = [], []
-        for d in back + (front - back) * t:
-            near = foot[np.abs(foot[:, 2] - np.clip(d, back + .016, front - .020)) < .014]
-            middle = np.array([(near[:, 0].min() + near[:, 0].max()) / 2, body.FLOOR + .022])
-            far = ((near[:, :2] - middle) @ ways.T).max(0)
-            r = np.array([min(far[j] / max(ways[k] @ ways[j], .2) for j in range(around + 1) if ways[k] @ ways[j] > .3) for k in range(around + 1)])
-            rings.append(r + .005)
-            middles.append(middle)
-        rings, middles = np.array(rings), np.array(middles)
-        for _ in range(2):
-            rings[1:-1] = (rings[:-2] + rings[2:] + 2 * rings[1:-1]) / 4
-            middles[1:-1] = (middles[:-2] + middles[2:] + 2 * middles[1:-1]) / 4
-        # Round at the heel and at the toe.
-        end = np.sqrt(np.clip(1 - np.clip(1 - t / .10, 0, 1) ** 2, 0, 1)) * np.sqrt(np.clip(1 - np.clip(1 - (1 - t) / .22, 0, 1) ** 2, 0, 1))
-        rings *= (.12 + .88 * end)[:, None]
-        grid = []
-        for d, r, m in zip(back + (front - back) * t, rings, middles):
-            q = np.stack([m[0] + ways[:, 0] * r, m[1] + ways[:, 1] * r, np.full(around + 1, d)], 1)
-            q[:, 1] = np.clip(q[:, 1], body.FLOOR, shoe_edge(d))
-            grid.append(q)
-        w = around + 1
-        faces = [(i * w + k, i * w + k + 1, (i + 1) * w + k + 1, (i + 1) * w + k) for i in range(along - 1) for k in range(around)]
-        o = studio.mesh_object('shoe', np.concatenate(grid), faces)
-        uv = o.data.uv_layers.new().data
-        for f in o.data.polygons:
-            for loop, v in zip(f.loop_indices, f.vertices):
-                uv[loop].uv = (.01 + .98 * (v // w) / (along - 1), .01 + .98 * (v % w) / around)
-        o.data.shade_smooth()
-        return o
+        return self.mesh('leg', p, (y < -.80) & (self.p[:, 0] > .002) & (self.p[:, 2] < .10) & (y > WOMAN.floor + .02))
 
     def skirt(self, around, rows):
         # The rows are closer to each other at the edge of the cardigan, where a sitting person bends.
@@ -199,7 +143,7 @@ def skin_upper(rig, o):
     arm = np.array([v.groups[0].weight if v.groups else 0 for v in o.data.vertices])
     o.vertex_groups.clear()
     # The front of the cardigan hangs straight, or it would fold into the belly when she sits.
-    low = fade((-y + body.ELBOW_Y + .06) / .12)
+    low = fade((-y + WOMAN.elbow_y + .06) / .12)
     head = fade((y - .005) / .09) * (np.abs(x) < .1)
     trunk = [w * (1 - arm) for w in trunk_weights(x, y, d, .85 * ramp(d, -.03, .06))]
     trunk = [w * (1 - head) for w in trunk]
@@ -210,58 +154,19 @@ def skin_upper(rig, o):
     rig.skin(o, names, np.stack(weights, 1))
 
 
-def skin_hand(rig, o, side):
-    y = studio.points_of(o)[:, 1]
-    hand = fade((-y + body.WRIST_Y + .03) / .05)
-    rig.skin(o, ['Arm' + side + 'Bend', 'Arm' + side + 'End'], np.stack([1 - hand, hand], 1))
-
-
-def skin_leg(rig, o, side):
-    y = studio.points_of(o)[:, 1]
-    low = fade((-y + body.KNEE_Y + .06) / .12)
-    foot = fade((-y + body.ANKLE_Y + .02) / .045)
-    rig.skin(o, ['Leg' + side, 'Leg' + side + 'Bend', 'Leg' + side + 'End'], np.stack([1 - low, low * (1 - foot), low * foot], 1))
-
-
-def skin_shoe(rig, o, side):
-    rig.skin(o, ['Leg' + side + 'End'], np.ones((len(o.data.vertices), 1)))
-
-
 def skin_skirt(rig, o):
     rig.skin(o, TRUNK, np.stack(trunk_weights(*studio.points_of(o).T), 1))
-
-
-def twin(o, name):
-    """The other hand or leg."""
-    t = o.copy()
-    t.data = o.data.copy()
-    t.name = name
-    bpy.context.collection.objects.link(t)
-    p = studio.points_of(t) * (-1, 1, 1)
-    t.data.vertices.foreach_set('co', studio.to_blender(p).astype(np.float32).ravel())
-    b = bmesh.new()
-    b.from_mesh(t.data)
-    bmesh.ops.reverse_faces(b, faces=b.faces[:])
-    b.to_mesh(t.data)
-    b.free()
-    t.data.shade_smooth()
-    return t
-
-
-def light(high, name, triangles, halves=False):
-    o = studio.light_copy(high, name, triangles, halves)
-    return o
 
 
 def shapes(blend):
     """The detailed meshes and the light ones."""
     dress = Dress(blend)
-    high = {'upper': dress.upper(), 'hand': dress.hand(), 'leg': dress.leg(), 'skirt': dress.skirt(72, 40), 'shoe': dress.shoe(40, 40)}
+    high = {'upper': dress.upper(), 'hand': dress.hand(), 'leg': dress.leg(), 'skirt': dress.skirt(72, 40), 'shoe': dress.shoe(40, 40, shoe_edge)}
     for o in high.values():
         o.data.shade_smooth()
         o.name += '_high'
     low = {'upper': light(high['upper'], 'upper', UPPER, True), 'hand': light(high['hand'], 'hand', HAND),
-           'leg': light(high['leg'], 'leg', LEG), 'skirt': dress.skirt(26, 9), 'shoe': dress.shoe(14, 11)}
+           'leg': light(high['leg'], 'leg', LEG), 'skirt': dress.skirt(26, 9), 'shoe': dress.shoe(14, 11, shoe_edge)}
     low['skirt'].name, low['shoe'].name = 'skirt', 'shoe'
     for name in ('upper', 'hand', 'leg'):
         studio.unwrap(low[name], .008)
@@ -271,7 +176,8 @@ def shapes(blend):
 def wear(rig, blend):
     """Puts the body and the clothes on the skeleton. blend: the file of Human Base Meshes."""
     high, low = shapes(blend)
-    paint(high, low)
+    makers = {'upper': paint_upper, 'skirt': paint_skirt, 'leg': paint_leg, 'hand': lambda *a: paint_hand(*a, WOMAN, SKIN), 'shoe': paint_shoe}
+    paint(high, low, 'nina', makers, SIZES, WOMAN)
     for o in high.values():
         bpy.data.objects.remove(o, do_unlink=True)
     skin_upper(rig, low['upper'])
@@ -281,55 +187,11 @@ def wear(rig, blend):
         low[name].name = name + '_right'
         for o in (left, low[name]):
             o.vertex_groups.clear()
-        put(rig, low[name], 'Right')
-        put(rig, left, 'Left')
+        put(rig, low[name], 'Right', WOMAN)
+        put(rig, left, 'Left', WOMAN)
 
 
-# The paint. Everything is computed from the place of a pixel on the body, so the seams of the texture do not matter.
-
-def noise(p, scale, seed=0):
-    """Soft spots from -1 to 1, scale is their size in meters."""
-    q = np.asarray(p) / scale + 100 + seed * 17.3
-    i = np.floor(q).astype(np.int64)
-    f = q - i
-    f = f * f * (3 - 2 * f)
-
-    def corner(a, b, c):
-        n = (i[..., 0] + a) * 374761393 + (i[..., 1] + b) * 668265263 + (i[..., 2] + c) * 1440662683
-        n = (n ^ (n >> 13)) * 1274126177 & 0x7fffffff
-        return (n ^ (n >> 16)) % 1000 / 500 - 1
-    out = 0
-    for a in (0, 1):
-        for b in (0, 1):
-            for c in (0, 1):
-                k = np.where(a, f[..., 0], 1 - f[..., 0]) * np.where(b, f[..., 1], 1 - f[..., 1]) * np.where(c, f[..., 2], 1 - f[..., 2])
-                out = out + corner(a, b, c) * k
-    return out
-
-
-def clouds(p, scale, seed=0):
-    return noise(p, scale, seed) * .6 + noise(p, scale / 2.1, seed + 1) * .28 + noise(p, scale / 4.3, seed + 2) * .12
-
-
-def line(x, width):
-    """1 on the line, 0 further than its width."""
-    return np.clip(1 - np.abs(x) / width, 0, 1)
-
-
-def crease(x, width):
-    """A fold: a dark side and a lit side next to it."""
-    t = x / width
-    return -np.exp(-(t + .5) ** 2 * 2.2) + .75 * np.exp(-(t - .8) ** 2 * 1.6)
-
-
-def color(*rgb):
-    return np.array(rgb, float)
-
-
-def mix(a, b, k):
-    k = np.clip(k, 0, 1)[..., None]
-    return a * (1 - k) + b * k
-
+# The paint, see paint.py.
 
 SKIN = color(147, 122, 109)
 WOOL, WOOL_EDGE = color(63, 55, 60), color(76, 67, 72)
@@ -339,31 +201,20 @@ STOCKING = color(39, 36, 42)
 SHOE = color(52, 40, 40)
 
 
-def lit(base, normal, open_, relief, strength=1.0):
-    """Soft light from above and shadow in the depths, painted in."""
-    k = .60 + .40 * np.clip(open_, 0, 1) ** 1.1 + .10 * normal[..., 1] + .45 * relief
-    return base * (1 + (k - 1) * strength)[..., None]
-
-
-def skin(p, seed=0):
-    c = SKIN * (1 + .045 * clouds(p, .05, seed) + .02 * noise(p, .008, seed + 5))[..., None]
-    return c
-
-
 def paint_upper(at, normal, open_, relief, arm):
     x, y, d = at[..., 0], at[..., 1], at[..., 2]
     side = np.abs(x)
     sleeve = ramp(arm, .42, .58)
     edge = opening(at)
     # Knitting: ribs go down the body and along the sleeves.
-    around_arm = np.arctan2(side - body.ARM_X, d) * .052
+    around_arm = np.arctan2(side - WOMAN.arm_x, d) * .052
     around_body = np.arctan2(x, d) * .15
     way = np.where(sleeve > .5, around_arm, around_body)
     rib = np.cos(2 * np.pi * way / .0125)
     stitch = np.cos(2 * np.pi * y / .0085 + np.pi * (rib > 0))
     wool = WOOL * (1 + .085 * rib + .035 * stitch + .07 * clouds(at, .11, 3) + .03 * noise(at, .006, 9))[..., None]
     # Rubbed elbows and shoulders.
-    rubbed = np.exp(-((y - body.ELBOW_Y) / .045) ** 2) * ramp(-d, .0, .035) * sleeve
+    rubbed = np.exp(-((y - WOMAN.elbow_y) / .045) ** 2) * ramp(-d, .0, .035) * sleeve
     wool = mix(wool, color(88, 78, 82), rubbed * .35 * (.7 + .5 * noise(at, .015, 4)))
 
     folds = np.zeros_like(x)
@@ -428,14 +279,14 @@ def paint_upper(at, normal, open_, relief, arm):
     jersey = mix(jersey, TOP * 1.45, (hem < .0085) * (hem > 0) * 1.0)
     jersey = jersey * (1 - .45 * line(hem - .0095, .0025))[..., None]
     # The neck and the collar bones.
-    bare = skin(at)
+    bare = skin(at, SKIN)
     bone = -.052 - .10 * side + .55 * np.maximum(side - .03, 0) * .4
     hollow = np.exp(-((y - bone + .016) / .010) ** 2) * ramp(side, .012, .03) * (1 - ramp(side, .085, .11))
     ridge = np.exp(-((y - bone) / .007) ** 2) * ramp(side, .010, .025) * (1 - ramp(side, .085, .11))
     pit = np.exp(-(x / .012) ** 2 - ((y + .050) / .013) ** 2)
     cords = np.exp(-((side - .020 - .28 * np.maximum(y + .045, 0)) / .007) ** 2) * ramp(y, -.05, -.01)
     front_neck = ramp(d, -.01, .02)
-    bare = bare * (1 + front_neck * (-.13 * hollow + .09 * ridge - .07 * pit + .05 * cords) - .22 * ramp(y, .01, .055))[..., None]
+    bare = bare * (1 + front_neck * (-.24 * hollow + .13 * ridge - .11 * pit + .06 * cords) - .34 * ramp(y, -.040, .015))[..., None]
     bare = mix(bare, color(170, 128, 116), .25 * front_neck * ramp(-y, .06, .12))
     bare = bare * (1 - .38 * np.clip(1 - hem * -1 / .012, 0, 1) * (hem < 0))[..., None]
     inner = np.where((hem > 0)[..., None] & (d > 0)[..., None], jersey, bare)
@@ -449,38 +300,12 @@ def body_cuff():
     return CUFF + .045
 
 
-def paint_hand(at, normal, open_, relief):
-    y, d = at[..., 1], at[..., 2]
-    c = skin(at, 3)
-    reach = ramp(-y, .655, .77)
-    c = mix(c, color(172, 122, 110), .38 * reach)
-    outer = ramp(normal[..., 0], .1, .6)
-    knuckle = np.exp(-((y + .705 + .10 * np.abs(d - .02)) / .008) ** 2) * outer
-    c = mix(c, color(176, 118, 106), .35 * knuckle)
-    # Tendons on the back of the hand.
-    c = c * (1 + .05 * outer * np.cos(2 * np.pi * d / .019) * np.exp(-((y + .675) / .025) ** 2))[..., None]
-    return lit(c, normal, open_, relief * 1.2)
-
-
-def nails(c, at, normal, tips):
-    """Short nails without varnish."""
-    for tip, way, out in tips:
-        v = at - tip
-        along, above = v @ way, normal @ out
-        across = np.linalg.norm(v - along[..., None] * way - (v @ out)[..., None] * out, axis=-1)
-        shape = np.hypot((along + .0075) / .0062, across / .0045)
-        k = (shape < 1) * (above > .35)
-        c = mix(c, color(190, 148, 138), k * .85)
-        c = c * (1 - .22 * (np.abs(shape - 1.08) < .16) * (above > .3))[..., None]
-    return c
-
-
 def paint_leg(at, normal, open_, relief):
     x, y, d = at[..., 0], at[..., 1], at[..., 2]
     # A stretched stocking lets the leg through: more on the knee and the shin.
     thin = .5 * np.exp(-((y + .955) / .05) ** 2) * ramp(d, .0, .05) + .30 * ramp(d, .0, .035) * ramp(-y, 1.0, 1.08) * (1 - ramp(-y, 1.24, 1.3))
     thin = thin + .22 * np.exp(-((y + 1.10) / .07) ** 2) * ramp(-d, .02, .06)
-    weave = 1 + .05 * np.cos(2 * np.pi * np.arctan2(x - body.LEG_X, d) * .05 / .006) + .05 * clouds(at, .07, 2)
+    weave = 1 + .05 * np.cos(2 * np.pi * np.arctan2(x - WOMAN.leg_x, d) * .05 / .006) + .05 * clouds(at, .07, 2)
     c = mix(STOCKING * weave[..., None], color(112, 88, 82), thin * .55)
     for h, power in ((-1.318, .8), (-1.334, 1.), (-1.302, .5), (-.985, .4), (-1.0, .35)):
         c = c * (1 + .22 * power * crease(y - h - .25 * d * np.sign(np.sin(h * 900)) + noise(at, .03, 5) * .004, .005))[..., None]
@@ -497,8 +322,8 @@ def paint_shoe(at, normal, open_, relief):
     c = mix(c, SHOE * .55, (y > top - .004) * (d < .07) * 1.0)
     # The strap across and its seam.
     c = c * (1 - .45 * line(d - .078, .0025) - .35 * line(y - top + .008, .0018) * (d < .07))[..., None]
-    c = mix(c, color(24, 20, 21), (y < body.FLOOR + .011) * 1.0)
-    c = mix(c, color(70, 60, 56), line(y - body.FLOOR - .012, .0018) * .8)
+    c = mix(c, color(24, 20, 21), (y < WOMAN.floor + .011) * 1.0)
+    c = mix(c, color(70, 60, 56), line(y - WOMAN.floor - .012, .0018) * .8)
     return lit(c, normal, open_, relief, .8)
 
 
@@ -528,63 +353,4 @@ def paint_skirt(at, normal, open_, relief):
     return lit(c, normal, open_, relief)
 
 
-def finger_tips(o):
-    """The ends of the fingers: the place, the way of the finger and where the nail looks."""
-    p = studio.points_of(o)
-    out, taken = [], np.zeros(len(p), bool)
-    wrist = np.array([body.ARM_X, body.WRIST_Y, 0])
-    far = np.linalg.norm(p - wrist, axis=1)
-    pairs = np.array([e.vertices[:] for e in o.data.edges])
-    peak = np.ones(len(p), bool)
-    for a, b in (pairs.T, pairs.T[::-1]):
-        peak[a[far[a] < far[b]]] = False
-    for i in sorted(np.nonzero(peak & (far > .08))[0], key=lambda i: -far[i]):
-        if taken[i]:
-            continue
-        near = np.linalg.norm(p - p[i], axis=1)
-        taken |= near < .014
-        ring = p[(near > .012) & (near < .024)]
-        way = p[i] - ring.mean(0)
-        way /= np.linalg.norm(way)
-        thumb = p[i][1] > -.70
-        side = np.array([.45, .1, .9]) if thumb else np.array([1., 0, 0])
-        side = side - way * (side @ way)
-        out.append((p[i], way, side / np.linalg.norm(side)))
-    return out[:5]
-
-
-def share_of_arm(o, size):
-    """For every pixel of the texture: how much it belongs to the arm."""
-    a = o.data.color_attributes.new('sleeve', 'FLOAT_COLOR', 'POINT')
-    k = np.array([v.groups[0].weight if v.groups else 0 for v in o.data.vertices])
-    a.data.foreach_set('color', np.repeat(k, 4).astype(np.float32))
-    m = studio._shining('sleeve', 'sleeve')
-    o.data.materials.clear()
-    o.data.materials.append(m)
-    out = studio._bake(o, None, size, 'EMIT', 0, m)[..., 0]
-    o.data.color_attributes.remove(o.data.color_attributes['sleeve'])
-    return out
-
-
 SIZES = {'upper': 512, 'skirt': 256, 'leg': 256, 'hand': 256, 'shoe': 128}
-
-
-def paint(high, low):
-    """Paints the textures and saves them for the game."""
-    bpy.context.scene.render.engine = 'CYCLES'
-    if not bpy.context.scene.world:
-        bpy.context.scene.world = bpy.data.worlds.new('World')
-    makers = {'upper': paint_upper, 'skirt': paint_skirt, 'leg': paint_leg, 'hand': paint_hand, 'shoe': paint_shoe}
-    for name, make in makers.items():
-        o = low[name]
-        size = SIZES[name] * 2
-        at, normal, open_, relief = studio.survey(o, high[name], size, .014 if name != 'hand' else .006)[:4]
-        more = [share_of_arm(o, size)] if name == 'upper' else []
-        c = make(at, normal, open_, relief, *more)
-        if name == 'hand':
-            c = nails(c, at, normal, finger_tips(high['hand']))
-        c = c.reshape(size // 2, 2, size // 2, 2, 3).mean((1, 3))         # smooth edges
-        studio.save_picture(c, PEOPLE / f'nina_wear_{name}.png')
-        o.data.materials.clear()
-        m = bpy.data.materials.get('wear_' + name) or bpy.data.materials.new('wear_' + name)
-        o.data.materials.append(m)
