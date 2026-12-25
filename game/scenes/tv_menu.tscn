@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tv_menu.gd" id="tv_menu"]
+[ext_resource type="Script" path="res://scripts/block_slider.gd" id="block_slider"]
+[ext_resource type="Theme" path="res://assets/ui/tv_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://scenes/soft_press.tscn" id="soft_press"]
+
+[sub_resource type="LabelSettings" id="Title"]
+font_size = 46
+font_color = Color(0.95, 0.92, 0.66, 1)
+shadow_size = 0
+shadow_color = Color(0, 0, 0.05, 1)
+shadow_offset = Vector2(4, 4)
+
+[node name="TvMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 480.0
+theme = ExtResource("theme")
+script = ExtResource("tv_menu")
+
+[node name="Blue" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 480.0
+mouse_filter = 2
+color = Color(0.04, 0.07, 0.4, 1)
+
+[node name="Card" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 480.0
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Card"]
+layout_mode = 0
+offset_top = 42.0
+offset_right = 640.0
+offset_bottom = 102.0
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+
+[node name="Note" type="Label" parent="Card"]
+layout_mode = 0
+offset_top = 102.0
+offset_right = 640.0
+offset_bottom = 166.0
+theme_override_constants/line_spacing = -4
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+
+[node name="Rows" type="VBoxContainer" parent="Card"]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 176.0
+offset_right = 500.0
+offset_bottom = 450.0
+theme_override_constants/separation = 6
+
+[node name="Settings" type="VBoxContainer" parent="Card"]
+layout_mode = 0
+offset_left = 65.0
+offset_top = 146.0
+offset_right = 575.0
+offset_bottom = 440.0
+theme_override_constants/separation = 14
+
+[node name="Music" type="HBoxContainer" parent="Card/Settings"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Name" type="Label" parent="Card/Settings/Music"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "МУЗЫКА"
+
+[node name="Slider" type="HSlider" parent="Card/Settings/Music"]
+custom_minimum_size = Vector2(300, 46)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 0.7
+script = ExtResource("block_slider")
+
+[node name="Master" type="HBoxContainer" parent="Card/Settings"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Name" type="Label" parent="Card/Settings/Master"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "ВЕСЬ ЗВУК"
+
+[node name="Slider" type="HSlider" parent="Card/Settings/Master"]
+custom_minimum_size = Vector2(300, 46)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 1.0
+script = ExtResource("block_slider")
+
+[node name="Stress" type="HBoxContainer" parent="Card/Settings"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Name" type="Label" parent="Card/Settings/Stress"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "СТРЕСС (ТЕСТ)"
+
+[node name="Slider" type="HSlider" parent="Card/Settings/Stress"]
+custom_minimum_size = Vector2(300, 46)
+layout_mode = 2
+min_value = 1.0
+max_value = 4.0
+value = 1.0
+script = ExtResource("block_slider")
+blocks = 4
+
+[node name="Back" type="Button" parent="Card/Settings"]
+custom_minimum_size = Vector2(240, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "НАЗАД"
+
+[node name="SoftPress" parent="." instance=ExtResource("soft_press")]

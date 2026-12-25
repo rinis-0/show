@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/retro_screen.gdshader" id="retro_screen"]
+[ext_resource type="Shader" path="res://assets/shaders/tv_card.gdshader" id="tv_card"]
+[ext_resource type="Script" path="res://scripts/main_menu.gd" id="main_menu"]
+[ext_resource type="Script" path="res://scripts/retro_viewport.gd" id="retro_viewport"]
+[ext_resource type="Script" path="res://scripts/gloom.gd" id="gloom"]
+[ext_resource type="PackedScene" path="res://scenes/home.tscn" id="home"]
+[ext_resource type="PackedScene" path="res://scenes/tv_menu.tscn" id="tv_menu"]
+[ext_resource type="AudioStream" path="res://assets/music/home_tape.ogg" id="waltz"]
+[ext_resource type="AudioStream" path="res://assets/sounds/home.ogg" id="air"]
+
+[sub_resource type="ShaderMaterial" id="ScreenMaterial"]
+shader = ExtResource("retro_screen")
+
+[sub_resource type="ShaderMaterial" id="Picture"]
+shader = ExtResource("tv_card")
+
+[node name="MainMenu" type="Node"]
+script = ExtResource("main_menu")
+
+[node name="Screen" type="SubViewportContainer" parent="."]
+texture_filter = 2
+material = SubResource("ScreenMaterial")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+stretch = true
+script = ExtResource("retro_viewport")
+
+[node name="World" type="SubViewport" parent="Screen"]
+handle_input_locally = false
+positional_shadow_atlas_size = 2048
+render_target_update_mode = 4
+
+[node name="Home" parent="Screen/World" instance=ExtResource("home")]
+lamps = {
+"lamp": 1.0,
+"night": 1.0
+}
+
+[node name="Tv" type="Marker3D" parent="Screen/World"]
+transform = Transform3D(0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, 0.64279, 0.83579, 0.885, 0.91548)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Tv"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.86)
+current = true
+fov = 46.0
+
+
+[node name="Picture" type="SubViewportContainer" parent="."]
+texture_filter = 2
+material = SubResource("Picture")
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 480.0
+stretch = true
+
+[node name="Tube" type="SubViewport" parent="./Picture"]
+handle_input_locally = false
+size_2d_override = Vector2i(640, 480)
+size_2d_override_stretch = true
+render_target_update_mode = 4
+
+[node name="Menu" parent="Picture/Tube" node_paths=PackedStringArray("picture") instance=ExtResource("tv_menu")]
+picture = NodePath("../..")
+
+[node name="Black" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Waltz" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("waltz")
+volume_db = -14.0
+autoplay = true
+bus = &"Music"
+
+[node name="Air" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("air")
+volume_db = -10.0
+autoplay = true
+
+[node name="Gloom" type="Node" parent="." node_paths=PackedStringArray("environment", "room", "outside")]
+script = ExtResource("gloom")
+environment = NodePath("../Screen/World/Home/Environment")
+tint = Color(1.03, 0.99, 0.92, 1)
+room = NodePath("../Screen/World/Home")
+groups = {
+"lamp": [1.0, 0.95, 0.88, 0.8],
+"ceiling": [1.0, 0.86, 0.7, 0.55],
+"kitchen": [1.0, 0.86, 0.72, 0.58],
+"bed": [1.0, 0.9, 0.8, 0.7],
+"hall": [1.0, 0.86, 0.72, 0.6],
+"night": [1.0, 0.9, 0.8, 0.7],
+"morning": [1.0, 0.8, 0.66, 0.56]
+}
+outside = NodePath("../Screen/World/Home/Yard")

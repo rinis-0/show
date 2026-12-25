@@ -1,0 +1,42 @@
+[gd_resource type="Theme" load_steps=6 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/pt_sans_bold.ttf" id="bold"]
+
+[sub_resource type="StyleBoxEmpty" id="Row"]
+content_margin_left = 22.0
+content_margin_right = 22.0
+
+[sub_resource type="StyleBoxFlat" id="Chosen"]
+bg_color = Color(0.95, 0.92, 0.66, 1)
+content_margin_left = 22.0
+content_margin_right = 22.0
+
+[sub_resource type="StyleBoxFlat" id="Pressed"]
+bg_color = Color(0.78, 0.75, 0.5, 1)
+content_margin_left = 22.0
+content_margin_right = 22.0
+
+[sub_resource type="StyleBoxEmpty" id="Nothing"]
+
+[resource]
+default_font = ExtResource("bold")
+default_font_size = 25
+Button/colors/font_color = Color(0.95, 0.92, 0.66, 1)
+Button/colors/font_disabled_color = Color(0.95, 0.92, 0.66, 0.35)
+Button/colors/font_focus_color = Color(0.03, 0.05, 0.27, 1)
+Button/colors/font_hover_color = Color(0.03, 0.05, 0.27, 1)
+Button/colors/font_hover_pressed_color = Color(0.03, 0.05, 0.27, 1)
+Button/colors/font_pressed_color = Color(0.03, 0.05, 0.27, 1)
+Button/styles/disabled = SubResource("Row")
+Button/styles/focus = SubResource("Chosen")
+Button/styles/hover = SubResource("Chosen")
+Button/styles/hover_pressed = SubResource("Pressed")
+Button/styles/normal = SubResource("Row")
+Button/styles/pressed = SubResource("Pressed")
+HSlider/styles/grabber_area = SubResource("Nothing")
+HSlider/styles/grabber_area_highlight = SubResource("Nothing")
+HSlider/styles/slider = SubResource("Nothing")
+Label/colors/font_color = Color(0.95, 0.92, 0.66, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0.05, 1)
+Label/constants/shadow_offset_x = 3
+Label/constants/shadow_offset_y = 3

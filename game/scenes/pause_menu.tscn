@@ -1,36 +1,11 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/pause_menu.gd" id="menu"]
-[ext_resource type="PackedScene" path="res://scenes/soft_press.tscn" id="soft_press"]
-[ext_resource type="Theme" path="res://assets/ui/theme.tres" id="theme"]
-[ext_resource type="Script" path="res://scripts/painted_box.gd" id="box"]
-[ext_resource type="Texture2D" path="res://assets/ui/panel.png" id="panel"]
-[ext_resource type="Texture2D" path="res://assets/ui/tape.png" id="tape"]
-[ext_resource type="FontFile" path="res://assets/fonts/pt_sans_bold.ttf" id="bold"]
+[ext_resource type="Shader" path="res://assets/shaders/tv_card.gdshader" id="tv_card"]
+[ext_resource type="PackedScene" path="res://scenes/tv_menu.tscn" id="tv_menu"]
 
-[sub_resource type="StyleBox" id="Panel"]
-script = ExtResource("box")
-picture = ExtResource("panel")
-corner = 34.0
-beyond = Vector4(7, 5, 7, 9)
-content_margin_left = 48.0
-content_margin_top = 26.0
-content_margin_right = 48.0
-content_margin_bottom = 38.0
-
-[sub_resource type="LabelSettings" id="Title"]
-font = ExtResource("bold")
-font_size = 25
-font_color = Color(0.16, 0.12, 0.1, 1)
-
-[sub_resource type="StyleBox" id="Tape"]
-script = ExtResource("box")
-picture = ExtResource("tape")
-corner = 12.0
-content_margin_left = 34.0
-content_margin_top = 4.0
-content_margin_right = 34.0
-content_margin_bottom = 8.0
+[sub_resource type="ShaderMaterial" id="Picture"]
+shader = ExtResource("tv_card")
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -40,7 +15,6 @@ script = ExtResource("menu")
 [node name="View" type="Control" parent="."]
 visible = false
 layout_mode = 3
-theme = ExtResource("theme")
 anchors_preset = 0
 offset_right = 1152.0
 offset_bottom = 648.0
@@ -50,107 +24,25 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.55)
+color = Color(0, 0, 0, 0.8)
 
-[node name="Center" type="CenterContainer" parent="View"]
+[node name="Picture" type="SubViewportContainer" parent="View"]
+texture_filter = 2
+material = SubResource("Picture")
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -416.0
+offset_top = 12.0
+offset_right = 416.0
+offset_bottom = 636.0
+stretch = true
 
-[node name="Panel" type="PanelContainer" parent="View/Center"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("Panel")
+[node name="Tube" type="SubViewport" parent="View/Picture"]
+handle_input_locally = false
+size_2d_override = Vector2i(640, 480)
+size_2d_override_stretch = true
+render_target_update_mode = 4
 
-[node name="Content" type="VBoxContainer" parent="View/Center/Panel"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Title" type="Label" parent="View/Center/Panel/Content"]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("Tape")
-text = "Пауза"
-label_settings = SubResource("Title")
-horizontal_alignment = 1
-
-[node name="Music" type="HBoxContainer" parent="View/Center/Panel/Content"]
-layout_mode = 2
-theme_override_constants/separation = 18
-
-[node name="Name" type="Label" parent="View/Center/Panel/Content/Music"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-text = "Музыка"
-
-[node name="Slider" type="HSlider" parent="View/Center/Panel/Content/Music"]
-custom_minimum_size = Vector2(240, 44)
-layout_mode = 2
-max_value = 1.0
-step = 0.05
-value = 0.7
-
-[node name="Value" type="Label" parent="View/Center/Panel/Content/Music"]
-custom_minimum_size = Vector2(58, 0)
-layout_mode = 2
-horizontal_alignment = 2
-
-[node name="Master" type="HBoxContainer" parent="View/Center/Panel/Content"]
-layout_mode = 2
-theme_override_constants/separation = 18
-
-[node name="Name" type="Label" parent="View/Center/Panel/Content/Master"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-text = "Весь звук"
-
-[node name="Slider" type="HSlider" parent="View/Center/Panel/Content/Master"]
-custom_minimum_size = Vector2(240, 44)
-layout_mode = 2
-max_value = 1.0
-step = 0.05
-value = 1.0
-
-[node name="Value" type="Label" parent="View/Center/Panel/Content/Master"]
-custom_minimum_size = Vector2(58, 0)
-layout_mode = 2
-horizontal_alignment = 2
-
-[node name="Stress" type="HBoxContainer" parent="View/Center/Panel/Content"]
-layout_mode = 2
-theme_override_constants/separation = 18
-
-[node name="Name" type="Label" parent="View/Center/Panel/Content/Stress"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-text = "Стресс (тест)"
-
-[node name="Slider" type="HSlider" parent="View/Center/Panel/Content/Stress"]
-custom_minimum_size = Vector2(240, 44)
-layout_mode = 2
-min_value = 1.0
-max_value = 4.0
-value = 1.0
-
-[node name="Value" type="Label" parent="View/Center/Panel/Content/Stress"]
-custom_minimum_size = Vector2(58, 0)
-layout_mode = 2
-horizontal_alignment = 2
-
-[node name="Resume" type="Button" parent="View/Center/Panel/Content"]
-custom_minimum_size = Vector2(0, 52)
-layout_mode = 2
-theme_type_variation = &"MainButton"
-text = "Продолжить"
-
-[node name="Skip" type="Button" parent="View/Center/Panel/Content"]
-custom_minimum_size = Vector2(0, 52)
-layout_mode = 2
-text = "Пропустить все диалоги"
-
-[node name="Quit" type="Button" parent="View/Center/Panel/Content"]
-custom_minimum_size = Vector2(0, 52)
-layout_mode = 2
-text = "Выйти из игры"
-
-[node name="SoftPress" parent="." instance=ExtResource("soft_press")]
+[node name="Menu" parent="View/Picture/Tube" node_paths=PackedStringArray("picture") instance=ExtResource("tv_menu")]
+picture = NodePath("../..")
