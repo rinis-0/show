@@ -7,6 +7,12 @@
 [ext_resource type="Script" path="res://scripts/retro_viewport.gd" id="retro_viewport_s"]
 [ext_resource type="PackedScene" path="res://scenes/home.tscn" id="home_p"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player_p"]
+[ext_resource type="Script" path="res://scripts/phone.gd" id="phone_s"]
+[ext_resource type="Script" path="res://scripts/talk.gd" id="talk_s"]
+[ext_resource type="AudioStream" path="res://assets/sounds/phone_ring.ogg" id="phone_ring"]
+[ext_resource type="AudioStream" path="res://assets/sounds/phone_put.wav" id="phone_put"]
+[ext_resource type="PackedScene" path="res://scenes/broadcast_ui.tscn" id="broadcast_ui_p"]
+[ext_resource type="PackedScene" path="res://scenes/talk_ui.tscn" id="talk_ui_p"]
 [ext_resource type="AudioStream" path="res://assets/sounds/steps_soft.tres" id="steps_soft"]
 [ext_resource type="Script" path="res://scripts/tv_set.gd" id="tv_set_s"]
 [ext_resource type="AudioStream" path="res://assets/music/tv_notes.ogg" id="tv_notes_a"]
@@ -412,13 +418,29 @@ shape = SubResource("FolderReach")
 [node name="Phone" type="Area3D" parent="Screen/World/Objects"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.72, 0.76, 4.76)
 monitoring = false
-script = ExtResource("remark_s")
+script = ExtResource("phone_s")
 text_file = "res://dialogue/act1_home_remarks.json"
 key = "phone"
 prompt = "Проверить автоответчик"
 
 [node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Phone"]
 shape = SubResource("PhoneReach")
+
+[node name="Ring" type="AudioStreamPlayer3D" parent="Screen/World/Objects/Phone"]
+stream = ExtResource("phone_ring")
+volume_db = -4.0
+unit_size = 3.0
+
+[node name="Put" type="AudioStreamPlayer3D" parent="Screen/World/Objects/Phone"]
+stream = ExtResource("phone_put")
+volume_db = -6.0
+unit_size = 2.0
+
+[node name="Talk" type="Node" parent="Screen/World/Objects/Phone" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_s")
+talk_file = "res://dialogue/act1_home_call.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
 
 [node name="Jacket" type="Area3D" parent="Screen/World/Objects"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.6, 0.78, 4.64)
@@ -548,6 +570,11 @@ autoplay = true
 stream = ExtResource("bed_a")
 volume_db = -12.0
 
+[node name="BroadcastUI" parent="." instance=ExtResource("broadcast_ui_p")]
+
+[node name="TalkUI" parent="." instance=ExtResource("talk_ui_p")]
+visible = false
+
 [node name="InteractionUI" parent="." instance=ExtResource("interaction_ui_p")]
 
 [node name="Gloom" type="Node" parent="." node_paths=PackedStringArray("environment", "room", "outside")]
@@ -585,6 +612,7 @@ outside = NodePath("../Screen/World/Home/Yard")
 [connection signal="closed" from="FolderView" to="Screen" method="set_process_input" binds= [true]]
 [connection signal="closed" from="FolderView" to="Screen/World/Player" method="set_can_move" binds= [true]]
 [connection signal="closed" from="FolderView" to="." method="_on_folder_closed"]
+[connection signal="picked_up" from="Screen/World/Objects/Phone" to="." method="_on_phone_picked_up"]
 [connection signal="remark_requested" from="Screen/World/Objects/Phone" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Jacket" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Fridge" to="InteractionUI" method="show_remark"]

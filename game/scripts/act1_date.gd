@@ -38,6 +38,8 @@ func _ready() -> void:
 		_date.skip()
 		_end_date()
 		return
+	if Story.known.has("table"):
+		(_objects.get_node("Counter") as Remark).key = "counter_" + Story.known["table"]
 	_menu.can_skip = true
 	_date.look_at_player(_player.get_node("Head"))
 

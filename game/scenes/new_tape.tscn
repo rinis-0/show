@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/remark.gd" id="remark"]
+[ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="tex_paper"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="serif"]
+
+[sub_resource type="StandardMaterial3D" id="Case"]
+albedo_color = Color(0.07, 0.07, 0.075, 1)
+roughness = 0.5
+
+[sub_resource type="ShaderMaterial" id="White"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_paper")
+
+[sub_resource type="BoxMesh" id="Tape"]
+material = SubResource("Case")
+size = Vector3(0.187, 0.025, 0.103)
+
+[sub_resource type="BoxMesh" id="Label"]
+material = SubResource("White")
+size = Vector3(0.145, 0.001, 0.062)
+
+[sub_resource type="BoxShape3D" id="Reach"]
+size = Vector3(0.3, 0.16, 0.24)
+
+[node name="NewTape" type="Area3D"]
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_studio_remarks.json"
+key = "new_tape"
+prompt = "Осмотреть кассету"
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+shape = SubResource("Reach")
+
+[node name="Tape" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0125, 0)
+mesh = SubResource("Tape")
+
+[node name="Label" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0255, 0)
+mesh = SubResource("Label")
+
+[node name="Title" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.0263, 0)
+pixel_size = 0.00025
+shaded = true
+double_sided = false
+modulate = Color(0.13, 0.11, 0.1, 1)
+outline_size = 0
+text = "Новостное рагу\n№ 847\nТелесервис"
+font = ExtResource("serif")
+font_size = 60
+line_spacing = -14.0
+

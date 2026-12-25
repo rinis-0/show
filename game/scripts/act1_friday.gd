@@ -27,7 +27,7 @@ func _ready() -> void:
 	WarmUp.draw.call_deferred($Screen/World)
 	_begin_after_show(_entrances.get_node(Passage.entrance if Passage.entrance != "" else "Street"))
 	_ui.idle_hint = ""
-	for thing: String in ["Palych", "Operator", "Lera"]:
+	for thing: String in ["Palych", "Operator", "Lera", "Phone", "CrewPhoto"]:
 		(_objects.get_node(thing) as Remark).text_file = REMARKS
 	_corner.second_is_on = false
 	_show_day()

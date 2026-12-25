@@ -31,6 +31,12 @@ size = Vector3(0.12, 2.1, 1.5)
 [node name="Act1Friday" instance=ExtResource("studio")]
 script = ExtResource("friday")
 
+[node name="NewTape" parent="Screen/World/Objects"]
+position = Vector3(5.74, -20, -0.98)
+
+[node name="Plan" parent="Screen/World/Objects"]
+position = Vector3(5.726, -20, -0.3)
+
 [node name="Editing" type="Marker3D" parent="Screen/World/Entrances"]
 transform = Transform3D(-0.967, 0, 0.2546, 0, 1, 0, -0.2546, 0, -0.967, 5.35, 0, -2.15)
 

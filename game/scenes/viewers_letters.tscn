@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/script_sheet.gd" id="sheet"]
+[ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="tex_paper"]
+[ext_resource type="Texture2D" path="res://assets/textures/cardboard.png" id="tex_card"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="serif"]
+
+[sub_resource type="ShaderMaterial" id="White"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_paper")
+
+[sub_resource type="ShaderMaterial" id="Craft"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_card")
+shader_parameter/world_tiles = 3.0
+
+[sub_resource type="StandardMaterial3D" id="Stamp"]
+albedo_color = Color(0.45, 0.13, 0.11, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="Letter"]
+material = SubResource("White")
+size = Vector3(0.22, 0.006, 0.11)
+
+[sub_resource type="BoxMesh" id="Brown"]
+material = SubResource("Craft")
+size = Vector3(0.23, 0.007, 0.115)
+
+[sub_resource type="BoxMesh" id="Mark"]
+material = SubResource("Stamp")
+size = Vector3(0.022, 0.001, 0.028)
+
+[sub_resource type="BoxShape3D" id="Reach"]
+size = Vector3(0.36, 0.16, 0.26)
+
+[node name="ViewersLetters" type="Area3D"]
+monitoring = false
+script = ExtResource("sheet")
+text_file = "res://dialogue/studio_letters.json"
+prompt = "Прочитать письма зрителей"
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("Reach")
+
+[node name="Letter0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9976, 0, 0.0698, 0, 1, 0, -0.0698, 0, 0.9976, 0, 0.004, 0)
+mesh = SubResource("Brown")
+
+[node name="Letter1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9877, 0, -0.1564, 0, 1, 0, 0.1564, 0, 0.9877, 0.01, 0.0108, 0.01)
+mesh = SubResource("Letter")
+
+[node name="Letter2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1, 0, -0.2079, 0, 0.9781, -0.012, 0.0176, 0)
+mesh = SubResource("Letter")
+
+[node name="Letter3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9986, 0, -0.0523, 0, 1, 0, 0.0523, 0, 0.9986, 0.008, 0.0244, -0.01)
+mesh = SubResource("Brown")
+
+[node name="Letter4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9994, 0, 0.0349, 0, 1, 0, -0.0349, 0, 0.9994, 0, 0.0312, 0.006)
+mesh = SubResource("Letter")
+
+[node name="Letter5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9563, 0, -0.2924, 0, 1, 0, 0.2924, 0, 0.9563, 0.014, 0.038, 0.004)
+mesh = SubResource("Letter")
+
+[node name="Letter6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9925, 0, 0.1219, 0, 1, 0, -0.1219, 0, 0.9925, -0.006, 0.0448, -0.004)
+mesh = SubResource("Letter")
+
+[node name="Mark" type="MeshInstance3D" parent="Letter6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.0035, -0.035)
+mesh = SubResource("Mark")
+
+[node name="Address" type="Label3D" parent="Letter6"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.012, 0.0036, 0.012)
+pixel_size = 0.00032
+shaded = true
+double_sided = false
+modulate = Color(0.13, 0.11, 0.1, 1)
+outline_size = 0
+text = "86 канал. Антону.\nЛично в руки"
+font = ExtResource("serif")
+font_size = 60
+

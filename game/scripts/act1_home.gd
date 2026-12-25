@@ -23,6 +23,11 @@ const FRIDAY_KEYS := {"Window": "window_second", "Phone": "phone_second", "Fridg
 ## He sits quietly for so long before he notices the silence, in seconds.
 const QUIET := 5.0
 const NIGHT_LENGTH := 2.6
+## Nina calls on Thursday: after so many seconds, and she waits for so long.
+const CALL_AFTER := 38.0
+const CALL_PATIENCE := 28.0
+## "talked" or "missed".
+const CALL := "nina_called"
 
 @export var day_yard: Texture2D
 @export var morning_air: AudioStream
@@ -33,6 +38,8 @@ var _quiet_for := 0.0
 var _noticed_silence := false
 var _noticed_ads := false
 var _is_morning := false
+var _until_call := CALL_AFTER
+var _rings_for := 0.0
 var _is_friday := false
 var _now := EVENING
 ## Seven o'clock has come, and he has seen that his show is not there.
@@ -49,6 +56,9 @@ var _tape_stopped_at := 0.0
 @onready var _tape: AudioStreamPlayer3D = $Screen/World/Tape
 @onready var _click: AudioStreamPlayer3D = $Screen/World/Click
 @onready var _objects: Node3D = $Screen/World/Objects
+@onready var _phone: Phone = $Screen/World/Objects/Phone
+@onready var _ring: AudioStreamPlayer3D = _phone.get_node("Ring")
+@onready var _broadcast_ui: BroadcastUI = $BroadcastUI
 @onready var _seats: Array[Node] = $Screen/World/Seats.get_children()
 @onready var _ui: InteractionUI = $InteractionUI
 
@@ -58,6 +68,9 @@ func _ready() -> void:
 	WarmUp.draw.call_deferred($Screen/World)
 	for seat: Seat in _seats:
 		seat.taken.connect(_on_seat_taken)
+	_broadcast_ui.show_on_air(false)
+	_broadcast_ui.show_hint("")
+	_broadcast_ui.fade(false, 0.01)
 	_show_time(EVENING)
 	_ui.fade(false, 1.2)
 	if Story.known.has("recorded_848"):
@@ -79,6 +92,7 @@ func _begin_friday_evening() -> void:
 
 
 func _process(delta: float) -> void:
+	_wait_for_call(delta)
 	if _noticed_silence or _is_morning or _seat == null or _tv.is_on() or _tape.playing:
 		_quiet_for = 0.0
 		return
@@ -166,6 +180,46 @@ func _on_stereo_used() -> void:
 	_prompt("Stereo", "Выключить кассету" if _tape.playing else "Включить кассету")
 
 
+## Only while the player is free: nobody calls over an open folder.
+func _wait_for_call(delta: float) -> void:
+	if _is_morning or _is_friday or not _player.can_move or Story.known.has(CALL):
+		return
+	if not _phone.waiting:
+		_until_call -= delta
+		if _until_call <= 0.0:
+			_phone.waiting = true
+			_ring.play()
+			_look_again()
+		return
+	_rings_for += delta
+	if _rings_for > CALL_PATIENCE:
+		_end_call("missed", "phone_missed")
+
+
+func _end_call(how: String, thought: String) -> void:
+	_ring.stop()
+	_phone.waiting = false
+	Story.known[CALL] = how
+	_phone.key = thought
+	_look_again()
+
+
+## The host may be looking at the telephone while it begins to ring.
+func _look_again() -> void:
+	if _ui.visible:
+		_player.look_again()
+
+
+func _on_phone_picked_up() -> void:
+	_end_call("talked", "phone_after_call")
+	_player.can_move = false
+	_ui.hide()
+	await (_phone.get_node("Talk") as Talk).play("call")
+	_phone.put_down()
+	_ui.show()
+	_player.can_move = true
+
+
 func _on_folder_closed() -> void:
 	_ui.show()
 	_think("folder_more" if Story.papers.size() > 1 else "folder")
@@ -194,6 +248,8 @@ func _on_bed_used() -> void:
 ## Everything is prepared in the dark.
 func _begin_morning() -> void:
 	_is_morning = true
+	_ring.stop()
+	_phone.waiting = false
 	Story.day = 2
 	Story.arrive(scene_file_path, AT_MORNING)
 	for group: String in BakedRoom.FULL:

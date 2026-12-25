@@ -28,6 +28,10 @@
 [ext_resource type="Script" path="res://scripts/on_air.gd" id="on_air"]
 [ext_resource type="Script" path="res://scripts/tv_camera.gd" id="tv_camera"]
 [ext_resource type="AudioStream" path="res://assets/sounds/hum.ogg" id="sound_hum"]
+[ext_resource type="PackedScene" path="res://scenes/wall_phone.tscn" id="wall_phone"]
+[ext_resource type="PackedScene" path="res://scenes/viewers_letters.tscn" id="viewers_letters"]
+[ext_resource type="PackedScene" path="res://scenes/new_tape.tscn" id="new_tape"]
+[ext_resource type="PackedScene" path="res://scenes/crew_photo.tscn" id="crew_photo"]
 [ext_resource type="Script" path="res://scripts/room_sounds.gd" id="room_sounds"]
 [ext_resource type="AudioStream" path="res://assets/sounds/studio_room.ogg" id="sound_room"]
 [ext_resource type="AudioStream" path="res://assets/sounds/bucket_drip.ogg" id="sound_drip"]
@@ -170,6 +174,9 @@ background_color = Color(0.03, 0.015, 0.015, 1)
 ambient_light_source = 2
 ambient_light_color = Color(1, 0.72, 0.62, 1)
 ambient_light_energy = 0.42
+
+[sub_resource type="BoxShape3D" id="PlanReach"]
+size = Vector3(0.38, 0.34, 0.6)
 
 [node name="Act1StudioAir" type="Node"]
 script = ExtResource("episode")
@@ -511,6 +518,38 @@ transform = Transform3D(-0.9945, 0, 0.1045, 0, 1, 0, -0.1045, 0, -0.9945, 6.56, 
 [node name="RepairLog" parent="Screen/World/Objects" instance=ExtResource("repair_log")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.56, 1.38, 0)
 
+[node name="Phone" parent="Screen/World/Objects" instance=ExtResource("wall_phone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 1.45, 0.2)
+text_file = "res://dialogue/act1_studio_remarks.json"
+key = "phone"
+prompt = "Снять трубку"
+talk_prompt = "Заказать столик"
+
+[node name="Talk" type="Node" parent="Screen/World/Objects/Phone" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk")
+talk_file = "res://dialogue/act1_phone.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
+[node name="Letters" parent="Screen/World/Objects" instance=ExtResource("viewers_letters")]
+transform = Transform3D(-0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, -0.9659, 3.4, 0.8, -0.34)
+
+[node name="NewTape" parent="Screen/World/Objects" instance=ExtResource("new_tape")]
+transform = Transform3D(-0.9781, 0, 0.2079, 0, 1, 0, -0.2079, 0, -0.9781, 5.74, 1.14, -0.98)
+
+[node name="CrewPhoto" parent="Screen/World/Objects" instance=ExtResource("crew_photo")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.32, 1.8, 0)
+
+[node name="Plan" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.726, 1.725, -0.3)
+monitoring = false
+script = ExtResource("script_sheet")
+text_file = "res://dialogue/studio_plan.json"
+prompt = "Прочитать план"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Plan"]
+shape = SubResource("PlanReach")
+
 [node name="Exit" type="Area3D" parent="Screen/World/Objects" node_paths=PackedStringArray("ui")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.93, 1.05, 1.2)
 monitoring = false
@@ -673,6 +712,12 @@ lights = [NodePath("../Screen/World/Location/Lights/SoftDirection"), NodePath(".
 [connection signal="remark_requested" from="Screen/World/Objects/Zucchini" to="InteractionUI" method="show_remark"]
 [connection signal="stand_requested" from="Screen/World/Location/Player" to="." method="_on_player_stand_requested"]
 [connection signal="target_changed" from="Screen/World/Location/Player" to="InteractionUI" method="show_prompt"]
+[connection signal="picked_up" from="Screen/World/Objects/Phone" to="." method="_on_phone_picked_up"]
+[connection signal="remark_requested" from="Screen/World/Objects/Phone" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/NewTape" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/CrewPhoto" to="InteractionUI" method="show_remark"]
+[connection signal="read_requested" from="Screen/World/Objects/Letters" to="InteractionUI" method="open_text"]
+[connection signal="read_requested" from="Screen/World/Objects/Plan" to="InteractionUI" method="open_text"]
 [connection signal="read_requested" from="Screen/World/Objects/ScriptSheet" to="InteractionUI" method="open_text"]
 [connection signal="remark_requested" from="Screen/World/Objects/Kettle" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Bucket" to="InteractionUI" method="show_remark"]

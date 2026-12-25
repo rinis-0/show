@@ -107,6 +107,11 @@ func set_can_move(value: bool) -> void:
 	can_move = value
 
 
+## The object in front of the player has a new prompt.
+func look_again() -> void:
+	target_changed.emit(_target)
+
+
 func _update_target() -> void:
 	var target := _reach.get_collider() as Interactable
 	if target != _target:

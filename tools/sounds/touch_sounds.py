@@ -1,7 +1,7 @@
 """Synthesize what the player does and hears next to him: steps, a door, paper, a stamp, the murmur of a voice,
 and the air of the studio with the water that drips into the bucket.
 Needs numpy and soundfile. Usage: python touch_sounds.py ../../game/assets/sounds
-studio_room and bucket_drip are rings: keep loop=true in their import settings."""
+studio_room, bucket_drip and phone_ring are rings: keep loop=true in their import settings."""
 import sys
 import numpy as np
 import soundfile as sf
@@ -126,4 +126,26 @@ for at in (1.0, 3.9, 6.7, 9.8, 10.05, 13.0, 16.1):
     add(drops, at, drop * rng.uniform(.6, 1))
     add(drops, at + .07, drop * .16)
 save('bucket_drip', band(drops, 200, 3200), .30, 'ogg')
+# A telephone with a dial: three numbers, then the line waits. The receiver goes back with a click.
+dial = np.zeros(int(3.9 * RATE))
+at = .15
+for number in (4, 8, 3):
+    add(dial, at, rub(.05 * number, 500, 1900, 1.0)[:int(.05 * number * RATE)] * .05)
+    at += .05 * number + .05
+    for _ in range(number):
+        add(dial, at, rub(.05, 900, 2600, .004) * .16 + thump(420, .006, .05) * .22)
+        at += .062
+    at += .16
+s = clock(.75)
+add(dial, 2.95, np.sin(2 * np.pi * 425 * s) * np.clip(s / .02, 0, 1) * np.clip((.75 - s) / .03, 0, 1) * .12)
+save('phone_dial', dial, .22)
+save('phone_put', thump(260, .014, .2) * .5 + rub(.2, 700, 2600, .006) * .16 + np.roll(thump(190, .018, .2) * .6, int(.05 * RATE)), .30)
+
+# The telephone at home rings: a bell under a plastic cover.
+ring = np.zeros(4 * RATE)
+s = clock(1.25)
+beat = .55 + .45 * np.sign(np.sin(2 * np.pi * 21 * s))
+bell = sum(np.sin(2 * np.pi * f * s) * a for f, a in ((1180, 1), (1490, .8), (2360, .25), (3130, .12))) * beat
+add(ring, .1, bell * np.clip(s / .008, 0, 1) * np.clip((1.25 - s) / .22, 0, 1))
+save('phone_ring', band(ring, 300, 3000), .30, 'ogg')
 print('done')

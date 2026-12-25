@@ -4,7 +4,7 @@ extends AudioStreamPlayer
 ## Everybody has a voice of their own height. Stage directions in brackets are silent.
 
 const HEIGHTS := {
-	"Лера": 1.75, "Нина": 1.6, "Официантка": 1.45, "Витя": 1.1, "Монтажер": 0.98,
+	"Лера": 1.75, "Нина": 1.6, "Официантка": 1.45, "Рябинка": 1.4, "Витя": 1.1, "Монтажер": 0.98,
 	"Палыч": 0.8, "Старик": 0.72,
 }
 const VOWELS := "аеиоуыэюя"

@@ -79,6 +79,21 @@ position = Vector3(6.56, -20, -0.27)
 [node name="RepairLog" parent="Screen/World/Objects"]
 position = Vector3(6.56, -20, 0)
 
+[node name="Phone" parent="Screen/World/Objects"]
+position = Vector3(9.1, -20, 0)
+
+[node name="Letters" parent="Screen/World/Objects"]
+position = Vector3(3.4, -20, 0)
+
+[node name="NewTape" parent="Screen/World/Objects"]
+position = Vector3(5.74, -20, 0)
+
+[node name="CrewPhoto" parent="Screen/World/Objects"]
+position = Vector3(4.32, -20, 0)
+
+[node name="Plan" parent="Screen/World/Objects"]
+position = Vector3(5.726, -20, 0)
+
 [node name="NoticeBoard" parent="Screen/World/Objects"]
 position = Vector3(9.9, -20, 0.25)
 
