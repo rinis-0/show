@@ -20,9 +20,18 @@ signal stand_requested
 ## The sound of a step, if the floor is not made of tiles.
 @export var floor_steps: AudioStream
 
-## Turn off during dialogues and broadcasts.
-var can_move := true
+## Whoever hurries through the last line presses the button once more. That press must not begin
+## the same talk again, so it is not heard for so many milliseconds.
+const REST := 350
 
+## Turn off during dialogues and broadcasts.
+var can_move := true:
+	set(value):
+		if value and not can_move:
+			_rests_until = Time.get_ticks_msec() + REST
+		can_move = value
+
+var _rests_until := 0
 var _sitting := false
 var _target: Interactable
 var _walked := 0.0
@@ -49,6 +58,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and can_move:
 		_look(event.screen_relative)
+	elif event.is_action_pressed("interact") and Time.get_ticks_msec() < _rests_until:
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact") and can_move and _target != null:
 		get_viewport().set_input_as_handled()
 		_target.interact()
