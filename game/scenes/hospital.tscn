@@ -1,0 +1,173 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/baked_place.gd" id="baked_place_s"]
+[ext_resource type="PackedScene" path="res://assets/hospital/hospital.glb" id="hospital_p"]
+[ext_resource type="Texture2D" path="res://assets/places/garden.png" id="garden_t"]
+[ext_resource type="Texture2D" path="res://assets/home/yard_day.png" id="yard_day_t"]
+[ext_resource type="Script" path="res://scripts/wall_clock.gd" id="wall_clock_s"]
+[ext_resource type="AudioStream" path="res://assets/sounds/clock.ogg" id="clock_a"]
+
+[sub_resource type="Environment" id="Air"]
+background_mode = 1
+background_color = Color(0.8, 0.86, 0.86, 1)
+ambient_light_source = 1
+reflected_light_source = 1
+tonemap_mode = 2
+tonemap_exposure = 1.05
+tonemap_white = 4.0
+fog_enabled = true
+fog_light_color = Color(0.6, 0.7, 0.66, 1)
+fog_light_energy = 0.42
+fog_density = 0.01
+fog_sky_affect = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Glass"]
+transparency = 1
+albedo_color = Color(0.62, 0.68, 0.7, 0.10)
+roughness = 0.06
+metallic_specular = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Hand"]
+albedo_color = Color(0.14, 0.12, 0.11, 1)
+emission_enabled = true
+emission = Color(0.05, 0.04, 0.035, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="HourHand"]
+material = SubResource("Hand")
+size = Vector3(0.010, 0.080, 0.003)
+
+[sub_resource type="BoxMesh" id="MinuteHand"]
+material = SubResource("Hand")
+size = Vector3(0.007, 0.120, 0.003)
+
+[sub_resource type="StandardMaterial3D" id="View0"]
+shading_mode = 0
+albedo_color = Color(1.75, 1.75, 1.55, 1)
+albedo_texture = ExtResource("garden_t")
+disable_fog = true
+
+[sub_resource type="QuadMesh" id="ViewQuad0"]
+material = SubResource("View0")
+size = Vector2(16, 12)
+
+[sub_resource type="StandardMaterial3D" id="View1"]
+shading_mode = 0
+albedo_color = Color(2.2, 2.2, 2.1, 1)
+albedo_texture = ExtResource("yard_day_t")
+disable_fog = true
+
+[sub_resource type="QuadMesh" id="ViewQuad1"]
+material = SubResource("View1")
+size = Vector2(36, 18)
+
+[node name="Hospital" type="Node3D" node_paths=PackedStringArray("glints")]
+script = ExtResource("baked_place_s")
+folder = "res://assets/hospital"
+groups = {
+"day": 4.0,
+"lamps": 1.25,
+"ward": 2.4,
+"night": 0.5
+}
+shades = {
+"prints_panel": ["lamps", 1.9],
+"tube": ["ward", 3.2]
+}
+lamps = {
+"day": 1.0,
+"lamps": 1.0
+}
+glints = NodePath("Glints")
+glass = SubResource("Glass")
+
+[node name="Model" parent="." instance=ExtResource("hospital_p")]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Air")
+
+[node name="Outside" type="Node3D" parent="."]
+
+[node name="View0" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 12.5, 2.4, 13.1)
+cast_shadow = 0
+mesh = SubResource("ViewQuad0")
+
+[node name="View1" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -13, 2.6, 12)
+cast_shadow = 0
+mesh = SubResource("ViewQuad1")
+
+[node name="Glints" type="Node3D" parent="."]
+
+[node name="Lamps0" type="OmniLight3D" parent="Glints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.25, 2.8, 20.4)
+light_color = Color(0.94, 1, 0.95, 1)
+light_energy = 0.05
+light_specular = 5.0
+omni_range = 5
+
+[node name="Lamps1" type="OmniLight3D" parent="Glints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.25, 2.8, 14.4)
+light_color = Color(0.94, 1, 0.95, 1)
+light_energy = 0.05
+light_specular = 5.0
+omni_range = 5
+
+[node name="Lamps2" type="OmniLight3D" parent="Glints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.25, 2.8, 8.4)
+light_color = Color(0.94, 1, 0.95, 1)
+light_energy = 0.05
+light_specular = 5.0
+omni_range = 5
+
+[node name="Lamps3" type="OmniLight3D" parent="Glints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.25, 2.8, 2.4)
+light_color = Color(0.94, 1, 0.95, 1)
+light_energy = 0.05
+light_specular = 5.0
+omni_range = 5
+
+[node name="DayWard" type="OmniLight3D" parent="Glints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.7, 1.8, 13.1)
+light_color = Color(1, 0.94, 0.82, 1)
+light_energy = 0.06
+light_specular = 7.0
+omni_range = 6
+
+[node name="WardLamp" type="OmniLight3D" parent="Glints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.9, 2.7, 13.2)
+light_color = Color(1, 0.92, 0.76, 1)
+light_energy = 0.05
+light_specular = 5.0
+omni_range = 5
+
+[node name="WallClock" type="Node3D" parent="."]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 2.5, 2.42, 9.9)
+script = ExtResource("wall_clock_s")
+
+[node name="Hour" type="Node3D" parent="WallClock"]
+
+[node name="HourHand" type="MeshInstance3D" parent="WallClock/Hour"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.03, 0.03)
+cast_shadow = 0
+mesh = SubResource("HourHand")
+
+[node name="Minute" type="Node3D" parent="WallClock"]
+
+[node name="MinuteHand" type="MeshInstance3D" parent="WallClock/Minute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.046, 0.034)
+cast_shadow = 0
+mesh = SubResource("MinuteHand")
+
+[node name="Sounds" type="Node3D" parent="."]
+
+[node name="Clock" type="AudioStreamPlayer3D" parent="Sounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.45, 2.4, 9.9)
+stream = ExtResource("clock_a")
+volume_db = -14.0
+unit_size = 1.2
+autoplay = true
+max_distance = 6.0
+
+

@@ -17,3 +17,6 @@ python studio_sounds.py ../../game/assets/sounds
 
 `home_sounds.py` makes the flat of the host: `home.ogg` (the evening air), `yard_morning.ogg`, `fridge.ogg`, `clock.ogg` and `drip.ogg` are loops,
 `switch.ogg`, `tv_button.ogg` and `bed.ogg` are heard once.
+
+`place_sounds.py` makes the air of the other places, one sound for each: `office.ogg` with `phone_far.ogg` (a telephone nobody answers),
+`control_room.ogg`, `cable_fans.ogg`, `hospital.ogg` and `dream.ogg`. All of them are loops.

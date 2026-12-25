@@ -1,0 +1,181 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/baked_place.gd" id="baked_place_s"]
+[ext_resource type="PackedScene" path="res://assets/cable/cable.glb" id="cable_p"]
+[ext_resource type="Texture2D" path="res://assets/home/yard_night.png" id="yard_night_t"]
+[ext_resource type="Script" path="res://scripts/wall_clock.gd" id="wall_clock_s"]
+[ext_resource type="AudioStream" path="res://assets/sounds/cable_fans.ogg" id="cable_fans_a"]
+[ext_resource type="AudioStream" path="res://assets/sounds/clock.ogg" id="clock_a"]
+
+[sub_resource type="Environment" id="Air"]
+background_mode = 1
+background_color = Color(0.01, 0.012, 0.025, 1)
+ambient_light_source = 1
+reflected_light_source = 1
+tonemap_mode = 2
+tonemap_exposure = 1.15
+tonemap_white = 4.0
+fog_enabled = true
+fog_light_color = Color(0.44, 0.5, 0.52, 1)
+fog_light_energy = 0.35
+fog_density = 0.012
+fog_sky_affect = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Glass"]
+transparency = 1
+albedo_color = Color(0.62, 0.68, 0.7, 0.10)
+roughness = 0.06
+metallic_specular = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Hand"]
+albedo_color = Color(0.14, 0.12, 0.11, 1)
+emission_enabled = true
+emission = Color(0.05, 0.04, 0.035, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="HourHand"]
+material = SubResource("Hand")
+size = Vector3(0.010, 0.080, 0.003)
+
+[sub_resource type="BoxMesh" id="MinuteHand"]
+material = SubResource("Hand")
+size = Vector3(0.007, 0.120, 0.003)
+
+[sub_resource type="StandardMaterial3D" id="View0"]
+shading_mode = 0
+albedo_color = Color(1.15, 1.15, 1.2, 1)
+albedo_texture = ExtResource("yard_night_t")
+disable_fog = true
+
+[sub_resource type="QuadMesh" id="ViewQuad0"]
+material = SubResource("View0")
+size = Vector2(40, 20)
+
+[node name="CableCompany" type="Node3D" node_paths=PackedStringArray("glints")]
+script = ExtResource("baked_place_s")
+folder = "res://assets/cable"
+groups = {
+"tubes": 1.9,
+"rooms": 2.4,
+"screens": 3.0,
+"night": 0.5
+}
+shades = {
+"tube": ["tubes", 3.2],
+"tube_rooms": ["rooms", 3.0],
+"bulb_rooms": ["rooms", 5.0],
+"prints_screen": ["", 1.0]
+}
+lamps = {
+"tubes": 1.0,
+"rooms": 1.0,
+"screens": 1.0,
+"night": 1.0
+}
+glints = NodePath("Glints")
+glass = SubResource("Glass")
+
+[node name="Model" parent="." instance=ExtResource("cable_p")]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Air")
+
+[node name="Outside" type="Node3D" parent="."]
+
+[node name="View0" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.35, 2.2, -15)
+cast_shadow = 0
+mesh = SubResource("ViewQuad0")
+
+[node name="Glints" type="Node3D" parent="."]
+
+[node name="TubesNear" type="OmniLight3D" parent="Glints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.6, 2.6, 6.3)
+light_color = Color(0.9, 0.98, 1, 1)
+light_energy = 0.05
+light_specular = 5.0
+omni_range = 5
+
+[node name="TubesMiddle" type="OmniLight3D" parent="Glints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.6, 2.6, 3.9)
+light_color = Color(0.9, 0.98, 1, 1)
+light_energy = 0.05
+light_specular = 5.0
+omni_range = 5
+
+[node name="TubesFar" type="OmniLight3D" parent="Glints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.6, 2.6, 1.5)
+light_color = Color(0.9, 0.98, 1, 1)
+light_energy = 0.05
+light_specular = 5.0
+omni_range = 5
+
+[node name="RoomsStorage" type="OmniLight3D" parent="Glints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.45, 2.6, 2.2)
+light_color = Color(1, 0.94, 0.8, 1)
+light_energy = 0.05
+light_specular = 5.0
+omni_range = 5
+
+[node name="RoomsDuty" type="OmniLight3D" parent="Glints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.45, 2.6, 6.2)
+light_color = Color(1, 0.94, 0.8, 1)
+light_energy = 0.05
+light_specular = 5.0
+omni_range = 5
+
+[node name="WallClock" type="Node3D" parent="."]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 4.4, 1.95, 7.35)
+script = ExtResource("wall_clock_s")
+
+[node name="Hour" type="Node3D" parent="WallClock"]
+
+[node name="HourHand" type="MeshInstance3D" parent="WallClock/Hour"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.03, 0.03)
+cast_shadow = 0
+mesh = SubResource("HourHand")
+
+[node name="Minute" type="Node3D" parent="WallClock"]
+
+[node name="MinuteHand" type="MeshInstance3D" parent="WallClock/Minute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.046, 0.034)
+cast_shadow = 0
+mesh = SubResource("MinuteHand")
+
+[node name="WallClock2" type="Node3D" parent="."]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, 4.54, 1.98, 5.2)
+script = ExtResource("wall_clock_s")
+
+[node name="Hour" type="Node3D" parent="WallClock2"]
+
+[node name="HourHand" type="MeshInstance3D" parent="WallClock2/Hour"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.03, 0.03)
+cast_shadow = 0
+mesh = SubResource("HourHand")
+
+[node name="Minute" type="Node3D" parent="WallClock2"]
+
+[node name="MinuteHand" type="MeshInstance3D" parent="WallClock2/Minute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.046, 0.034)
+cast_shadow = 0
+mesh = SubResource("MinuteHand")
+
+[node name="Sounds" type="Node3D" parent="."]
+
+[node name="Fans" type="AudioStreamPlayer3D" parent="Sounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.7, 1.4, 3.9)
+stream = ExtResource("cable_fans_a")
+volume_db = -2.0
+unit_size = 3.0
+autoplay = true
+max_distance = 16.0
+
+[node name="Radio" type="AudioStreamPlayer3D" parent="Sounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.6, 1.98, 5.2)
+stream = ExtResource("clock_a")
+volume_db = -16.0
+unit_size = 1.2
+autoplay = true
+max_distance = 6.0
+
+

@@ -39,6 +39,9 @@
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause_menu"]
 [ext_resource type="AudioStream" path="res://assets/music/studio_theme.ogg" id="studio_theme"]
 
+[sub_resource type="BoxShape3D" id="ToOfficeReach"]
+size = Vector3(0.95, 2.1, 0.24)
+
 [sub_resource type="ShaderMaterial" id="ScreenMaterial"]
 shader = ExtResource("screen")
 
@@ -245,6 +248,9 @@ transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, 3.95, 
 
 [node name="Street" type="Marker3D" parent="Screen/World/Entrances"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.3, 0, 1.2)
+
+[node name="Office" type="Marker3D" parent="Screen/World/Entrances"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 1.55)
 
 [node name="OnAir" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui", "room_lights", "behind_camera")]
 script = ExtResource("on_air")
@@ -503,6 +509,18 @@ prompt = "Выйти на улицу"
 [node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Exit"]
 shape = SubResource("ExitReach")
 
+[node name="ToOffice" type="Area3D" parent="Screen/World/Objects" node_paths=PackedStringArray("ui")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 1.05, 2.12)
+monitoring = false
+script = ExtResource("passage")
+leads_to = "res://scenes/office_walk.tscn"
+arrive_at = "Stairs"
+ui = NodePath("../../../../InteractionUI")
+prompt = "Подняться в администрацию"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/ToOffice"]
+shape = SubResource("ToOfficeReach")
+
 [node name="Palych" type="Area3D" parent="Screen/World/Objects"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.46, 0.9, -5.7)
 monitoring = false
@@ -631,6 +649,7 @@ visible = false
 [connection signal="remark_requested" from="Screen/World/Objects/Mirror" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/NoticeBoard" to="InteractionUI" method="show_remark"]
 [connection signal="interacted" from="Screen/World/Objects/Exit" to="Screen/World/Location/Player" method="set_can_move" binds= [false]]
+[connection signal="interacted" from="Screen/World/Objects/ToOffice" to="Screen/World/Location/Player" method="set_can_move" binds= [false]]
 [connection signal="skip_requested" from="PauseMenu" to="." method="_on_pause_menu_skip_requested"]
 [connection signal="reading_started" from="InteractionUI" to="Screen/World/Location/Player" method="set_can_move" binds= [false]]
 [connection signal="reading_finished" from="InteractionUI" to="Screen/World/Location/Player" method="set_can_move" binds= [true]]
