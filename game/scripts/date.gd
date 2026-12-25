@@ -116,6 +116,7 @@ func skip() -> void:
 	_show_leftovers()
 	radio.stop()
 	tv.show_program(CHANNEL, "fishing")
+	Story.known[Story.MISSING_ONCE] = true
 
 
 func tv_is_on() -> bool:
@@ -189,6 +190,7 @@ func _see_fishing() -> void:
 	clock.show_time(19, 0)
 	await _wait(1.8)
 	tv.show_program(CHANNEL, "fishing")
+	Story.known[Story.MISSING_ONCE] = true
 	await _wait(4.2)
 	_nina.take(LEFT, $Hands/Fringe, 0.6)
 	_look(_nina, CLOSE, 0.0)

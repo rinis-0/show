@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/folder_view.gd" id="view"]
+[ext_resource type="PackedScene" path="res://scenes/soft_press.tscn" id="soft_press"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="serif"]
+[ext_resource type="Texture2D" path="res://assets/textures/cardboard.png" id="cardboard"]
+
+[sub_resource type="StyleBoxTexture" id="Cardboard"]
+texture = ExtResource("cardboard")
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+modulate_color = Color(0.72, 0.62, 0.52, 1)
+
+[sub_resource type="StyleBoxFlat" id="Sheet"]
+bg_color = Color(0.87, 0.84, 0.75, 1)
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="Slip"]
+content_margin_left = 16.0
+content_margin_right = 12.0
+bg_color = Color(0.7, 0.66, 0.57, 1)
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 4
+
+[sub_resource type="StyleBoxFlat" id="SlipOver"]
+content_margin_left = 16.0
+content_margin_right = 12.0
+bg_color = Color(0.79, 0.75, 0.65, 1)
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 4
+
+[sub_resource type="StyleBoxFlat" id="SlipChosen"]
+content_margin_left = 16.0
+content_margin_right = 12.0
+bg_color = Color(0.87, 0.84, 0.75, 1)
+border_width_left = 5
+border_color = Color(0.5, 0.16, 0.12, 1)
+
+[sub_resource type="StyleBoxEmpty" id="NoFocus"]
+
+[sub_resource type="Theme" id="Slips"]
+default_font = ExtResource("serif")
+default_font_size = 17
+Button/colors/font_color = Color(0.2, 0.17, 0.15, 1)
+Button/colors/font_focus_color = Color(0.13, 0.11, 0.1, 1)
+Button/colors/font_hover_color = Color(0.13, 0.11, 0.1, 1)
+Button/colors/font_pressed_color = Color(0.13, 0.11, 0.1, 1)
+Button/colors/font_hover_pressed_color = Color(0.13, 0.11, 0.1, 1)
+Button/styles/focus = SubResource("NoFocus")
+Button/styles/hover = SubResource("SlipOver")
+Button/styles/normal = SubResource("Slip")
+Button/styles/hover_pressed = SubResource("SlipChosen")
+Button/styles/pressed = SubResource("SlipChosen")
+
+[node name="FolderView" type="CanvasLayer"]
+script = ExtResource("view")
+
+[node name="View" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+
+[node name="Shade" type="ColorRect" parent="View"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.55)
+
+[node name="Center" type="CenterContainer" parent="View"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Folder" type="PanelContainer" parent="View/Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Cardboard")
+
+[node name="Margin" type="MarginContainer" parent="View/Center/Folder"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 26
+
+[node name="Content" type="HBoxContainer" parent="View/Center/Folder/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 26
+
+[node name="Left" type="VBoxContainer" parent="View/Center/Folder/Margin/Content"]
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+
+[node name="Slips" type="VBoxContainer" parent="View/Center/Folder/Margin/Content/Left"]
+layout_mode = 2
+size_flags_vertical = 3
+theme = SubResource("Slips")
+theme_override_constants/separation = 10
+
+[node name="Hint" type="Label" parent="View/Center/Folder/Margin/Content/Left"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.87, 0.76, 1)
+theme_override_font_sizes/font_size = 14
+text = "[E] Закрыть папку"
+
+[node name="Sheet" type="PanelContainer" parent="View/Center/Folder/Margin/Content"]
+custom_minimum_size = Vector2(580, 520)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Sheet")
+
+[node name="Margin" type="MarginContainer" parent="View/Center/Folder/Margin/Content/Sheet"]
+layout_mode = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 24
+
+[node name="Text" type="VBoxContainer" parent="View/Center/Folder/Margin/Content/Sheet/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="View/Center/Folder/Margin/Content/Sheet/Margin/Text"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.11, 0.1, 1)
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Lines" type="Label" parent="View/Center/Folder/Margin/Content/Sheet/Margin/Text"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.17, 0.15, 0.14, 1)
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 2
+
+[node name="SoftPress" parent="." instance=ExtResource("soft_press")]

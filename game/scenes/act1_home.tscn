@@ -22,6 +22,7 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/home.ogg" id="home_a"]
 [ext_resource type="AudioStream" path="res://assets/sounds/bed.ogg" id="bed_a"]
 [ext_resource type="PackedScene" path="res://scenes/interaction_ui.tscn" id="interaction_ui_p"]
+[ext_resource type="PackedScene" path="res://scenes/folder_view.tscn" id="folder_view_p"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause_menu_p"]
 [ext_resource type="Script" path="res://scripts/gloom.gd" id="gloom"]
 
@@ -400,10 +401,8 @@ shape = SubResource("TapesReach")
 [node name="Folder" type="Area3D" parent="Screen/World/Objects"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.6, 0.99, 4.62)
 monitoring = false
-script = ExtResource("remark_s")
-text_file = "res://dialogue/act1_home_remarks.json"
-key = "folder"
-prompt = "Осмотреть"
+script = ExtResource("interactable_s")
+prompt = "Открыть папку"
 
 [node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Folder"]
 shape = SubResource("FolderReach")
@@ -565,6 +564,8 @@ groups = {
 }
 outside = NodePath("../Screen/World/Home/Yard")
 
+[node name="FolderView" parent="." instance=ExtResource("folder_view_p")]
+
 [node name="PauseMenu" parent="." instance=ExtResource("pause_menu_p")]
 
 [connection signal="remark_requested" from="Screen/World/Objects/DoorEvening" to="InteractionUI" method="show_remark"]
@@ -575,7 +576,13 @@ outside = NodePath("../Screen/World/Home/Yard")
 [connection signal="remark_requested" from="Screen/World/Objects/Calendar" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Board" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Tapes" to="InteractionUI" method="show_remark"]
-[connection signal="remark_requested" from="Screen/World/Objects/Folder" to="InteractionUI" method="show_remark"]
+[connection signal="interacted" from="Screen/World/Objects/Folder" to="FolderView" method="open"]
+[connection signal="opened" from="FolderView" to="Screen/World/Player" method="set_can_move" binds= [false]]
+[connection signal="opened" from="FolderView" to="InteractionUI" method="hide"]
+[connection signal="opened" from="FolderView" to="Screen" method="set_process_input" binds= [false]]
+[connection signal="closed" from="FolderView" to="Screen" method="set_process_input" binds= [true]]
+[connection signal="closed" from="FolderView" to="Screen/World/Player" method="set_can_move" binds= [true]]
+[connection signal="closed" from="FolderView" to="." method="_on_folder_closed"]
 [connection signal="remark_requested" from="Screen/World/Objects/Phone" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Jacket" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Fridge" to="InteractionUI" method="show_remark"]

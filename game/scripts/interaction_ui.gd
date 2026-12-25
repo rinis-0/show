@@ -6,6 +6,10 @@ extends ScaledLayer
 signal reading_started
 signal reading_finished
 
+const PAPERS := "res://dialogue/papers.json"
+const PUT_BACK := "[E] Положить на место"
+const KEEP := "[F] Оставить себе копию"
+
 ## Offered when the player looks at nothing in particular, for example to stand up.
 var idle_hint := ""
 
@@ -18,6 +22,12 @@ var idle_hint := ""
 @onready var _fade: ColorRect = $Fade
 @onready var _title: Label = $Reader/Center/Sheet/Margin/Content/Title
 @onready var _text: Label = $Reader/Center/Sheet/Margin/Content/Text
+@onready var _hint: Label = $Reader/Center/Sheet/Margin/Content/Hint
+@onready var _stamp: Label = $Reader/Center/Sheet/Over/Stamp
+
+## The paper that is being read, if it is one of those that can be kept.
+var _paper := ""
+var _papers: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PAPERS))
 
 
 func _ready() -> void:
@@ -30,7 +40,10 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed("interact") and visible and _prompt.is_visible_in_tree():
 			_feel.tap(_prompt)
 		return
-	if event.is_action_pressed("interact") or event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("keep") and _paper != "":
+		get_viewport().set_input_as_handled()
+		_keep()
+	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_cancel"):
 		# Handled here so that Esc closes the sheet and does not free the mouse.
 		get_viewport().set_input_as_handled()
 		_close()
@@ -50,6 +63,17 @@ func show_remark(text: String) -> void:
 
 
 func open_text(title: String, text: String) -> void:
+	_open(title, text, "")
+
+
+## A paper that may be useful one day: the player can read it and can keep a copy.
+func open_paper(paper: String) -> void:
+	_open(_papers[paper]["title"], "\n\n".join(PackedStringArray(_papers[paper]["lines"])), paper)
+
+
+func _open(title: String, text: String, paper: String) -> void:
+	_paper = paper
+	_show_copy()
 	_remark.hide()
 	_title.text = title
 	_text.text = text
@@ -57,6 +81,22 @@ func open_text(title: String, text: String) -> void:
 	_reader.show()
 	_feel.pop($Reader/Center/Sheet)
 	reading_started.emit()
+
+
+## The original stays where it is, with a stamp on it.
+func _keep() -> void:
+	if Story.papers.has(_paper):
+		return
+	Story.keep(_paper)
+	_show_copy()
+	_feel.tap(_hint)
+	_feel.pop(_stamp)
+
+
+func _show_copy() -> void:
+	var may_keep := _paper != "" and not Story.papers.has(_paper)
+	_stamp.visible = _paper != "" and not may_keep
+	_hint.text = KEEP + "      " + PUT_BACK if may_keep else PUT_BACK
 
 
 ## The whole screen, for the way to another location.
@@ -72,3 +112,5 @@ func _close() -> void:
 	_reader.hide()
 	_hud.show()
 	reading_finished.emit()
+	if _paper != "":
+		show_remark(_papers[_paper]["thought"])

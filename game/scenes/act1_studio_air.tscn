@@ -20,6 +20,8 @@
 [ext_resource type="Script" path="res://scripts/script_sheet.gd" id="script_sheet"]
 [ext_resource type="Script" path="res://scripts/remark.gd" id="remark"]
 [ext_resource type="PackedScene" path="res://scenes/interaction_ui.tscn" id="interaction_ui"]
+[ext_resource type="PackedScene" path="res://scenes/old_papers_box.tscn" id="old_papers_box"]
+[ext_resource type="PackedScene" path="res://scenes/repair_log.tscn" id="repair_log"]
 [ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
 [ext_resource type="Texture2D" path="res://assets/textures/script_page.png" id="tex_script_page"]
 [ext_resource type="Script" path="res://scripts/act1_studio_air.gd" id="episode"]
@@ -479,6 +481,12 @@ prompt = "Прочитать объявления"
 [node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/NoticeBoard"]
 shape = SubResource("NoticeBoardReach")
 
+[node name="OldPapersBox" parent="Screen/World/Objects" instance=ExtResource("old_papers_box")]
+transform = Transform3D(-0.9945, 0, 0.1045, 0, 1, 0, -0.1045, 0, -0.9945, 6.56, 0, -0.27)
+
+[node name="RepairLog" parent="Screen/World/Objects" instance=ExtResource("repair_log")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.56, 1.38, 0)
+
 [node name="Exit" type="Area3D" parent="Screen/World/Objects" node_paths=PackedStringArray("ui")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.93, 1.05, 1.2)
 monitoring = false
@@ -646,6 +654,8 @@ lights = [NodePath("../Screen/World/Location/Lights/SoftDirection"), NodePath(".
 [connection signal="remark_requested" from="Screen/World/Objects/Bucket" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Mirror" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/NoticeBoard" to="InteractionUI" method="show_remark"]
+[connection signal="paper_requested" from="Screen/World/Objects/OldPapersBox" to="InteractionUI" method="open_paper"]
+[connection signal="paper_requested" from="Screen/World/Objects/RepairLog" to="InteractionUI" method="open_paper"]
 [connection signal="interacted" from="Screen/World/Objects/Exit" to="Screen/World/Location/Player" method="set_can_move" binds= [false]]
 [connection signal="interacted" from="Screen/World/Objects/ToOffice" to="Screen/World/Location/Player" method="set_can_move" binds= [false]]
 [connection signal="skip_requested" from="PauseMenu" to="." method="_on_pause_menu_skip_requested"]

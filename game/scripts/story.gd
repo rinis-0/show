@@ -5,11 +5,17 @@ extends RefCounted
 
 const FILE := "user://story.cfg"
 const FIRST_SCENE := "res://scenes/act1_studio_air.tscn"
+const CONTRACT := "contract"
+## The show was not on: in the cafe on Thursday, at home on Friday.
+const MISSING_ONCE := "show_missing"
+const MISSING_TWICE := "show_missing_twice"
 
 ## 1 is Thursday, the day of show 847.
 static var day := 1
 ## What has happened: a name and true, or what the player has chosen.
 static var known := {}
+## The papers in the folder of the host, in the order they came. The contract has always been there.
+static var papers: Array[String] = [CONTRACT]
 
 static var _scene := FIRST_SCENE
 static var _entrance := ""
@@ -18,6 +24,7 @@ static var _entrance := ""
 static func begin() -> void:
 	day = 1
 	known = {}
+	papers = [CONTRACT]
 	Gloom.stress = 1
 
 
@@ -29,9 +36,15 @@ static func can_go_on() -> bool:
 static func arrive(scene: String, entrance: String) -> void:
 	_scene = scene
 	_entrance = entrance
+	save()
+
+
+## The place stays the same: the next run begins at its entrance.
+static func save() -> void:
 	var file := ConfigFile.new()
 	file.set_value("story", "day", day)
 	file.set_value("story", "known", known)
+	file.set_value("story", "papers", papers)
 	file.set_value("story", "stress", Gloom.stress)
 	file.set_value("story", "scene", _scene)
 	file.set_value("story", "entrance", _entrance)
@@ -45,6 +58,7 @@ static func recall() -> void:
 		return
 	day = file.get_value("story", "day", 1)
 	known = file.get_value("story", "known", {})
+	papers.assign(file.get_value("story", "papers", [CONTRACT]))
 	Gloom.stress = file.get_value("story", "stress", 1)
 	_scene = file.get_value("story", "scene", FIRST_SCENE)
 	_entrance = file.get_value("story", "entrance", "")
@@ -58,8 +72,26 @@ static func go_on(tree: SceneTree) -> void:
 	Passage.go(tree, _scene, _entrance)
 
 
+## The player has kept a copy of a paper. The same paper is never kept twice.
+static func keep(paper: String) -> void:
+	if not papers.has(paper):
+		papers.append(paper)
+		save()
+
+
+## How much worse the places have got because of what has happened, in levels of Gloom.
+## It is the same for every player and too little to be noticed at once.
+static func stage() -> float:
+	if known.has(MISSING_TWICE):
+		return 0.6
+	if known.has("recorded_848"):
+		return 0.45
+	return 0.3 if known.has(MISSING_ONCE) else 0.0
+
+
 ## The story is over: there is nothing to go on with.
 static func erase() -> void:
 	known = {}
+	papers = [CONTRACT]
 	if can_go_on():
 		DirAccess.remove_absolute(FILE)

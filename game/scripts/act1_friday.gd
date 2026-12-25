@@ -93,6 +93,12 @@ func _happened(what: String) -> void:
 	_show_day()
 
 
+## A sheet lies between the pages of the journal: after the journal comes the sheet, and the other way round.
+func _offer_journal_sheet(offer: bool) -> void:
+	_enable("JournalSheet", offer)
+	_enable("Journal", not offer)
+
+
 ## The eyes go nearer and nearer, until there is only the picture.
 func _on_old_tape_used() -> void:
 	_player.can_move = false

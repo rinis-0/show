@@ -142,6 +142,7 @@ func _see_the_program() -> void:
 	_has_seen = true
 	await get_tree().create_timer(SURPRISE, false).timeout
 	_think("chess")
+	Story.known[Story.MISSING_TWICE] = true
 	await get_tree().create_timer(GIVES_UP, false).timeout
 	_think("monday")
 	_may_sleep = true
@@ -163,6 +164,11 @@ func _on_stereo_used() -> void:
 	else:
 		_tape.play(_tape_stopped_at)
 	_prompt("Stereo", "Выключить кассету" if _tape.playing else "Включить кассету")
+
+
+func _on_folder_closed() -> void:
+	_ui.show()
+	_think("folder_more" if Story.papers.size() > 1 else "folder")
 
 
 func _on_bed_used() -> void:

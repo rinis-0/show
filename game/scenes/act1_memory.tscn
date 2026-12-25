@@ -73,6 +73,12 @@ position = Vector3(5, -20, -0.82)
 [node name="ScriptSheet" parent="Screen/World/Objects"]
 position = Vector3(3.27, -20, -4.78)
 
+[node name="OldPapersBox" parent="Screen/World/Objects"]
+position = Vector3(6.56, -20, -0.27)
+
+[node name="RepairLog" parent="Screen/World/Objects"]
+position = Vector3(6.56, -20, 0)
+
 [node name="NoticeBoard" parent="Screen/World/Objects"]
 position = Vector3(9.9, -20, 0.25)
 

@@ -2,6 +2,7 @@ class_name Gloom
 extends Node
 ## Every location looks as bad as the host feels: damp and cracks come through, the lamps get weaker,
 ## the day behind the windows turns overcast, colors leave. One such node in every location.
+## The story makes it a little worse for everybody, see `Story.stage`. The stress of the host adds to it.
 ## The stress itself is never shown to the player. How it grows is not decided yet: for now only
 ## the test slider in the pause menu changes it.
 
@@ -12,6 +13,8 @@ const WORST := 4
 const GRIME := preload("res://assets/textures/grime.png")
 ## Seconds for one level: slow enough not to be a cut.
 const CHANGE_TIME := 0.5
+## Levels in a second, when the story makes it worse: nobody can name the moment.
+const STORY_SPEED := 0.015
 ## What is left at the levels 1, 2, 3 and 4.
 const HAZE := [1.0, 1.5, 2.2, 3.0]
 const HAZE_LIGHT := [1.0, 0.95, 0.85, 0.75]
@@ -33,6 +36,8 @@ const AIR := [1.0, 0.88, 0.74, 0.62]
 @export var evening: Evening
 
 var _shown := -1.0
+var _stage := 0.0
+var _shown_stress := 1.0
 var _energy := {}
 var _air: Environment
 var _usual_air: Environment
@@ -52,7 +57,9 @@ func _ready() -> void:
 	_usual_air = environment.environment
 	_air = _usual_air.duplicate()
 	environment.environment = _air
-	_show(stress)
+	_stage = Story.stage()
+	_shown_stress = stress
+	_show(_level())
 
 
 ## For a place out of the past: the stress of today can not touch it.
@@ -70,8 +77,14 @@ func _process(delta: float) -> void:
 		for view: MeshInstance3D in outside.get_children():
 			if view.material_override == null or view.material_override != _panes.get(view):
 				_take_pane(view)
-	if _shown != stress:
-		_show(move_toward(_shown, stress, delta / CHANGE_TIME))
+	_stage = move_toward(_stage, Story.stage(), delta * STORY_SPEED)
+	_shown_stress = move_toward(_shown_stress, stress, delta / CHANGE_TIME)
+	if _shown != _level():
+		_show(_level())
+
+
+func _level() -> float:
+	return minf(_shown_stress + _stage, WORST)
 
 
 func _show(level: float) -> void:
