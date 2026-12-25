@@ -77,6 +77,10 @@ func turn_to(point: Vector3) -> void:
 	_facing = _direction_to(point)
 
 
+func is_sitting() -> bool:
+	return _seated > 0.0 or _changing != ""
+
+
 ## Sits down backwards. The seat is the point under the hips.
 func sit_down(seat: Vector3, time := 1.3) -> void:
 	_stood = position

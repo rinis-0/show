@@ -58,8 +58,8 @@ static func go_on(tree: SceneTree) -> void:
 	Passage.go(tree, _scene, _entrance)
 
 
-## The story is over: the next run begins from the beginning.
-static func forget() -> void:
-	begin()
+## The story is over: there is nothing to go on with.
+static func erase() -> void:
+	known = {}
 	if can_go_on():
 		DirAccess.remove_absolute(FILE)

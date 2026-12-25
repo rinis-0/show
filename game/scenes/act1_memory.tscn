@@ -1,0 +1,288 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/act1_studio_air.tscn" id="studio"]
+[ext_resource type="Script" path="res://scripts/act1_memory.gd" id="memory"]
+[ext_resource type="Script" path="res://scripts/conversation.gd" id="conversation"]
+[ext_resource type="Script" path="res://scripts/talk.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable"]
+[ext_resource type="Script" path="res://scripts/remark.gd" id="remark"]
+[ext_resource type="Script" path="res://scripts/script_sheet.gd" id="script_sheet"]
+[ext_resource type="Script" path="res://scripts/scaled_layer.gd" id="scaled_layer"]
+[ext_resource type="PackedScene" path="res://scenes/old_man.tscn" id="old_man"]
+[ext_resource type="PackedScene" path="res://scenes/tape_editor.tscn" id="tape_editor"]
+[ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
+[ext_resource type="Texture2D" path="res://assets/textures/newspaper.png" id="newspaper"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="paper"]
+[ext_resource type="AudioStream" path="res://assets/sounds/switch.ogg" id="shutter"]
+
+[sub_resource type="BoxShape3D" id="PersonReach"]
+size = Vector3(0.6, 1.8, 0.6)
+
+[sub_resource type="BoxShape3D" id="PaperReach"]
+size = Vector3(0.24, 0.1, 0.24)
+
+[sub_resource type="BoxShape3D" id="ExitReach"]
+size = Vector3(0.12, 2.1, 1.5)
+
+[sub_resource type="ShaderMaterial" id="Postcard"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("paper")
+
+[sub_resource type="PlaneMesh" id="PostcardMesh"]
+material = SubResource("Postcard")
+size = Vector2(0.148, 0.105)
+
+[sub_resource type="ShaderMaterial" id="Clipping"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("newspaper")
+
+[sub_resource type="PlaneMesh" id="ClippingMesh"]
+material = SubResource("Clipping")
+size = Vector2(0.1, 0.13)
+
+[node name="Act1Memory" instance=ExtResource("studio")]
+script = ExtResource("memory")
+
+[node name="Broadcast" parent="Screen/World"]
+script_file = "res://dialogue/act1_memory_show.json"
+
+[node name="Lera" parent="Screen/World/Visit"]
+visible = false
+
+[node name="Editor" parent="Screen/World/EditingCorner"]
+visible = false
+
+[node name="Zucchini" parent="Screen/World/Objects"]
+position = Vector3(3.72, -20, -4.86)
+
+[node name="Tape" parent="Screen/World/Objects"]
+position = Vector3(6.75, -20, -4.95)
+
+[node name="ToOffice" parent="Screen/World/Objects"]
+position = Vector3(4.4, -20, 2.12)
+
+[node name="Exit" parent="Screen/World/Objects"]
+position = Vector3(13.93, -20, 1.2)
+
+[node name="Lera" parent="Screen/World/Objects"]
+position = Vector3(8.4, -20, -2.68)
+
+[node name="Editor" parent="Screen/World/Objects"]
+position = Vector3(5, -20, -0.82)
+
+[node name="ScriptSheet" parent="Screen/World/Objects"]
+position = Vector3(3.27, -20, -4.78)
+
+[node name="NoticeBoard" parent="Screen/World/Objects"]
+position = Vector3(9.9, -20, 0.25)
+
+[node name="OldMan" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.62, 0.9, -2.75)
+monitoring = false
+script = ExtResource("interactable")
+prompt = "Подойти к гостю"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/OldMan"]
+shape = SubResource("PersonReach")
+disabled = true
+
+[node name="Prompter" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.25, -2.4)
+monitoring = false
+script = ExtResource("interactable")
+prompt = "Пустить строчку на суфлер"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Prompter"]
+shape = SubResource("PersonReach")
+disabled = true
+
+[node name="Postcard" type="Area3D" parent="Screen/World/Objects"]
+visible = false
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 3.72, 0.757, -4.72)
+monitoring = false
+script = ExtResource("script_sheet")
+text_file = "res://dialogue/act1_memory_postcard.json"
+prompt = "Прочитать открытку"
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Postcard"]
+mesh = SubResource("PostcardMesh")
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Postcard"]
+shape = SubResource("PaperReach")
+disabled = true
+
+[node name="Clipping" type="Area3D" parent="Screen/World/Objects"]
+visible = false
+transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, 3.05, 0.757, -4.5)
+monitoring = false
+script = ExtResource("script_sheet")
+text_file = "res://dialogue/act1_memory_clipping.json"
+prompt = "Прочитать вырезку"
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Clipping"]
+mesh = SubResource("ClippingMesh")
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Clipping"]
+shape = SubResource("PaperReach")
+disabled = true
+
+[node name="ExitEarly" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.93, 1.05, 1.2)
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_memory_remarks.json"
+key = "exit"
+prompt = "Выйти на улицу"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/ExitEarly"]
+shape = SubResource("ExitReach")
+
+[node name="Thoughts" type="Area3D" parent="Screen/World/Objects"]
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_memory_remarks.json"
+
+[node name="OldMan" parent="Screen/World" instance=ExtResource("old_man")]
+visible = false
+transform = Transform3D(0.342, 0, 0.9397, 0, 1, 0, -0.9397, 0, 0.342, 2.62, 1.532, -2.75)
+
+[node name="PhotoEditor" parent="Screen/World" instance=ExtResource("tape_editor")]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1.532, -20)
+
+[node name="GuestSeat" type="Marker3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.32, 0.48, -5.42)
+
+[node name="WayToChair" type="Node3D" parent="Screen/World"]
+
+[node name="Point1" type="Marker3D" parent="Screen/World/WayToChair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0, -3.5)
+
+[node name="Point2" type="Marker3D" parent="Screen/World/WayToChair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0, -5.1)
+
+[node name="Point3" type="Marker3D" parent="Screen/World/WayToChair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 0, -5.55)
+
+[node name="Point4" type="Marker3D" parent="Screen/World/WayToChair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.32, 0, -5.28)
+
+[node name="PhotoPlaces" type="Node3D" parent="Screen/World"]
+
+[node name="Host" type="Marker3D" parent="Screen/World/PhotoPlaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0, -5.55)
+
+[node name="OldMan" type="Marker3D" parent="Screen/World/PhotoPlaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0, -5.4)
+
+[node name="Editor" type="Marker3D" parent="Screen/World/PhotoPlaces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 0, -5.45)
+
+[node name="Conversation" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("person", "talk", "player", "hud")]
+script = ExtResource("conversation")
+person = NodePath("../OldMan")
+who = "Старик"
+talk = NodePath("Talk")
+player = NodePath("../Location/Player")
+hud = NodePath("../../../InteractionUI")
+near = 34.0
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversation"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0, -3.95)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversation"]
+near = 0.05
+far = 40.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversation" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk")
+talk_file = "res://dialogue/act1_memory_talks.json"
+ui = NodePath("../../../../BroadcastUI")
+answers_ui = NodePath("../../../../TalkUI")
+
+[node name="Reading" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("person", "talk", "player", "hud")]
+script = ExtResource("conversation")
+person = NodePath("../OldMan")
+who = "Старик"
+talk = NodePath("Talk")
+player = NodePath("../Location/Player")
+hud = NodePath("../../../InteractionUI")
+near = 30.0
+
+[node name="Place" type="Marker3D" parent="Screen/World/Reading"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0, -3.3)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Reading"]
+near = 0.05
+far = 40.0
+
+[node name="Talk" type="Node" parent="Screen/World/Reading" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk")
+talk_file = "res://dialogue/act1_memory_talks.json"
+ui = NodePath("../../../../BroadcastUI")
+answers_ui = NodePath("../../../../TalkUI")
+
+[node name="Photo" type="CanvasLayer" parent="."]
+visible = false
+layer = 6
+script = ExtResource("scaled_layer")
+
+[node name="Dark2" type="ColorRect" parent="Photo"]
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.02, 0.018, 0.016, 1)
+
+[node name="Paper" type="Control" parent="Photo"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+
+[node name="Border" type="ColorRect" parent="Photo/Paper"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -400.0
+offset_top = 62.0
+offset_right = 400.0
+offset_bottom = 586.0
+color = Color(0.86, 0.82, 0.73, 1)
+
+[node name="Picture" type="TextureRect" parent="Photo/Paper"]
+modulate = Color(1, 0.93, 0.8, 1)
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -374.0
+offset_top = 88.0
+offset_right = 374.0
+offset_bottom = 536.0
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Flash" type="ColorRect" parent="Photo"]
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(1, 0.98, 0.94, 0.85)
+
+[node name="Dark" type="ColorRect" parent="Photo"]
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0, 0, 0, 0)
+
+[node name="Shutter" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shutter")
+volume_db = -4.0
+
+[connection signal="interacted" from="Screen/World/Objects/OldMan" to="." method="_on_old_man_used"]
+[connection signal="interacted" from="Screen/World/Objects/Prompter" to="." method="_on_prompter_used"]
+[connection signal="read_requested" from="Screen/World/Objects/Postcard" to="InteractionUI" method="open_text"]
+[connection signal="read_requested" from="Screen/World/Objects/Clipping" to="InteractionUI" method="open_text"]
+[connection signal="remark_requested" from="Screen/World/Objects/ExitEarly" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Thoughts" to="InteractionUI" method="show_remark"]
+[connection signal="finished" from="Screen/World/Conversation" to="." method="_on_conversation_finished"]
+[connection signal="finished" from="Screen/World/Reading" to="." method="_on_reading_finished"]
+[connection signal="part_started" from="Screen/World/Reading/Talk" to="." method="_on_talk_part_started"]
+
+[editable path="Screen/World/Location"]
+[editable path="Screen/World/EditingCorner"]

@@ -19,6 +19,8 @@ extends Node
 
 func _ready() -> void:
 	Passage.remember(scene_file_path)
+	# The way to the other places is only for those who make the game.
+	$Screen/World/Objects/ToOffice/Reach.disabled = not OS.is_debug_build()
 	# After the shapes of the walls are counted.
 	WarmUp.draw.call_deferred($Screen/World)
 	if Passage.entrance != "":
@@ -61,6 +63,7 @@ func _on_visit_finished(looking_at: Vector3) -> void:
 	_player.can_move = true
 	_music.come_forward()
 	_player.look_through_own_eyes()
+	Story.arrive(scene_file_path, "Desk")
 	_ui.idle_hint = "Встать из-за стола"
 	_ui.show()
 	_ui.show_prompt(null)

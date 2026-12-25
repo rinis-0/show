@@ -1,0 +1,172 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/act1_studio_air.tscn" id="studio"]
+[ext_resource type="Script" path="res://scripts/act1_friday.gd" id="friday"]
+[ext_resource type="Script" path="res://scripts/conversation.gd" id="conversation"]
+[ext_resource type="Script" path="res://scripts/talk.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable"]
+[ext_resource type="Script" path="res://scripts/remark.gd" id="remark"]
+[ext_resource type="Script" path="res://scripts/script_sheet.gd" id="script_sheet"]
+
+[sub_resource type="CylinderShape3D" id="EditorReach"]
+height = 1.3
+radius = 0.36
+
+[sub_resource type="BoxShape3D" id="CassettesReach"]
+size = Vector3(0.8, 0.5, 0.45)
+
+[sub_resource type="BoxShape3D" id="MonitorReach"]
+size = Vector3(0.46, 0.46, 0.46)
+
+[sub_resource type="BoxShape3D" id="ChairReach"]
+size = Vector3(0.6, 1.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="JournalReach"]
+size = Vector3(0.34, 0.1, 0.4)
+
+[sub_resource type="BoxShape3D" id="ExitReach"]
+size = Vector3(0.12, 2.1, 1.5)
+
+[node name="Act1Friday" instance=ExtResource("studio")]
+script = ExtResource("friday")
+
+[node name="Editing" type="Marker3D" parent="Screen/World/Entrances"]
+transform = Transform3D(-0.967, 0, 0.2546, 0, 1, 0, -0.2546, 0, -0.967, 5.35, 0, -2.15)
+
+[node name="Broadcast" parent="Screen/World"]
+script_file = "res://dialogue/act1_friday_show.json"
+
+[node name="Zucchini" parent="Screen/World/Objects"]
+position = Vector3(3.72, -20, -4.86)
+
+[node name="ScriptSheet" parent="Screen/World/Objects"]
+text_file = "res://dialogue/act1_friday_script_sheet.json"
+
+[node name="Tape" parent="Screen/World/Objects"]
+position = Vector3(6.75, -20, -4.95)
+
+[node name="ToOffice" parent="Screen/World/Objects"]
+position = Vector3(4.4, -20, 2.12)
+
+[node name="Exit" parent="Screen/World/Objects"]
+leads_to = "res://scenes/act1_home.tscn"
+arrive_at = ""
+prompt = "Пойти домой"
+
+[node name="Editor" parent="Screen/World/Objects"]
+position = Vector3(5, -20, -0.82)
+
+[node name="Cassettes" parent="Screen/World/Objects"]
+position = Vector3(5.75, -20, -1.82)
+
+[node name="EditorTalk" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.85, -0.82)
+monitoring = false
+script = ExtResource("interactable")
+prompt = "Поговорить с монтажером"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/EditorTalk"]
+shape = SubResource("EditorReach")
+
+[node name="OldCassettes" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, 0.62, -1.82)
+monitoring = false
+script = ExtResource("interactable")
+prompt = "Посмотреть кассеты"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/OldCassettes"]
+shape = SubResource("CassettesReach")
+
+[node name="OldTape" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 0.94, -0.46)
+monitoring = false
+script = ExtResource("interactable")
+prompt = "Включить кассету № 127"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/OldTape"]
+shape = SubResource("MonitorReach")
+disabled = true
+
+[node name="Chair" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.35, 0.6, -5.45)
+monitoring = false
+script = ExtResource("interactable")
+prompt = "Сесть за стол"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Chair"]
+shape = SubResource("ChairReach")
+
+[node name="Journal" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0.78, -1.32)
+monitoring = false
+script = ExtResource("script_sheet")
+text_file = "res://dialogue/act1_friday_journal.json"
+prompt = "Открыть журнал выдачи"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Journal"]
+shape = SubResource("JournalReach")
+
+[node name="EmptyRecorder" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.75, 1, -4.95)
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_friday_remarks.json"
+key = "tape_empty"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/EmptyRecorder"]
+shape = SubResource("MonitorReach")
+
+[node name="ExitEarly" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.93, 1.05, 1.2)
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_friday_remarks.json"
+key = "exit_early"
+prompt = "Выйти на улицу"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/ExitEarly"]
+shape = SubResource("ExitReach")
+
+[node name="Thoughts" type="Area3D" parent="Screen/World/Objects"]
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_friday_remarks.json"
+
+[node name="Viewing" type="Camera3D" parent="Screen/World"]
+transform = Transform3D(0.1736, 0, -0.9848, 0, 1, 0, 0.9848, 0, 0.1736, 5.1, 0.97, -0.34)
+fov = 42.0
+near = 0.05
+far = 40.0
+
+[node name="Conversation" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("person", "talk", "player", "hud")]
+script = ExtResource("conversation")
+person = NodePath("../EditingCorner/Editor")
+who = "Монтажер"
+talk = NodePath("Talk")
+player = NodePath("../Location/Player")
+hud = NodePath("../../../InteractionUI")
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversation"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.35, 0, -2.15)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversation"]
+near = 0.05
+far = 40.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversation" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk")
+talk_file = "res://dialogue/act1_friday_talks.json"
+ui = NodePath("../../../../BroadcastUI")
+answers_ui = NodePath("../../../../TalkUI")
+
+[connection signal="interacted" from="Screen/World/Objects/EditorTalk" to="." method="_on_editor_used"]
+[connection signal="interacted" from="Screen/World/Objects/OldCassettes" to="." method="_on_cassettes_used"]
+[connection signal="interacted" from="Screen/World/Objects/OldTape" to="." method="_on_old_tape_used"]
+[connection signal="interacted" from="Screen/World/Objects/Chair" to="." method="_on_chair_used"]
+[connection signal="read_requested" from="Screen/World/Objects/Journal" to="InteractionUI" method="open_text"]
+[connection signal="remark_requested" from="Screen/World/Objects/EmptyRecorder" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/ExitEarly" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Thoughts" to="InteractionUI" method="show_remark"]
+[connection signal="finished" from="Screen/World/Conversation" to="." method="_on_conversation_finished"]
+
+[editable path="Screen/World/Location"]

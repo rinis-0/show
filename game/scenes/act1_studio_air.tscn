@@ -39,6 +39,14 @@
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause_menu"]
 [ext_resource type="AudioStream" path="res://assets/music/studio_theme.ogg" id="studio_theme"]
 [ext_resource type="Script" path="res://scripts/gloom.gd" id="gloom"]
+[ext_resource type="PackedScene" path="res://scenes/editing_corner.tscn" id="editing_corner"]
+
+[sub_resource type="CylinderShape3D" id="EditorReach"]
+height = 1.3
+radius = 0.36
+
+[sub_resource type="BoxShape3D" id="CassettesReach"]
+size = Vector3(0.8, 0.5, 0.45)
 
 [sub_resource type="BoxShape3D" id="ToOfficeReach"]
 size = Vector3(0.95, 2.1, 0.24)
@@ -427,7 +435,32 @@ mesh = SubResource("TallyPostMesh")
 [node name="Operator" parent="Screen/World" instance=ExtResource("operator")]
 transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, 3.72, 0, -1.62)
 
+[node name="EditingCorner" parent="Screen/World" instance=ExtResource("editing_corner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.72, 0, -0.82)
+
 [node name="Objects" type="Node3D" parent="Screen/World"]
+
+[node name="Editor" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 0.85, -0.82)
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_studio_remarks.json"
+key = "editor"
+prompt = "Поговорить с монтажером"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Editor"]
+shape = SubResource("EditorReach")
+
+[node name="Cassettes" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, 0.62, -1.82)
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_studio_remarks.json"
+key = "cassettes"
+prompt = "Посмотреть кассеты"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Cassettes"]
+shape = SubResource("CassettesReach")
 
 [node name="Operator" type="Area3D" parent="Screen/World/Objects"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.72, 0.9, -1.62)
@@ -645,6 +678,9 @@ lights = [NodePath("../Screen/World/Location/Lights/SoftDirection"), NodePath(".
 [connection signal="finished" from="Screen/World/Broadcast" to="." method="_on_broadcast_finished"]
 [connection signal="finished" from="Screen/World/Visit" to="." method="_on_visit_finished"]
 [connection signal="remark_requested" from="Screen/World/Objects/Operator" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Editor" to="InteractionUI" method="show_remark"]
+[connection signal="interacted" from="Screen/World/Objects/Editor" to="Screen/World/EditingCorner" method="answer"]
+[connection signal="remark_requested" from="Screen/World/Objects/Cassettes" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Palych" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Lera" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Zucchini" to="InteractionUI" method="show_remark"]
