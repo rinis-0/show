@@ -10,6 +10,8 @@ const SPEED := 0.55
 @export var people_air_energy := 0.7
 ## Group of lamps: how bright it is here.
 @export var light := {}
+## What is left of the view from the windows.
+@export var outside := 1.0
 
 @onready var _place: BakedPlace = $Screen/World/Place
 
@@ -18,12 +20,21 @@ func _enter_tree() -> void:
 	DayPlace.light_people($Screen/World/Place, people_air, people_air_energy)
 	if not light.is_empty():
 		($Screen/World/Place as BakedPlace).lamps = light.duplicate()
+	if outside < 1.0:
+		DayPlace.darken_view($Screen/World/Place, outside)
 
 
 func _ready() -> void:
 	super()
 	silence($Screen/World/Objects)
 	silence($Screen/World/Switches)
+	if has_node("Screen/World/Seats"):
+		silence($Screen/World/Seats)
+	if has_node("BroadcastUI"):
+		var air: BroadcastUI = $BroadcastUI
+		air.show_on_air(false)
+		air.show_hint("")
+		air.fade(false, 0.01)
 	_ui.put_errands_away()
 
 

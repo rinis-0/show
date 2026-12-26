@@ -1,4 +1,8 @@
 {
+	"how": [
+		"Я во сне. Здесь двери открывают вдвоем: взять две вещи об одном и том же и отнести к двери.",
+		"Если не подошло, вещи вернутся на места. Положить можно самому, туда же, откуда взял."
+	],
 	"channel86": {
 		"begin": "Восемьдесят шестой. Аппаратура работает, людей забыли выключить.",
 		"hint": "Сколько это стоило, пока было, и когда перестало?",
@@ -43,8 +47,11 @@
 			"entrance": "Door"
 		},
 		"awake": {
-			"scene": "ending",
-			"entrance": "",
+			"scene": "act2_newspaper",
+			"entrance": "Door",
+			"day": 17,
+			"card": "Суббота",
+			"title": "ЧЕТВЕРТАЯ\nСЕРИЯ",
 			"sets": [
 				"woke_day_17"
 			]
@@ -97,8 +104,11 @@
 			"entrance": "Desk"
 		},
 		"awake": {
-			"scene": "ending",
-			"entrance": "",
+			"scene": "act2_newspaper",
+			"entrance": "Door",
+			"day": 17,
+			"card": "Суббота",
+			"title": "ЧЕТВЕРТАЯ\nСЕРИЯ",
 			"sets": [
 				"woke_day_17"
 			]
@@ -156,15 +166,21 @@
 			"dream_2_done"
 		],
 		"next": {
-			"scene": "ending",
-			"entrance": "",
+			"scene": "act2_newspaper",
+			"entrance": "Door",
+			"day": 17,
+			"card": "Суббота",
+			"title": "ЧЕТВЕРТАЯ\nСЕРИЯ",
 			"sets": [
 				"woke_day_17"
 			]
 		},
 		"awake": {
-			"scene": "ending",
-			"entrance": "",
+			"scene": "act2_newspaper",
+			"entrance": "Door",
+			"day": 17,
+			"card": "Суббота",
+			"title": "ЧЕТВЕРТАЯ\nСЕРИЯ",
 			"sets": [
 				"woke_day_17"
 			]

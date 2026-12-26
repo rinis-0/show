@@ -6,11 +6,15 @@ extends Node
 ##
 ## {"room": {"begin", "hint": thoughts, "door": prompt, "few": thought, "pair": [name, name], "wrong": [voice or card, ...],
 ##  "things": {name: [prompt, thought]}, "solved": thought, "card": lines, "sets", "next", "awake": see DayRules.travel()}}
+## "pairs" instead of "pair" when more than one is right. "astray": {"pair", "next"} is a wrong pair with a way of its own.
+## "how" beside the rooms: what one does here in plain words. It is said again when the player stands still for long.
 
 const MISTAKES := 2
 const PUT_BACK := "Положить на место"
 const WAKE_UP := "Проснуться"
 const HINT_AFTER := 7.0
+## Nothing has been taken for so long: another hint.
+const STUCK_AFTER := 32.0
 const CARD_TIME := 2.8
 const SOLVED_TIME := 4.6
 const TAKE_TIME := 0.45
@@ -34,6 +38,9 @@ var _looks: Dictionary[Interactable, Node3D] = {}
 var _taken: Array[Interactable] = []
 var _mistakes := 0
 var _busy := false
+var _how: Array = []
+var _hints := 0
+var _still := 0.0
 
 
 func _ready() -> void:
@@ -42,6 +49,7 @@ func _ready() -> void:
 		push_error("No dream \"%s\" in %s" % [room, file])
 		return
 	_words = data[room]
+	_how = data.get("how", [])
 	for thing: Interactable in things.get_children():
 		thing.prompt = _words["things"][thing.name][0]
 		_looks[thing] = thing.get_node("Look")
@@ -58,14 +66,32 @@ func _ready() -> void:
 func _begin() -> void:
 	await get_tree().create_timer(1.0, false).timeout
 	hud.show_remark(_words["begin"])
-	await get_tree().create_timer(HINT_AFTER, false).timeout
-	if _taken.is_empty() and not _busy:
-		hud.show_remark(_words["hint"])
+	_still = STUCK_AFTER - HINT_AFTER
+
+
+func _process(delta: float) -> void:
+	if _busy or not player.can_move:
+		return
+	_still += delta
+	if _still >= STUCK_AFTER:
+		_give_hint()
+
+
+## First how it works here, then what this room is about.
+func _give_hint() -> void:
+	_still = 0.0
+	var hints := _how + [_words["hint"]]
+	hud.show_remark(hints[_hints % hints.size()])
+	if _hints == 0:
+		# The second one comes sooner.
+		_still = STUCK_AFTER * 0.6
+	_hints += 1
 
 
 func _on_thing_used(thing: Interactable) -> void:
 	if _busy:
 		return
+	_still = 0.0
 	if _taken.has(thing):
 		_put_back(thing)
 		return
@@ -111,15 +137,23 @@ func _on_door_used() -> void:
 		return
 	_busy = true
 	var names := _taken.map(func(thing: Interactable) -> String: return thing.name)
-	if names.has(_words["pair"][0]) and names.has(_words["pair"][1]):
+	if _words.get("pairs", [_words.get("pair", [])]).any(_are_taken.bind(names)):
 		await _solve()
+		return
+	if _words.has("astray") and _are_taken(_words["astray"]["pair"], names):
+		_leave(_words["astray"]["next"])
 		return
 	await _refuse(_words["wrong"][_mistakes % _words["wrong"].size()])
 	for thing: Interactable in _taken.duplicate():
 		_put_back(thing)
 	_mistakes += 1
 	_enable(way_out, _mistakes >= MISTAKES)
+	_still = STUCK_AFTER - HINT_AFTER
 	_busy = false
+
+
+static func _are_taken(pair: Array, names: Array) -> bool:
+	return pair.all(func(thing: String) -> bool: return names.has(thing))
 
 
 func _solve() -> void:
