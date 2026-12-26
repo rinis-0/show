@@ -1,7 +1,7 @@
 extends Node
 ## The flat of the host after the date. The evening is free: lamps, the TV set, a tape, small things.
 ## The bed ends the day. In the morning the same rooms are full of sun, and the front door leads to work.
-## On Friday he comes home a minute before his show, and the bed ends the first part of the story.
+## On Friday he comes home a minute before his show, and after the night the second part of the story begins.
 
 ## Channel: its program. The set remembers where it was.
 const CHANNELS := [[2, "concert"], [4, "garden"], [31, "card"], [86, "ads"]]
@@ -12,7 +12,8 @@ const FRIDAY_EVENING := [18, 59]
 const SEVEN := [19, 0]
 ## The entrance for those who go on from a saved morning.
 const AT_MORNING := "Morning"
-const ENDING := "res://scenes/ending.tscn"
+## On Saturday the next part begins, in the same flat.
+const NEXT := "res://scenes/act2_home.tscn"
 ## Seconds in front of the TV set until seven o'clock, until he believes what he sees, and between two thoughts.
 const LAST_MINUTE := 9.0
 const SURPRISE := 3.2
@@ -286,7 +287,8 @@ func _on_bed_used() -> void:
 	await _ui.fade(true, 1.4)
 	if _is_friday:
 		Story.known["slept_friday"] = true
-		Passage.change(get_tree(), load(ENDING))
+		Story.day = 3
+		DayCard.show_before(get_tree(), "Суббота", NEXT, AT_MORNING, "ВТОРАЯ\nСЕРИЯ")
 		return
 	_begin_morning()
 	await get_tree().create_timer(NIGHT_LENGTH, false).timeout
@@ -297,11 +299,15 @@ func _on_bed_used() -> void:
 
 ## Everything is prepared in the dark.
 func _begin_morning() -> void:
+	Story.day = 2
+	Story.arrive(scene_file_path, AT_MORNING)
+	_show_morning()
+
+
+func _show_morning() -> void:
 	_is_morning = true
 	_ring.stop()
 	_phone.waiting = false
-	Story.day = 2
-	Story.arrive(scene_file_path, AT_MORNING)
 	for group: String in BakedRoom.FULL:
 		_home.set_lamp(group, 1.0 if group == "morning" else 0.0, 0.05)
 	if _tv.is_on():

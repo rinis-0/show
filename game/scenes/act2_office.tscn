@@ -1,0 +1,145 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/day_place.gd" id="day_place_gd"]
+[ext_resource type="PackedScene" path="res://scenes/office_walk.tscn" id="office_walk_tscn"]
+[ext_resource type="Script" path="res://scripts/person_place.gd" id="person_place_gd"]
+[ext_resource type="PackedScene" path="res://scenes/producer.tscn" id="producer_tscn"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable_gd"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="paper_png"]
+[ext_resource type="Script" path="res://scripts/conversation.gd" id="conversation_gd"]
+[ext_resource type="Script" path="res://scripts/talk.gd" id="talk_gd"]
+[ext_resource type="PackedScene" path="res://scenes/broadcast_ui.tscn" id="broadcast_ui_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/talk_ui.tscn" id="talk_ui_tscn"]
+[ext_resource type="Script" path="res://scripts/day_rules.gd" id="day_rules_gd"]
+
+[sub_resource type="BoxShape3D" id="ProducerReach"]
+size = Vector3(0.7, 1.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="ReplyReach"]
+size = Vector3(0.3, 0.1, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="ReplyPaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.35, 0.34, 0.31, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="ReplyPage"]
+material = SubResource("ReplyPaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[node name="Act2Office" instance=ExtResource("office_walk_tscn")]
+script = ExtResource("day_place_gd")
+time = Vector2i(9, 25)
+
+[node name="People" type="Node3D" parent="Screen/World"]
+
+[node name="PeopleLights" type="Node3D" parent="Screen/World"]
+
+[node name="Conversations" type="Node3D" parent="Screen/World"]
+
+[node name="Producer" type="Marker3D" parent="Screen/World/People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.95, 0, 0.98)
+script = ExtResource("person_place_gd")
+at_desk = true
+
+[node name="Seat" type="Marker3D" parent="Screen/World/People/Producer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.49, -0.26)
+
+[node name="Left" type="Marker3D" parent="Screen/World/People/Producer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.23, 0.8, 0.14)
+
+[node name="Right" type="Marker3D" parent="Screen/World/People/Producer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.23, 0.8, 0.14)
+
+[node name="Person" parent="Screen/World/People/Producer" instance=ExtResource("producer_tscn")]
+
+[node name="Producer" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.95, 1.05, 0.8)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Поговорить с продюсером"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Producer"]
+shape = SubResource("ProducerReach")
+
+[node name="Reply" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, 8.37, 1.053, 5.27)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Взять ответ на запрос"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Reply"]
+shape = SubResource("ReplyReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Reply"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("ReplyPage")
+
+[node name="Producer" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud", "stands_up_at")]
+script = ExtResource("conversation_gd")
+person = NodePath("../../People/Producer/Person")
+who = "Продюсер"
+talk = NodePath("Talk")
+player = NodePath("../../Player")
+hud = NodePath("../../../../InteractionUI")
+near = 36
+stands_up_at = NodePath("Up")
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversations/Producer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.75, -0.4, 2.4)
+
+[node name="Up" type="Marker3D" parent="Screen/World/Conversations/Producer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.2, 0, 2.55)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversations/Producer"]
+near = 0.05
+far = 60.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversations/Producer" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_office_talks.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
+[node name="Desk" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.5, 1.2, 1.5)
+light_color = Color(1, 0.76, 0.5, 1)
+light_energy = 0.7
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 2.4
+
+[node name="Day" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.9, 1.9, 0.35)
+light_color = Color(0.92, 0.95, 1, 1)
+light_energy = 0.7
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 2.6
+
+[node name="Room" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.9, 2.4, 2.4)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 1.1
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 3.6
+
+[node name="BroadcastUI" parent="." instance=ExtResource("broadcast_ui_tscn")]
+
+[node name="TalkUI" parent="." instance=ExtResource("talk_ui_tscn")]
+
+[node name="Rules" type="Node" parent="." node_paths=PackedStringArray("objects", "conversations", "player", "hud", "ui", "people")]
+script = ExtResource("day_rules_gd")
+file = "res://dialogue/act2_office.json"
+objects = NodePath("../Screen/World/Objects")
+conversations = NodePath("../Screen/World/Conversations")
+player = NodePath("../Screen/World/Player")
+hud = NodePath("../InteractionUI")
+ui = NodePath("../BroadcastUI")
+people = NodePath("../Screen/World/People")
+
+

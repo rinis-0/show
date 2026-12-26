@@ -1,0 +1,88 @@
+{
+	"begin": [
+		{
+			"when": [
+				"day=5",
+				"!saw_producer"
+			],
+			"think": "Наверху всегда тихо. Наверное, это и называется администрация."
+		}
+	],
+	"things": {
+		"Producer": [
+			{
+				"when": [
+					"!saw_producer"
+				],
+				"prompt": "Поговорить с продюсером",
+				"talk": [
+					"Producer",
+					"ask"
+				],
+				"sets": [
+					"saw_producer"
+				]
+			},
+			{
+				"prompt": "Поговорить с продюсером",
+				"talk": [
+					"Producer",
+					"again"
+				]
+			}
+		],
+		"Reply": [
+			{
+				"when": [
+					"requested_d11"
+				],
+				"prompt": "Взять ответ на запрос",
+				"paper": "reply",
+				"sets": [
+					"read_reply"
+				]
+			},
+			{
+				"off": true
+			}
+		],
+		"ToStudio": [
+			{
+				"when": [
+					"day=5",
+					"!saw_producer"
+				],
+				"prompt": "Спуститься в студию",
+				"think": "Подняться и сразу спуститься. Это уже делали до меня."
+			},
+			{
+				"when": [
+					"requested_d11",
+					"!read_reply"
+				],
+				"prompt": "Спуститься в студию",
+				"think": "Ответ обещали на стойке у входа. Раз напросился, надо забрать."
+			},
+			{
+				"prompt": "Спуститься в студию",
+				"go": {
+					"scene": "act2_studio",
+					"entrance": "Office"
+				}
+			}
+		],
+		"Archive": [
+			{
+				"prompt": "Архив",
+				"think": "Архив. Закрыто, ключ в бухгалтерии. Бухгалтерия на перерыве."
+			}
+		]
+	},
+	"shows": {
+		"Reply": [
+			[
+				"requested_d11"
+			]
+		]
+	}
+}

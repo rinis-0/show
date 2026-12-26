@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/act2_studio.gd" id="act2_studio_gd"]
+[ext_resource type="PackedScene" path="res://scenes/act1_friday.tscn" id="act1_friday_tscn"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable_gd"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="paper_png"]
+[ext_resource type="Script" path="res://scripts/person_place.gd" id="person_place_gd"]
+[ext_resource type="PackedScene" path="res://scenes/sokolov.tscn" id="sokolov_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/office_chair.tscn" id="office_chair_tscn"]
+[ext_resource type="Script" path="res://scripts/conversation.gd" id="conversation_gd"]
+[ext_resource type="Script" path="res://scripts/talk.gd" id="talk_gd"]
+[ext_resource type="AudioStream" path="res://assets/sounds/phone_dial.wav" id="phone_dial_wav"]
+[ext_resource type="AudioStream" path="res://assets/sounds/phone_put.wav" id="phone_put_wav"]
+[ext_resource type="Script" path="res://scripts/day_rules.gd" id="day_rules_gd"]
+
+[sub_resource type="BoxShape3D" id="OldPlanReach"]
+size = Vector3(0.3, 0.09, 0.36)
+
+[sub_resource type="StandardMaterial3D" id="OldPlanPaper"]
+albedo_color = Color(0.62, 0.5, 0.36, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.05, 0.0485, 0.045, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="OldPlanPage"]
+material = SubResource("OldPlanPaper")
+size = Vector3(0.24, 0.002, 0.32)
+
+[node name="Act2Studio" instance=ExtResource("act1_friday_tscn")]
+script = ExtResource("act2_studio_gd")
+
+[node name="Plan" parent="Screen/World/Objects"]
+position = Vector3(5.726, 1.725, -0.3)
+
+[node name="Exit" parent="Screen/World/Objects"]
+prompt = "Закончить день"
+
+[node name="ToOffice" parent="Screen/World/Objects"]
+position = Vector3(4.4, 1.05, 2.12)
+
+[node name="Conversations" type="Node3D" parent="Screen/World"]
+
+[node name="OldPlan" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.95106, 0, -0.30902, 0, 1, 0, 0.30902, 0, 0.95106, 2.75, 0.775, -4.86)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Открыть старую папку с планами"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/OldPlan"]
+shape = SubResource("OldPlanReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/OldPlan"]
+cast_shadow = 0
+mesh = SubResource("OldPlanPage")
+
+[node name="Guest" type="Marker3D" parent="Screen/World"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 4.42, 0, -4.95)
+script = ExtResource("person_place_gd")
+
+[node name="Seat" type="Marker3D" parent="Screen/World/Guest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.034793, 0.5, -0.24757)
+
+[node name="Person" parent="Screen/World/Guest" instance=ExtResource("sokolov_tscn")]
+
+[node name="GuestChair" parent="Screen/World" instance=ExtResource("office_chair_tscn")]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 4.42, 0, -5.22)
+
+[node name="Editor" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud")]
+script = ExtResource("conversation_gd")
+person = NodePath("../../EditingCorner/Editor")
+who = "Монтажер"
+talk = NodePath("Talk")
+player = NodePath("../../Location/Player")
+hud = NodePath("../../../../InteractionUI")
+near = 34
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversations/Editor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.35, 0, -2.15)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversations/Editor"]
+near = 0.05
+far = 60.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversations/Editor" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_studio_talks.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
+[node name="Lera" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud")]
+script = ExtResource("conversation_gd")
+person = NodePath("../../Visit/Lera")
+who = "Лера"
+talk = NodePath("Talk")
+player = NodePath("../../Location/Player")
+hud = NodePath("../../../../InteractionUI")
+near = 34
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversations/Lera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.55, -0.2, -2.2)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversations/Lera"]
+near = 0.05
+far = 60.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversations/Lera" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_studio_talks.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
+[node name="OnAir" parent="Screen/World"]
+guest_name = "Соколов"
+
+[node name="PhoneTalk" type="Node" parent="." node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_studio_phone.json"
+ui = NodePath("../BroadcastUI")
+answers_ui = NodePath("../TalkUI")
+
+[node name="Dialing" type="AudioStreamPlayer" parent="PhoneTalk"]
+stream = ExtResource("phone_dial_wav")
+volume_db = -10.0
+
+[node name="Put" type="AudioStreamPlayer" parent="PhoneTalk"]
+stream = ExtResource("phone_put_wav")
+volume_db = -10.0
+
+[node name="Rules" type="Node" parent="." node_paths=PackedStringArray("objects", "conversations", "player", "hud", "ui", "phone_talk", "music")]
+script = ExtResource("day_rules_gd")
+file = "res://dialogue/act2_studio.json"
+objects = NodePath("../Screen/World/Objects")
+conversations = NodePath("../Screen/World/Conversations")
+player = NodePath("../Screen/World/Location/Player")
+hud = NodePath("../InteractionUI")
+ui = NodePath("../BroadcastUI")
+phone_talk = NodePath("../PhoneTalk")
+music = NodePath("../Music")
+
+

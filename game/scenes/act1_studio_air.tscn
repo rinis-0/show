@@ -235,7 +235,7 @@ transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, 3.95, 
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.3, 0, 1.2)
 
 [node name="Office" type="Marker3D" parent="Screen/World/Entrances"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 1.55)
+transform = Transform3D(0.39, 0, -0.9208, 0, 1, 0, 0.9208, 0, 0.39, 4.4, 0, 1.55)
 
 [node name="OnAir" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui", "room", "room_lights", "behind_camera")]
 script = ExtResource("on_air")

@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/act2_cafe.gd" id="act2_cafe_gd"]
+[ext_resource type="PackedScene" path="res://scenes/act1_date.tscn" id="act1_date_tscn"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable_gd"]
+[ext_resource type="Texture2D" path="res://assets/textures/newspaper.png" id="newspaper_png"]
+[ext_resource type="Script" path="res://scripts/conversation.gd" id="conversation_gd"]
+[ext_resource type="Script" path="res://scripts/talk.gd" id="talk_gd"]
+[ext_resource type="Script" path="res://scripts/day_rules.gd" id="day_rules_gd"]
+
+[sub_resource type="BoxShape3D" id="NinaTableReach"]
+size = Vector3(0.7, 1.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="OldNoticeReach"]
+size = Vector3(0.26, 0.09, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="OldNoticePaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("newspaper_png")
+emission_enabled = true
+emission = Color(0.2, 0.194, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="OldNoticePage"]
+material = SubResource("OldNoticePaper")
+size = Vector3(0.2, 0.002, 0.14)
+
+[node name="Act2Cafe" instance=ExtResource("act1_date_tscn")]
+script = ExtResource("act2_cafe_gd")
+
+[node name="Conversations" type="Node3D" parent="Screen/World"]
+
+[node name="NinaTable" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.8, 0.95, -4.2)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Сесть к Нине"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/NinaTable"]
+shape = SubResource("NinaTableReach")
+
+[node name="OldNotice" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, 0.72, 0.8, -3.62)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать старый анонс"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/OldNotice"]
+shape = SubResource("OldNoticeReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/OldNotice"]
+cast_shadow = 0
+mesh = SubResource("OldNoticePage")
+
+[node name="Nina" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud", "stands_up_at")]
+script = ExtResource("conversation_gd")
+person = NodePath("../../Date/Nina")
+who = "Нина"
+talk = NodePath("Talk")
+player = NodePath("../../Player")
+hud = NodePath("../../../../InteractionUI")
+near = 36
+stands_up_at = NodePath("Up")
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversations/Nina"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.72, -0.36, -3.065)
+
+[node name="Up" type="Marker3D" parent="Screen/World/Conversations/Nina"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.02, 0, -3.065)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversations/Nina"]
+near = 0.05
+far = 60.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversations/Nina" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_cafe_talks.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
+[node name="Rules" type="Node" parent="." node_paths=PackedStringArray("objects", "conversations", "player", "hud", "ui")]
+script = ExtResource("day_rules_gd")
+file = "res://dialogue/act2_cafe.json"
+objects = NodePath("../Screen/World/Objects")
+conversations = NodePath("../Screen/World/Conversations")
+player = NodePath("../Screen/World/Player")
+hud = NodePath("../InteractionUI")
+ui = NodePath("../BroadcastUI")
+
+
