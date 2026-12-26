@@ -1,0 +1,360 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/request_form.gd" id="view"]
+[ext_resource type="PackedScene" path="res://scenes/soft_press.tscn" id="soft_press"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="serif"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_sans_bold.ttf" id="bold"]
+[ext_resource type="AudioStream" path="res://assets/sounds/knob.wav" id="knob"]
+[ext_resource type="AudioStream" path="res://assets/sounds/pen.wav" id="pen"]
+
+[sub_resource type="StyleBoxFlat" id="Page"]
+bg_color = Color(0.87, 0.84, 0.75, 1)
+border_width_left = 14
+border_color = Color(0.24, 0.11, 0.09, 1)
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 10
+
+[sub_resource type="StyleBoxEmpty" id="Nothing"]
+
+[sub_resource type="StyleBoxFlat" id="Metal"]
+bg_color = Color(0.23, 0.22, 0.22, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.38, 0.35, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="MetalOver"]
+bg_color = Color(0.3, 0.29, 0.28, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.5, 0.42, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Line"]
+draw_center = false
+border_width_bottom = 1
+border_color = Color(0.35, 0.33, 0.35, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="LineOver"]
+bg_color = Color(0.93, 0.9, 0.8, 1)
+border_width_bottom = 1
+border_color = Color(0.35, 0.33, 0.35, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="Accepted"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.2, 0.42, 0.75)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="TextBack"]
+content_margin_left = 14.0
+content_margin_top = 4.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+bg_color = Color(0.05, 0.05, 0.07, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="Theme" id="Wheel"]
+default_font_size = 19
+Button/colors/font_color = Color(0.36, 0.32, 0.29, 1)
+Button/colors/font_hover_color = Color(0.13, 0.11, 0.1, 1)
+Button/colors/font_pressed_color = Color(0.13, 0.11, 0.1, 1)
+Button/styles/hover = SubResource("Nothing")
+Button/styles/normal = SubResource("Nothing")
+Button/styles/pressed = SubResource("Nothing")
+
+[sub_resource type="Theme" id="Stamp"]
+default_font = ExtResource("bold")
+default_font_size = 24
+Button/colors/font_color = Color(0.95, 0.92, 0.84, 1)
+Button/colors/font_disabled_color = Color(0.32, 0.2, 0.42, 0.9)
+Button/colors/font_hover_color = Color(1, 0.98, 0.9, 1)
+Button/colors/font_pressed_color = Color(1, 0.98, 0.9, 1)
+Button/styles/disabled = SubResource("Nothing")
+Button/styles/hover = SubResource("MetalOver")
+Button/styles/normal = SubResource("Metal")
+Button/styles/pressed = SubResource("Metal")
+
+[sub_resource type="Theme" id="Signature"]
+default_font = ExtResource("serif")
+default_font_size = 15
+Button/colors/font_color = Color(0.42, 0.37, 0.32, 0.8)
+Button/colors/font_disabled_color = Color(0.42, 0.37, 0.32, 0.4)
+Button/colors/font_hover_color = Color(0.42, 0.37, 0.32, 0.8)
+Button/colors/font_pressed_color = Color(0.42, 0.37, 0.32, 0.0)
+Button/styles/disabled = SubResource("Line")
+Button/styles/hover = SubResource("LineOver")
+Button/styles/normal = SubResource("LineOver")
+Button/styles/pressed = SubResource("LineOver")
+
+[node name="RequestForm" type="CanvasLayer"]
+script = ExtResource("view")
+text_file = "res://dialogue/bucket_request.json"
+
+[node name="View" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+
+[node name="Shade" type="ColorRect" parent="View"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.55)
+
+[node name="Center" type="CenterContainer" parent="View"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Page" type="PanelContainer" parent="View/Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Page")
+
+[node name="Margin" type="MarginContainer" parent="View/Center/Page"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 22
+
+[node name="Rows" type="VBoxContainer" parent="View/Center/Page/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Title" type="Label" parent="View/Center/Page/Margin/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.11, 0.1, 1)
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="View/Center/Page/Margin/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.26, 0.24, 1)
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 2
+
+[node name="Line" type="ColorRect" parent="View/Center/Page/Margin/Rows"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.35, 0.4, 0.55, 0.55)
+
+[node name="Fields" type="VBoxContainer" parent="View/Center/Page/Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Field0" type="HBoxContainer" parent="View/Center/Page/Margin/Rows/Fields"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Label" type="Label" parent="View/Center/Page/Margin/Rows/Fields/Field0"]
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.17, 0.15, 0.14, 1)
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 18
+
+[node name="Wheel" type="HBoxContainer" parent="View/Center/Page/Margin/Rows/Fields/Field0"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Down" type="Button" parent="View/Center/Page/Margin/Rows/Fields/Field0/Wheel"]
+custom_minimum_size = Vector2(44, 48)
+layout_mode = 2
+focus_mode = 0
+theme = SubResource("Wheel")
+theme_override_font_sizes/font_size = 34
+text = "‹"
+
+[node name="Value" type="Button" parent="View/Center/Page/Margin/Rows/Fields/Field0/Wheel"]
+custom_minimum_size = Vector2(270, 48)
+layout_mode = 2
+focus_mode = 0
+theme = SubResource("Stamp")
+
+[node name="Up" type="Button" parent="View/Center/Page/Margin/Rows/Fields/Field0/Wheel"]
+custom_minimum_size = Vector2(44, 48)
+layout_mode = 2
+focus_mode = 0
+theme = SubResource("Wheel")
+theme_override_font_sizes/font_size = 34
+text = "›"
+
+[node name="Field1" type="HBoxContainer" parent="View/Center/Page/Margin/Rows/Fields"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Label" type="Label" parent="View/Center/Page/Margin/Rows/Fields/Field1"]
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.17, 0.15, 0.14, 1)
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 18
+
+[node name="Wheel" type="HBoxContainer" parent="View/Center/Page/Margin/Rows/Fields/Field1"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Down" type="Button" parent="View/Center/Page/Margin/Rows/Fields/Field1/Wheel"]
+custom_minimum_size = Vector2(44, 48)
+layout_mode = 2
+focus_mode = 0
+theme = SubResource("Wheel")
+theme_override_font_sizes/font_size = 34
+text = "‹"
+
+[node name="Value" type="Button" parent="View/Center/Page/Margin/Rows/Fields/Field1/Wheel"]
+custom_minimum_size = Vector2(270, 48)
+layout_mode = 2
+focus_mode = 0
+theme = SubResource("Stamp")
+
+[node name="Up" type="Button" parent="View/Center/Page/Margin/Rows/Fields/Field1/Wheel"]
+custom_minimum_size = Vector2(44, 48)
+layout_mode = 2
+focus_mode = 0
+theme = SubResource("Wheel")
+theme_override_font_sizes/font_size = 34
+text = "›"
+
+[node name="Field2" type="HBoxContainer" parent="View/Center/Page/Margin/Rows/Fields"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Label" type="Label" parent="View/Center/Page/Margin/Rows/Fields/Field2"]
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.17, 0.15, 0.14, 1)
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 18
+
+[node name="Wheel" type="HBoxContainer" parent="View/Center/Page/Margin/Rows/Fields/Field2"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Down" type="Button" parent="View/Center/Page/Margin/Rows/Fields/Field2/Wheel"]
+custom_minimum_size = Vector2(44, 48)
+layout_mode = 2
+focus_mode = 0
+theme = SubResource("Wheel")
+theme_override_font_sizes/font_size = 34
+text = "‹"
+
+[node name="Value" type="Button" parent="View/Center/Page/Margin/Rows/Fields/Field2/Wheel"]
+custom_minimum_size = Vector2(270, 48)
+layout_mode = 2
+focus_mode = 0
+theme = SubResource("Stamp")
+
+[node name="Up" type="Button" parent="View/Center/Page/Margin/Rows/Fields/Field2/Wheel"]
+custom_minimum_size = Vector2(44, 48)
+layout_mode = 2
+focus_mode = 0
+theme = SubResource("Wheel")
+theme_override_font_sizes/font_size = 34
+text = "›"
+
+[node name="Bottom" type="HBoxContainer" parent="View/Center/Page/Margin/Rows"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 14
+
+[node name="Who" type="Label" parent="View/Center/Page/Margin/Rows/Bottom"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.37, 0.32, 1)
+theme_override_fonts/font = ExtResource("serif")
+theme_override_font_sizes/font_size = 16
+text = "Подпись заявителя"
+
+[node name="Sign" type="Button" parent="View/Center/Page/Margin/Rows/Bottom"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 64)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme = SubResource("Signature")
+text = "здесь"
+
+[node name="Ink" type="Line2D" parent="View/Center/Page/Margin/Rows/Bottom/Sign"]
+unique_name_in_owner = true
+position = Vector2(36, 12)
+points = PackedVector2Array(6.0, 30.0, 8.0, 25.5, 10.0, 21.1, 12.0, 17.0, 14.0, 13.3, 16.0, 10.1, 18.0, 7.5, 20.0, 5.6, 22.0, 4.4, 24.0, 4.0, 24.0, 4.0, 25.3, 8.0, 26.6, 12.0, 27.9, 16.0, 29.1, 20.0, 30.4, 24.0, 31.7, 28.0, 33.0, 32.0, 33.0, 32.0, 29.0, 29.2, 25.0, 26.4, 21.0, 23.6, 17.0, 20.8, 13.0, 18.0, 16.0, 13.0, 21.1, 14.0, 25.2, 16.7, 27.7, 20.3, 28.2, 23.9, 27.0, 26.5, 25.0, 27.3, 23.0, 26.2, 22.2, 23.5, 23.1, 19.9, 25.9, 16.5, 30.3, 14.2, 35.5, 13.6, 40.4, 15.0, 44.3, 18.0, 46.3, 21.7, 46.5, 25.1, 45.1, 27.4, 43.0, 27.8, 41.2, 26.4, 40.6, 23.4, 41.9, 19.8, 45.0, 16.5, 49.7, 14.5, 54.9, 14.4, 59.7, 16.1, 63.2, 19.3, 64.9, 23.0, 64.7, 26.3, 63.1, 28.2, 60.9, 28.3, 59.3, 26.5, 59.1, 23.3, 60.8, 19.7, 64.3, 16.6, 69.1, 14.9, 74.3, 15.2, 79.0, 17.3, 82.1, 20.6, 83.4, 24.4, 82.8, 27.4, 81.0, 29.0, 78.9, 28.7, 77.5, 26.5, 77.7, 23.2, 79.7, 19.6, 83.6, 16.7, 88.5, 15.4, 93.7, 16.1, 98.1, 18.5, 100.9, 22.0, 101.8, 25.7, 101.0, 28.5, 99.0, 29.7, 97.0, 29.0, 95.8, 26.5, 96.3, 23.0, 98.8, 19.5, 102.9, 16.9, 108.0, 16.0, 110.0, 22.0, 112.6, 18.2, 115.2, 14.6, 117.8, 11.4, 120.5, 8.8, 123.1, 7.0, 125.7, 6.1, 128.3, 6.1, 130.9, 7.0, 133.5, 8.8, 136.2, 11.4, 138.8, 14.6, 141.4, 18.2, 144.0, 22.0, 144.0, 24.0, 131.8, 24.9, 119.6, 25.8, 107.3, 26.7, 95.1, 27.6, 82.9, 28.4, 70.7, 29.3, 58.4, 30.2, 46.2, 31.1, 34.0, 32.0)
+width = 2.2
+default_color = Color(0.13, 0.16, 0.42, 0.95)
+joint_mode = 2
+antialiased = true
+
+[node name="Accepted" type="Label" parent="View/Center/Page/Margin/Rows/Bottom/Sign"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 84.0
+offset_top = 26.0
+offset_right = 214.0
+offset_bottom = 56.0
+rotation = -0.12
+theme_override_colors/font_color = Color(0.32, 0.2, 0.42, 0.85)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("Accepted")
+text = "ПРИНЯТО"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="View"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -40.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("TextBack")
+horizontal_alignment = 1
+
+[node name="SoftPress" parent="." instance=ExtResource("soft_press")]
+
+[node name="Knob" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("knob")
+volume_db = -6.0
+max_polyphony = 3
+
+[node name="Pen" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("pen")
+volume_db = -8.0

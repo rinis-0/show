@@ -31,6 +31,7 @@ func _ready() -> void:
 	$Screen/World/Objects/ToOffice/Reach.disabled = not OS.is_debug_build()
 	_phone.waiting = not Story.known.has(TABLE)
 	($TapeErrand as TapeErrand).begin()
+	($BucketRequest as BucketRequest).begin()
 	# After the shapes of the walls are counted.
 	WarmUp.draw.call_deferred($Screen/World)
 	if Passage.entrance != "":

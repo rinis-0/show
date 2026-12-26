@@ -39,6 +39,12 @@
 				"side": true
 			},
 			{
+				"text": "Заявка на ведро, лоток у двери",
+				"done": "bucket_sent",
+				"after": "show_847",
+				"side": true
+			},
+			{
 				"text": "К шести в «Рябинку»",
 				"done": "went_out",
 				"after": "sent_847"
@@ -100,6 +106,12 @@
 				"text": "Записать выпуск № 848",
 				"done": "recorded_848",
 				"after": "talked_after_tape"
+			},
+			{
+				"text": "Ответ про ведро, лоток у двери",
+				"done": "bucket_answered",
+				"after": "bucket_waits",
+				"side": true
 			},
 			{
 				"text": "Пойти домой",

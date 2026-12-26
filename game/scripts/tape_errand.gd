@@ -83,8 +83,8 @@ func _on_ledger_used() -> void:
 		_think("ledger_early")
 
 
-func _on_ledger_signed(pieces: int) -> void:
-	Story.known[PIECES] = pieces
+func _on_ledger_signed(values: Array) -> void:
+	Story.known[PIECES] = values[LedgerView.HOW_MANY]
 	_just_signed = true
 	_happened(SIGNED)
 

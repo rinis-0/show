@@ -36,6 +36,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ledger.tscn" id="ledger"]
 [ext_resource type="PackedScene" path="res://scenes/ledger_view.tscn" id="ledger_view"]
 [ext_resource type="Script" path="res://scripts/tape_errand.gd" id="tape_errand"]
+[ext_resource type="PackedScene" path="res://scenes/request_tray.tscn" id="request_tray"]
+[ext_resource type="PackedScene" path="res://scenes/request_form.tscn" id="request_form"]
+[ext_resource type="Script" path="res://scripts/bucket_request.gd" id="bucket_request"]
 [ext_resource type="AudioStream" path="res://assets/sounds/tape_in.wav" id="tape_in"]
 [ext_resource type="AudioStream" path="res://assets/sounds/tape_out.wav" id="tape_out"]
 [ext_resource type="Script" path="res://scripts/room_sounds.gd" id="room_sounds"]
@@ -530,6 +533,9 @@ transform = Transform3D(-0.9945, 0, 0.1045, 0, 1, 0, -0.1045, 0, -0.9945, 6.56, 
 [node name="RepairLog" parent="Screen/World/Objects" instance=ExtResource("repair_log")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.56, 1.38, 0)
 
+[node name="RequestTray" parent="Screen/World/Objects" instance=ExtResource("request_tray")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.56, 1, 0)
+
 [node name="Phone" parent="Screen/World/Objects" instance=ExtResource("wall_phone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 1.45, 0.2)
 text_file = "res://dialogue/act1_studio_remarks.json"
@@ -762,6 +768,14 @@ lights = [NodePath("../Screen/World/Location/Lights/SoftDirection"), NodePath(".
 
 [node name="LedgerView" parent="." instance=ExtResource("ledger_view")]
 
+[node name="RequestForm" parent="." instance=ExtResource("request_form")]
+
+[node name="BucketRequest" type="Node" parent="." node_paths=PackedStringArray("player", "form", "objects")]
+script = ExtResource("bucket_request")
+player = NodePath("../Screen/World/Location/Player")
+form = NodePath("../RequestForm")
+objects = NodePath("../Screen/World/Objects")
+
 [node name="TapeErrand" type="Node" parent="." node_paths=PackedStringArray("player", "ledger", "objects")]
 script = ExtResource("tape_errand")
 player = NodePath("../Screen/World/Location/Player")
@@ -814,6 +828,15 @@ objects = NodePath("../Screen/World/Objects")
 [connection signal="interacted" from="Screen/World/Objects/Ledger" to="TapeErrand" method="_on_ledger_used"]
 [connection signal="interacted" from="Screen/World/Objects/TakeTape" to="TapeErrand" method="_on_ready_tape_taken"]
 [connection signal="remark_requested" from="Screen/World/Objects/CourierBox" to="TapeErrand" method="_on_courier_box_used"]
+[connection signal="interacted" from="Screen/World/Objects/RequestTray" to="BucketRequest" method="_on_tray_used"]
+[connection signal="signed" from="RequestForm" to="BucketRequest" method="_on_form_signed"]
+[connection signal="opened" from="RequestForm" to="Screen/World/Location/Player" method="set_can_move" binds= [false]]
+[connection signal="opened" from="RequestForm" to="InteractionUI" method="hide"]
+[connection signal="opened" from="RequestForm" to="Screen" method="set_process_input" binds= [false]]
+[connection signal="closed" from="RequestForm" to="Screen" method="set_process_input" binds= [true]]
+[connection signal="closed" from="RequestForm" to="Screen/World/Location/Player" method="set_can_move" binds= [true]]
+[connection signal="closed" from="RequestForm" to="InteractionUI" method="show"]
+[connection signal="closed" from="RequestForm" to="BucketRequest" method="_on_form_closed"]
 [connection signal="signed" from="LedgerView" to="TapeErrand" method="_on_ledger_signed"]
 [connection signal="opened" from="LedgerView" to="Screen/World/Location/Player" method="set_can_move" binds= [false]]
 [connection signal="opened" from="LedgerView" to="InteractionUI" method="hide"]
