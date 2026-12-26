@@ -21,6 +21,7 @@ import man_head
 import nina_wear
 import old_man_head
 import old_man_wear
+import other_men
 import tape_editor_head
 import tape_editor_wear
 from ready_body import MAN, Bust, bust
@@ -35,6 +36,7 @@ CAST = {
 # Men with a ready body: clothes, head and the joint of the neck.
 MEN = {"tape_editor": (tape_editor_wear, tape_editor_head, .030, -.020),
        "old_man": (old_man_wear, old_man_head, .030, -.020)}
+MEN.update({name: (wear, head, .030, -.020) for name, (wear, head) in other_men.MEN.items()})
 # These need the file with the ready bodies.
 READY = {"nina", *MEN}
 
