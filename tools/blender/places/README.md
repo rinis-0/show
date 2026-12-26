@@ -1,4 +1,4 @@
-# The studio, the office, the newspaper, channel 86, the cable company, the hospital and the dreams
+# The studio, the office, the newspaper, channel 86, the cable company, the hospital, the lawyer, the study and the dreams
 
 Every place is one script that builds everything: walls, furniture, small things and lamps. There is no model to edit by hand.
 Needs Blender 4.5 and the textures from `tools/textures/place_textures.py`.
@@ -8,7 +8,7 @@ blender -b --factory-startup --python-exit-code 1 --python office.py -- ../../..
 blender -b office.blend --python-exit-code 1 --python ../home/light.py -- ../../../game/assets/office 96
 ```
 
-The same for `studio.py`, `newspaper.py`, `channel86.py`, `cable.py`, `hospital.py` and `dreams.py`. The light of one place takes about five minutes.
+The same for `studio.py`, `newspaper.py`, `channel86.py`, `cable.py`, `hospital.py`, `lawyer.py`, `study.py` and `dreams.py`. The light of one place takes about five minutes.
 Do not make the textures again while the light is counted: Blender would see a missing picture and paint the walls pink.
 
 - `base.py`: rooms with doors and windows, and the way to Blender. The shapes themselves are in `../home/kit.py`.
