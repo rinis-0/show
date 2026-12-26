@@ -16,10 +16,12 @@ Do not make the textures again while the light is counted: Blender would see a m
 - `dreams.py` models almost nothing. It runs the scripts of the flat, the hospital, the office and the control room, takes their shapes, cuts, bends and mirrors them and joins them with doors that can not be there. When one of these places changes, the dreams change with it after the two commands above.
 - `colors.json`: plain colors. `prints_<place>.json`: where the pictures are in `prints.png` of the place, written by `place_textures.py`.
 
-The studio is different in three ways:
+The studio is different from the others:
 
 - The cameras, the control desk, the sofa and the curtains are models of the game (`tools/blender/studio`). In `studio.py` they are plain boxes in the part `Proxy`: they throw baked shadows and do not go to the game.
-- `Wear` holds everything that has gone bad with the years: props, the bucket, peeled paint. The memory of the first year hides it, so it throws no shadows. `Stands` are the lamps of the set, the camera on air does not see them.
+- The hall is 13.5 x 11 m and 4.8 m high. The set of the show (desk, curtain, cameras, `OnAir`) keeps its old place at x 1..6, z -7..-1.6, so all pictures on air stay the same. The rest is around it: the white wall with a lonely chair, the crane, the chairs of the director, the control room of plywood, old scenery behind it.
+- `Wear` holds everything that has gone bad with the years: props, the bucket, peeled paint, a fallen mat. The memory of the first year hides it, so it throws no shadows. `Stands` are the lamps of the set, the crane, the microphone and the screens on wheels, the camera on air does not see them.
+- The black walls, the boards, the white wall and the ducts are painted by `tools/textures/pavilion_textures.py`.
 - People and furniture still get light from the usual lamps of `studio_whitebox.tscn`. On air the baked light is almost off and only the lamps of the set are left, see `scripts/on_air.gd`.
 
 The `.blend` files are temporary, do not commit them.

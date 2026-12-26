@@ -1,4 +1,5 @@
-"""The studio of the show: one rented room, a corner for everything, and the common corridor of the house.
+"""The studio of the show: a black hall that was built for a rich channel, rented by a poor one, and the common corridor of the house.
+The set of the show takes a third of it. The white wall, the crane and the interview set are from the time before: nobody uses them.
 Usage: Blender -b --factory-startup --python-exit-code 1 --python studio.py -- ../../../game/assets studio.blend
 The cameras, the control desk, the sofa and the curtains belong to the game. Here they are only boxes that throw shadows.
 What has gone bad with the years is in the part Wear: the memory of the first year hides it.
@@ -8,7 +9,10 @@ from base import *
 from things import *
 
 kit.TILES.update(paint_green=.5, plaster=.5, linoleum=1.0, terrazzo=1.0, plywood=.8, planks=1.0, varnish=.9, rust=1.2, concrete=.6, carpet=1.0, fabric=1.4, metal_dark=2.0)
-HIGH, LOW = 3.0, 2.7; W, D = 9.0, 7.0; X0, X1, Z0, Z1 = -5.0, 14.0, .2, 2.2; DOOR = (7.15, 8.05); LINE = 1.5; COLUMN = (6.0, -2.8)
+kit.TILES.update(foam_black=.78, brick_black=.96, stage_floor=1 / 2.44, stage_wood=1.05, cyc_white=.41, drape_black=1.6, duct=1.04)
+HIGH, LOW = 4.8, 2.7; L, W, D = -4.5, 9.0, 11.0; GRID, TUBES = 3.75, 4.0; X0, X1, Z0, Z1 = -5.0, 14.0, .2, 2.2; DOOR = (7.15, 8.05); LINE = 1.5; MATS = 4.1; PROP = (6.2, -4.12)
+HALL_TUBES = ((3.0, -2.3, 0, 1), (7.7, -2.0, 0, 1), (-2.6, -4.2, 90, 1), (.4, -8.3, 0, 1), (7.4, -5.7, 0, 0), (7.4, -9.2, 90, 1), (-3.4, -8.6, 90, 0))        # x, z, turn, on
+BLINDERS = ((-1.0, 3.30, -7.4, 190, 24, 1), (3.2, 3.32, -7.4, 176, 20, 1), (2.6, 3.28, -3.0, 168, 34, 1), (-2.6, 3.30, -4.75, 150, 30, 0), (4.6, 3.26, -4.75, 200, 40, 0), (.1, 3.30, -3.0, 160, 28, 0))        # x, y, z, turn, tilt, on
 wear = lambda: k.named('Wear'); shadow = lambda at, size, color='dark', yaw=0: k.box(at, size, color, 0, yaw=yaw)
 
 
@@ -22,41 +26,65 @@ def fallen_paint(w, h, seed):
     patch(w, h, 'plaster', seed, .0015); patch(w * .84, h * .82, 'wallpaper', seed, .003)
 
 
+def old_wall(w, h, seed):
+    """Black paint has come off. Under it the hall is still a house of culture."""
+    r = np.random.default_rng(seed); a = np.linspace(0, 2 * np.pi, 73)[:-1]; s = np.clip(.74 + sum(r.uniform(.04, .10) * np.sin(a * f + r.uniform(0, 7)) for f in (2, 3, 5, 9)) + np.repeat(r.normal(0, .045, 24), 3) + r.normal(0, .03, 72), .3, 1)
+    for m, q, d in (('plaster', s, .0015), ('paint_green', s - .025 - np.repeat(np.abs(r.normal(0, .035, 18)), 4), .003)): k.push((0, 0, d / 2), [(w / 2 * v * np.cos(t), h / 2 * v * np.sin(t)) for t, v in zip(a, q)], d, m, soft=10)
+
+
 def walls():
-    floor(0, -D, W, 0, 'linoleum'); ceiling(0, -D, W, 0, HIGH, 'plaster')
-    room([(0, -D), (W, -D), (W, 0), (0, 0)], 'whitewash', HIGH, {2: [(W - DOOR[1], W - DOOR[0], 0, 2.05)]}, 'cabinet', lower=('paint_green', LINE))
+    floor(L, -D, W, 0, 'stage_floor'); ceiling(L, -D, W, 0, HIGH, 'stage_floor'); hole = (W - DOOR[1], W - DOOR[0], 0, 2.05)
+    for a, b, mats in (((L, -D), (W, -D), 1), ((W, -D), (W, 0), 0), ((W, 0), (L, 0), 0), ((L, 0), (L, -D), 1)):
+        q = [hole] if a == (W, 0) else ()
+        if mats: k.wall(a, b, 'foam_black', 0, MATS); k.wall(a, b, 'brick_black', MATS, HIGH, solid=False)
+        else: k.wall(a, b, 'brick_black', 0, HIGH, q)
+        board(a, b, 'dark', holes=[h[:2] for h in q])
+    k.tube([(L + .05, MATS, 0), (L + .05, MATS, -D)], .025, 'steel+', 8); k.tube([(L, MATS, -D + .05), (W, MATS, -D + .05)], .025, 'steel+', 8)
+    for z in (-2.3, -4.95, -7.6): k.box(((L + W) / 2, HIGH - .13, z), (W - L, .26, .16), 'dark', .006, 'x')       # beams
+    for x in (-2.2, 2.4): k.box((x, HIGH / 2, -.09), (.38, HIGH, .18), 'brick_black', .004, loose=False); k.solid((x, 1.5, -.09), (.38, 3, .18))
     floor(X0, Z0, X1, Z1, 'terrazzo'); ceiling(X0, Z0, X1, Z1, LOW, 'ceiling_tiles')
     room([(X0, Z0), (X1, Z0), (X1, Z1), (X0, Z1)], 'whitewash', LOW, {0: [(DOOR[0] - X0, DOOR[1] - X0, 0, 2.05)], 3: [(.5, 1.5, .95, 2.25)]}, 'cabinet', lower=('paint_green', LINE))
-    doorway(DOOR[0], 0, DOOR[1], Z0, 2.05, 'varnish', 'linoleum')
+    doorway(DOOR[0], 0, DOOR[1], Z0, 2.05, 'varnish', 'stage_floor')
     for z, yaw in ((0, 180), (Z0, 0)):
         with put(sum(DOOR) / 2, 0, z, yaw): frame(.9, 2.05, 'varnish')
-    door_s, door_c = [(W - DOOR[1] - .08, W - DOOR[0] + .08)], [(DOOR[0] - X0 - .08, DOOR[1] - X0 + .08)]       # the painted line between the two colors
-    for a, b, q in (((0, -D), (W, -D), ()), ((W, -D), (W, 0), ()), ((W, 0), (0, 0), door_s), ((0, 0), (0, -D), ()), ((X0, Z0), (X1, Z0), door_c), ((X1, Z0), (X1, Z1), ()), ((X1, Z1), (X0, Z1), ()), ((X0, Z1), (X0, Z0), [(.45, 1.55)])): board(a, b, 'umber', LINE - .008, .018, q, .003)
-    for z in (-2.35, -4.7): k.box((W / 2, HIGH - .004, z), (W, .008, .022), 'umber', 0)                                # seams of the ceiling slabs
-    x, z = COLUMN
-    for s, wx, wz in ((1, 0, 1), (-1, 0, -1), (1, 1, 0), (-1, -1, 0)):
-        with put(x + wx * .2, 0, z + wz * .2, np.degrees(np.arctan2(wx, wz))): k.sheet([(-.2, 0, 0), (.2, 0, 0), (.2, LINE, 0), (-.2, LINE, 0)], 'paint_green'); k.sheet([(-.2, LINE, 0), (.2, LINE, 0), (.2, HIGH, 0), (-.2, HIGH, 0)], 'whitewash'); k.box((0, LINE, .0015), (.4, .018, .003), 'umber', 0); k.box((0, .05, .007), (.428, .10, .014), 'cabinet', .003, 'x')
-    k.solid((x, 1.5, z), (.4, 3, .4)); k.solid((3.3, .375, -4.65), (1.66, .75, .74))      # the column and the desk of the host
-    for x in (1.5, 4.5):                                               # windows nobody needs in a studio: boards from the first day
-        with put(x, 0, -D):
-            for s in (-1, 1): k.box((s * .77, 1.7, .02), (.07, 1.54, .04), 'frame', .005); k.box((0, 1.7 + s * .735, .02), (1.61, .07, .04), 'frame', .005, 'x')
-            k.box((0, .96, .06), (1.7, .035, .16), 'frame', .006, 'x'); [k.box((rng.uniform(-.02, .02), 1.09 + i * .205, .03), (1.52, .19, .022), 'planks', .003, 'x', roll=rng.normal(0, .7)) for i in range(7)]; heater(12, .80)
+    door_c = [(DOOR[0] - X0 - .08, DOOR[1] - X0 + .08)]       # the painted line between the two colors
+    for a, b, q in (((X0, Z0), (X1, Z0), door_c), ((X1, Z0), (X1, Z1), ()), ((X1, Z1), (X0, Z1), ()), ((X0, Z1), (X0, Z0), [(.45, 1.55)])): board(a, b, 'umber', LINE - .008, .018, q, .003)
+    k.solid((3.3, .375, -4.65), (1.66, .75, .74))                          # the desk of the host
+    with put(sum(DOOR) / 2, 2.42, 0, 180): k.box((0, 0, .03), (.50, .20, .06), 'dark', .006); k.card('exit_green', (0, 0, .0615), (.46, .16), material='prints_exit')
+
+
+def blinder(x, y, z, yaw, pitch, on):
+    """A wide lamp with blue doors on a chain. There are six of them, bulbs were bought for three."""
+    k.tube([(x, y + .24, z), (x, GRID, z)], .008, 'steel+', 6); k.box((x, GRID, z), (.07, .10, .07), 'dark+', .006); k.tube([(x + .1, y + .1, z), (x + .22, y + .45, z + .05), (x + .1, GRID - .02, z)], .008, 'black', 5, 2)
+    with put(x, y, z, yaw):
+        for s in (-1, 1): k.box((s * .36, .09, 0), (.014, .30, .03), 'steel+', .002)
+        k.box((0, .24, 0), (.734, .014, .03), 'steel+', .002, 'x')
+        with k.at(0, 0, 0, 0, pitch):
+            k.box((0, 0, -.06), (.66, .32, .18), 'rack_light', .012, 'x'); [k.box((0, .165, -.12 + i * .04), (.5, .012, .02), 'dark', 0) for i in range(4)]; k.sheet([(-.31, -.14, .034), (.31, -.14, .034), (.31, .14, .034), (-.31, .14, .034)], 'bulb_set' if on else 'ivory')
+            for s in (-1, 1):
+                k.box((s * .325, 0, .04), (.03, .34, .03), 'blue', .004); k.box((0, s * .155, .04), (.66, .03, .03), 'blue', .004, 'x')
+                with k.at(0, s * .17, .05, 0, -s * 38): k.box((0, 0, .11), (.60, .008, .22), 'blue', .002, 'x')
+                with k.at(s * .335, 0, .05, s * 34): k.box((0, 0, .09), (.008, .28, .18), 'blue', .002)
 
 
 def lights():
-    for x, z, on in ((3.3, -3.2, 1), (7.7, -1.6, 1), (7.6, -5.6, 0)):
-        with put(x, HIGH, z): tube_light(1.25, 'tube_studio' if on else 'grey+')
+    for x, z, yaw, on in HALL_TUBES:
+        with put(x, TUBES, z, yaw): tube_light(1.25, 'tube_studio' if on else 'grey+'); [k.tube([(s * .5, 0, 0), (s * .5, HIGH - TUBES, 0)], .005, 'steel', 4) for s in (-1, 1)]
     for x, on in ((-3, 1), (2, 0), (7, 1), (11.5, 1)):
         with put(x, LOW, 1.2): tube_light(1.25, 'tube_corridor' if on else 'grey+')
-    # Pipes above the set with two old lamps nobody has turned on for years.
-    for z in (-3.55, -5.05): k.tube([(.9, 2.72, z), (5.9, 2.72, z)], .024, 'metal_dark', 10); [k.tube([(x, 2.72, z), (x, HIGH, z)], .010, 'dark+', 6) for x in (1.3, 3.4, 5.5)]
-    for x, z, yaw in ((2.2, -3.55, 200), (4.7, -3.55, 165)):
-        with put(x, 2.70, z, yaw):
-            k.box((0, -.03, 0), (.05, .10, .06), 'dark+', .006)
-            with k.at(0, -.22, .0, 0, 38):
-                k.lathe((0, 0, -.13), [(0, 0), (.07, .01), (.095, .06), (.105, .25), (.115, .26), (.110, .27), (.096, .25)], 'black+', 18, (0, 90, 0)); k.lathe((0, 0, .06), [(.095, 0), (0, .015)], 'grey+', 18, (0, 90, 0)); [k.box((s * .13, .04, 0), (.008, .20, .03), 'dark+', .002) for s in (-1, 1)]; k.box((0, .14, 0), (.27, .008, .03), 'dark+', .002)
-                for i in range(4): a = np.radians(90 * i); k.box((.13 * np.sin(a), .13 * np.cos(a), .19), (.19, .13, .004), 'black', 0, roll=-90 * i, pitch=0)
-    k.tube([(2.2, 2.74, -3.55), (2.6, 2.66, -3.56), (3.1, 2.74, -3.55), (3.9, 2.67, -3.56), (4.7, 2.74, -3.55), (5.6, 2.70, -3.6), (6.36, 2.3, -4.3)], .009, 'black', 6, 2)
+    # A grid of pipes under the ceiling. It carries more than the show has.
+    for z in (-3.0, -4.75, -7.4): k.tube([(-3.7, GRID, z), (6.1, GRID, z)], .025, 'metal_dark', 10); [k.tube([(x, GRID, z), (x, HIGH, z)], .010, 'dark+', 6) for x in (-3.5, .3, 5.9)]
+    for x in (-3.2, 1.2, 5.6): k.tube([(x, GRID + .05, -1.5), (x, GRID + .05, -9.2)], .025, 'metal_dark', 10)
+    for q in BLINDERS: blinder(*q)
+    k.tube([(-3.6, GRID + .04, -3.0), (-2, 3.62, -3.02), (-.6, GRID + .04, -3.0), (1.4, 3.60, -3.02), (3.2, GRID + .04, -3.0), (5.4, 3.64, -3.05), (6.3, 3.2, -3.8), (6.42, 2.2, -4.3)], .012, 'black', 6, 2); k.tube([(-3.2, 3.84, -7.4), (-1.4, 3.6, -7.4), (.4, 3.82, -7.4), (2.4, 3.62, -7.42), (4.6, 3.84, -7.4), (6.1, 3.3, -7.2), (6.45, 2.2, -6.9)], .010, 'wire_red', 6, 2)
+
+
+def ducts():
+    """Air for sixty people. Eight work here."""
+    for x, y, r, z0 in ((-1.7, 4.22, .27, 0), (4.55, 4.28, .21, 0)):
+        k.tube([(x, y, z0), (x, y, -D / 2), (x, y, -D)], r, 'duct', 20); [k.lathe((x, y, z + .03), [(r, 0), (r + .03, 0), (r + .03, .05), (r, .05)], 'steel+', 20, (0, -90, 0)) for z in (-1.2, -3.9, -6.6, -9.3)]; [k.tube([(x + s * (r + .02), y, z), (x + s * (r + .02), HIGH, z)], .006, 'dark', 4) for z in (-1.2, -3.9, -6.6, -9.3) for s in (-1, 1)]
+        for z in (-2.6, -5.8): k.box((x, y - r - .01, z), (.34, .05, .22), 'grey', .004); [k.box((x, y - r - .037, z - .08 + i * .04), (.30, .006, .012), 'black', 0) for i in range(5)]
+    k.tube([(L, 4.0, -9.55), (0, 4.0, -9.55), (W, 4.0, -9.55)], .13, 'duct', 16); k.tube([(L, 4.42, -1.0), (W, 4.42, -1.0)], .05, 'rust', 10); k.tube([(L, 4.52, -1.14), (W, 4.52, -1.14)], .03, 'wine', 8)
 
 
 def stand(x, z, yaw):
@@ -73,24 +101,173 @@ def stand(x, z, yaw):
 
 
 def set_floor():
-    k.box((3.3, .008, -4.8), (3.2, .016, 2.2), 'carpet', .005, 'x', loose=False)
-    for x in (1.72, 4.88): k.box((x, .010, -4.8), (.05, .018, 2.2), 'dark', .003)
+    k.box((.85, .006, -6.6), (8.3, .012, 6.6), 'stage_wood', .003, 'x', loose=False)      # the boards of the big set
+    for x0, z0, x1, z1 in ((-3.3, -3.27, 5.0, -3.27), (-3.27, -3.3, -3.27, -5.7), (4.97, -3.3, 4.97, -8.8)): k.box(((x0 + x1) / 2, .013, (z0 + z1) / 2), (abs(x1 - x0) + .05, .004, abs(z1 - z0) + .05), 'grey', 0)
+    k.box((3.3, .016, -4.8), (3.2, .016, 2.2), 'carpet', .005, 'x', loose=False)
+    for x in (1.72, 4.88): k.box((x, .018, -4.8), (.05, .018, 2.2), 'dark', .003)
     # Cables with tape over them, and marks for the guests who do not come any more.
-    k.tube([(3.35, .012, -2.0), (3.9, .012, -2.55), (4.5, .012, -3.4), (5.2, .012, -4.0), (6.2, .012, -4.55), (6.5, .012, -4.9)], .011, 'black', 6, 3); k.tube([(5.15, .012, -2.85), (5.5, .012, -3.5), (5.9, .012, -4.2), (6.4, .012, -4.65)], .009, 'dark', 6, 2); k.tube([(1.5, .012, -2.75), (1.9, .012, -2.35), (2.8, .012, -2.2), (3.6, .012, -2.4), (4.6, .012, -3.3), (6.3, .012, -4.7)], .007, 'wire_blue', 6, 3)
-    for x, z, a in ((4.35, -3.2, 52), (5.35, -4.05, 35), (2.5, -2.23, 5)): k.box((x, .021, z), (.07, .003, .34), 'grey', 0, yaw=a)
-    for x, z in ((2.35, -3.4), (4.15, -3.9)): [k.box((x, .003, z), (.16, .003, .03), 'yellow', 0, yaw=a) for a in (45, -45)]
+    k.tube([(3.35, .028, -2.0), (3.9, .028, -2.55), (4.5, .028, -3.4), (5.2, .028, -4.0), (6.2, .028, -4.55), (6.5, .028, -4.9)], .011, 'black', 6, 3); k.tube([(5.15, .028, -2.85), (5.5, .028, -3.5), (5.9, .028, -4.2), (6.4, .028, -4.65)], .009, 'dark', 6, 2); k.tube([(1.5, .028, -2.75), (1.9, .028, -2.35), (2.8, .028, -2.2), (3.6, .028, -2.4), (4.6, .028, -3.3), (6.3, .028, -4.7)], .007, 'wire_blue', 6, 3)
+    for x, z, a in ((4.35, -3.2, 52), (5.35, -4.05, 35), (2.5, -2.23, 5)): k.box((x, .037, z), (.07, .003, .34), 'grey', 0, yaw=a)
+    for x, z in ((2.35, -3.4), (4.15, -3.9)): [k.box((x, .0135, z), (.16, .003, .03), 'yellow', 0, yaw=a) for a in (45, -45)]
 
 
-def foam_and_rails():
-    """Egg trays instead of a wall for sound."""
-    for i, (z, y) in enumerate(((-2.95, 1.30), (-3.58, 1.30), (-4.21, 1.30), (-2.95, 1.93), (-3.58, 1.93), (-4.84, 1.30), (-4.84, 1.93), (-5.47, 1.30))):
-        with put(0, y, z, 90): k.box((0, 0, .012), (.615, .615, .024), 'umber', .004); k.card('egg_tray', (0, 0, .0255), (.605, .605))
-    with wear():
-        with put(.21, .0, -4.28, 90, -17): k.box((0, .31, .012), (.615, .615, .024), 'umber', .004); k.card('egg_tray', (0, .31, .0255), (.605, .605))
+def rail_for(points, high):
+    """A pipe for the drapes of the show, hung from the grid with wire."""
+    k.tube([(x, high, z) for x, z in points], .016, 'steel+', 8); [k.tube([(x, high, z), (x, GRID, z)], .004, 'steel', 4) for x, z in points]
+
+
+def drape(a, b, high, seed=0):
+    """Black cloth with folds on both sides of a flat drape of the game."""
+    a, b = np.array(a), np.array(b); long = np.linalg.norm(b - a); w = (b - a) / long; n = np.array((-w[1], w[0])); t = np.linspace(0, long, int(long / .045)); wave = np.sin(t * 21 + seed + .8 * np.sin(t * 5)) ; mat, uv = k.spot('drape_black')
+    for s in (-1, 1): k.grid(mat, [[(*(q := a + w * u + n * s * (.055 + .022 * v * g))[:1], y, q[1]) for u, v in zip(t, wave)] for y, g in ((.02, 1.2), (high * .5, 1), (high, .5))], uv(np.array([[(u * 1.15, -y) for u in t] for y in (.02, high * .5, high)])), flip=s < 0)
+    for q, z in ((a, -1), (b, 1)): m = q + w * z * .012; k.box((m[0], high / 2, m[1]), (.012 if abs(w[0]) > .5 else .12, high, .012 if abs(w[1]) > .5 else .12), 'drape_black', 0)
+
+
+def white_wall():
+    """A white wall without corners. It is still the best thing in the building."""
+    turn = lambda x, z, r, a, b: [(x + r * np.sin(t), z + r * np.cos(t)) for t in np.radians(np.linspace(a, b, 9))]
+    path = np.array([(-3.7, -5.4), (-3.7, -6.9), *turn(-1.8, -8.4, 1.9, 270, 180), (.2, -10.3), (2.2, -10.3), *turn(4.0, -9.1, 1.2, 180, 90), (5.2, -8.5)]); long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]); way = unit(np.gradient(path, axis=0)); inside = np.stack([-way[:, 1], way[:, 0]], 1)
+    r, top = .40, 3.55; line = [(r * (1 - np.sin(t)), .012 + r * (1 - np.cos(t))) for t in np.linspace(0, np.pi / 2, 7)] + [(0, 1.4), (0, 2.5), (0, top)]; mat, uv = k.spot('cyc_white')
+    k.grid(mat, [[(p[0] + n[0] * d, y, p[1] + n[1] * d) for p, n in zip(path, inside)] for d, y in line], uv(np.array([[(u, -y - d) for u in long] for d, y in line])), angle=60)
+    mat, uv = k.spot('plywood'); k.grid(mat, [[(p[0] - n[0] * .05, y, p[1] - n[1] * .05) for p, n in zip(path, inside)] for y in (0, 1.8, top)], uv(np.array([[(u, -y) for u in long] for y in (0, 1.8, top)])), angle=60, flip=True)
+    k.grid(mat, [[(p[0] - n[0] * d, top, p[1] - n[1] * d) for p, n in zip(path, inside)] for d in (0, .05)], uv(np.array([[(u, d) for u in long] for d in (0, .05)])))
+    for p, n, yaw in ((path[0], inside[0], 0), (path[-1], inside[-1], 180)): k.box((p[0] - n[0] * .025, top / 2, p[1] + (.012 if yaw == 0 else .012)), (.06, top, .03), 'planks', .003)
+    for a, b in zip(path, path[1:]): m = (a + b) / 2; w = unit(b - a); k.solid((m[0] + w[1] * .02, 1.75, m[1] - w[0] * .02), (np.linalg.norm(b - a) + .06, 3.5, .16), np.degrees(np.arctan2(-w[1], w[0])))
+    for x in (-1.4, .8, 3.0): k.box((x, 1.7, -10.42), (.05, 3.4, .10), 'planks', .004); k.tube([(x, 2.6, -10.45), (x, .03, -10.93)], .025, 'planks', 6)
+    for z in (-5.6, -7.0): k.box((-3.82, 1.7, z), (.10, 3.4, .05), 'planks', .004); k.tube([(-3.86, 2.6, z), (-4.40, .03, z)], .025, 'planks', 6)
+    rail_for(((.03, -4.6), (.03, -7.1)), 2.99); rail_for(((.0, -6.88), (2.4, -6.88)), 2.99); [k.tube([(x, 2.70, -6.04), (x, GRID, -6.04)], .004, 'steel', 4) for x in (1.1, 3.0, 5.4)]
+    drape((.03, -4.58), (.03, -7.12), 2.985); drape((-.02, -6.88), (2.42, -6.88), 2.985, 2)
+    # Marks of a set that was here before: tape for a table and two chairs.
+    for x, z, a, n in ((-1.3, -7.0, 0, .9), (-1.3, -7.9, 0, .9), (-1.75, -7.45, 90, .9), (-.85, -7.45, 90, .9)): k.box((x, .0135, z), (n, .003, .04), 'wire_blue', 0, yaw=a)
+
+
+def tripod(x, z, yaw, tall=1.25):
+    """A camera under a plastic bag, still aimed at the guest."""
+    with put(x, 0, z, yaw):
+        for i in range(3):
+            a = np.radians(i * 120); u, w = np.sin(a), np.cos(a); k.tube([(.05 * u, tall - .06, .05 * w), (.46 * u, .06, .46 * w)], .017, 'black+', 7); k.tube([(.03 * u, .44, .03 * w), (.30 * u, .50, .30 * w)], .008, 'steel+', 5); k.lathe((.46 * u, .0, .46 * w), [(0, 0), (.03, .008), (.03, .045), (0, .055)], 'rubber+', 10)
+        k.tube([(0, .42, 0), (0, tall, 0)], .022, 'dark+', 8); k.box((0, tall + .03, 0), (.12, .06, .14), 'dark+', .01); k.tube([(.05, tall + .02, -.05), (.12, tall - .06, -.42)], .009, 'steel+', 6)
+        with k.at(0, tall + .17, 0, 0, 4): k.box((0, 0, -.04), (.15, .20, .40), 'plastic_dark', .015); k.lathe((0, .01, .15), [(.055, 0), (.062, .05), (.055, .16), (.045, .16)], 'black+', 18, (0, 90, 0)); k.box((-.10, .06, -.02), (.06, .06, .16), 'black+', .01); k.cushion((0, .03, -.06), (.24, .27, .40), 'bag', .05, .012, .012, 5)
+    k.solid((x, .8, z), (.5, 1.6, .5))
+
+
+def interview():
+    """One chair in front of the white wall."""
+    with put(-.75, 0, -8.55, 168): visitor_chair('black')
+    with put(-.75, .505, -8.55, -12): k.card('note_seat', (0, .004, .02), (.16, .16), (0, -90, 0))
+    tripod(-2.25, -6.0, 150)
+    k.tube([(-2.2, .02, -5.8), (-2.6, .02, -5.0), (-2.3, .02, -4.1), (-2.7, .02, -3.2), (-3.4, .02, -2.8), (-4.35, .02, -3.0)], .009, 'black', 6, 3)
+
+
+def crane():
+    """A crane for the camera. It has not moved since the man who knew how left."""
+    with put(-1.05, 0, -2.80, 139):
+        for i in range(3):
+            a = np.radians(180 + i * 120); u, w = np.sin(a), np.cos(a); k.push(((.06 + .72) / 2 * u, .80, (.06 + .72) / 2 * w), [(-.03, -.02), (.03, -.02), (.03, .02), (-.03, .02)], 1.53, 'black+', (np.degrees(a), np.degrees(np.arctan2(1.40, .66)), 0)); k.tube([(.05 * u, .52, .05 * w), (.50 * u, .56, .50 * w)], .015, 'dark+', 6)
+            k.lathe((.78 * u - .025 * w, .10, .78 * w + .025 * u), [(0, 0), (.10, 0), (.10, .05), (0, .05)], 'rubber+', 18, (np.degrees(a), 0, -90)); k.lathe((.78 * u - .03 * w, .10, .78 * w + .03 * u), [(0, 0), (.045, 0), (.045, .06), (0, .06)], 'steel+', 12, (np.degrees(a), 0, -90))
+        k.tube([(0, .46, 0), (0, 1.62, 0)], .035, 'steel+', 12); k.lathe((0, 1.46, 0), [(0, 0), (.12, 0), (.13, .05), (.09, .10), (0, .10)], 'dark+', 20)
+        for s in (-1, 1): k.box((s * .13, 1.74, 0), (.02, .36, .12), 'dark+', .004)
+        k.solid((0, 1, 0), (.9, 2, .9))
+        with k.at(0, 1.80, 0, 0, -17):
+            for s in (-1, 1):
+                for y in (0, -.17): k.box((s * .085, y, 1.0), (.03, .045, 4.7), 'steel+', .004, 'z')
+                k.tube([(s * .085, .52, .05), (s * .085, .03, 3.3)], .004, 'steel', 4); k.tube([(s * .085, .52, .05), (s * .085, .03, -1.3)], .004, 'steel', 4); k.box((s * .085, .25, .05), (.03, .52, .03), 'black+', .003)
+            for z in np.arange(-1.1, 3.4, .55): k.box((0, 0, z), (.17, .02, .02), 'dark+', .002); [k.box((s * .085, -.085, z), (.016, .15, .016), 'dark+', .002) for s in (-1, 1)]
+            k.tube([(-.26, -.08, -1.22), (.26, -.08, -1.22)], .02, 'steel+', 10)
+            for s, n in ((-1, 3), (1, 2)): [k.lathe((s * (.13 + i * .045), -.08, -1.22), [(.022, 0), (.19, 0), (.20, .012), (.20, .028), (.19, .036), (.022, .036)], ('brass+', 'steel+', 'brass+')[i], 24, (0, 0, -90)) for i in range(n)]
+            k.cushion((0, .06, -1.10), (.30, .12, .24), 'umber', .05, .02, .01, 4)                                    # a bag of sand instead of the last weight
+            with k.at(-.02, .20, -.62, 180, -17): crt('screen_snow', .20, 'plastic_dark', 'prints_screen', False)
+            with k.at(.0, -.085, .34, 90): pinned('note_crane', .13, 4)
+            k.tube([(.10, -.04, -.6), (.12, -.03, .8), (.11, -.10, 1.9), (.12, -.03, 3.1), (.10, -.2, 3.4)], .008, 'black', 5, 2)
+            with k.at(0, -.08, 3.36, 0, 17):
+                k.box((0, 0, 0), (.24, .10, .10), 'dark+', .01); k.tube([(0, 0, 0), (0, -.34, 0)], .018, 'steel+', 8); k.box((.0, -.36, 0), (.05, .06, .30), 'dark+', .006); k.box((.13, -.46, 0), (.012, .22, .10), 'dark+', .003)
+                with k.at(0, -.50, .0, 0, 14): k.box((0, 0, -.02), (.14, .17, .34), 'black+', .012); k.lathe((0, .01, .15), [(.05, 0), (.058, .05), (.05, .15), (.04, .15)], 'dark+', 18, (0, 90, 0)); k.lathe((0, .01, .20), [(.0585, 0), (.0585, .012)], 'red+', 18, (0, 90, 0)); k.tube([(0, .09, -.12), (0, .16, -.08), (0, .16, .06), (0, .09, .10)], .010, 'black+', 6, 1)
+    k.solid((-1.93, 1.0, -1.79), (.56, 2.0, .56))
+
+
+def boom():
+    """A microphone like a cat on a long stick."""
+    with put(.98, 0, -4.35, 98):
+        for i in range(3): a = np.radians(40 + i * 120); k.tube([(0, .36, 0), (.32 * np.sin(a), .03, .32 * np.cos(a))], .011, 'steel+', 6)
+        k.tube([(0, .20, 0), (0, 2.05, 0)], .014, 'steel+', 8); k.lathe((0, 1.2, 0), [(0, 0), (.026, 0), (.026, .05), (0, .05)], 'black+', 10); k.box((0, 2.06, 0), (.05, .07, .05), 'dark+', .008); k.solid((0, 1, 0), (.3, 2, .3))
+        k.tube([(0, 1.94, -.75), (0, 2.42, 1.75)], .010, 'dark+', 7); k.cushion((0, 1.80, -.72), (.13, .22, .10), 'umber', .04, .015, .01, 3); k.cushion((0, 2.36, 1.86), (.13, .13, .36), 'radiator', .062, .012, .016, 5, (0, -8, 0)); k.tube([(.01, 2.0, -.3), (.03, 1.5, -.1), (.02, .7, .02), (.1, .03, .1)], .005, 'black', 5, 2)
+
+
+def small_screens():
+    """Four old monitors on wheels. Three of them know what the show is about."""
+    with put(1.40, 0, -2.0, 6):
+        for s in (-1, 1): [k.tube([(s * .46, .07, z), (s * .46, 1.86, z)], .014, 'steel+', 8) for z in (-.20, .16)]; [k.tube([(s * .46, y, -.20), (s * .46, y, .16)], .012, 'steel+', 6) for y in (.12, .93, 1.36, 1.84)]; [k.lathe((s * .46, 0, z), [(0, 0), (.03, .01), (.03, .06), (0, .07)], 'rubber+', 10) for z in (-.20, .16)]
+        for y in (.30, .95, 1.38): k.box((0, y, -.02), (.94, .022, .40), 'plywood', .003, 'x')
+        for (x, y), n in zip(((-.225, .955), (.225, .955), (-.225, 1.385), (.225, 1.385)), ('screen_card', None, 'screen_studio', 'screen_bars')):
+            with k.at(x, y, .10, 0, 2): crt(n, .345, 'plastic_dark', 'prints_screen', False)
+        k.box((-.2, .39, -.02), (.44, .14, .32), 'rack', .006); k.box((.24, .38, -.02), (.30, .12, .28), 'dark', .006); k.tube([(.2, .95, -.24), (.24, .6, -.28), (.1, .2, -.24), (.3, .03, -.5), (.9, .03, -.6)], .008, 'black', 5, 2); k.tube([(-.2, 1.4, -.24), (-.26, .9, -.28), (-.2, .45, -.22)], .007, 'wire_blue', 5, 2); k.solid((0, .95, -.02), (.96, 1.9, .42))
+
+
+def folding_chair(x, z, yaw, name):
+    """A chair for a person who has not come today either."""
+    with put(x, 0, z, yaw):
+        for zz in (-.19, .19):
+            for s in (-1, 1): k.push((0, .36, zz + s * .012), [(-.012, -.018), (.012, -.018), (.012, .018), (-.012, .018)], .84, 'black+', (90 * s, 58.5, 0))
+        for s in (-1, 1):
+            k.box((s * .235, .02, 0), (.03, .03, .46), 'black+', .004, 'z'); k.box((s * .235, .715, 0), (.035, .025, .46), 'black+', .004, 'z'); k.box((s * .235, .90, .02), (.05, .022, .44), 'black+', .006, 'z'); k.box((s * .235, .81, .17), (.028, .19, .028), 'black+', .004); k.box((s * .235, .95, -.19), (.028, .48, .028), 'black+', .004)
+        k.box((0, .30, .20), (.40, .02, .05), 'black+', .004, 'x'); t = np.linspace(-1, 1, 9); mat, uv = k.spot('black'); [k.grid(mat, [[(u * .235, .715 - .045 * (1 - u * u) - d, zz) for u in t] for zz in (.19, -.19)][::o], uv(np.zeros((2, 9, 2)))) for d, o in ((0, 1), (.004, -1))]
+        k.box((0, 1.09, -.195), (.48, .17, .012), 'black', .004, 'x'); k.card(name, (0, 1.09, -.2025), (.46, .148), (180, 0, 0)); k.solid((0, .6, 0), (.5, 1.2, .46))
+
+
+def coil(x, y, z, r, color, n=4, pitch=0, yaw=0):
+    with put(x, y, z, yaw, pitch): [k.tube([((r + .01 * np.sin(5 * t + i)) * np.cos(t), .012 + .012 * i + .005 * np.sin(3 * t + i), (r + .01 * np.sin(5 * t + i)) * np.sin(t)) for t in np.linspace(0, 6.2, 18)], .009, color, 5) for i in range(n)]
+
+
+def direction():
+    """The place of the people who decide. Chairs, a table and nobody."""
+    folding_chair(1.02, -1.02, 176, 'chair_director'); folding_chair(1.86, -.92, 190, 'chair_producer')
+    with put(-.55, 0, -.72, 176):
+        k.box((0, .73, 0), (1.35, .028, .68), 'sheet', .006, 'x'); k.solid((0, .37, 0), (1.35, .74, .68))
+        for s in (-1, 1): [k.tube([(s * .60, .0, z), (s * .60, .72, z)], .020, 'cream+', 10) for z in (-.27, .27)]
+        with k.at(-.30, .745, .02, 170): crt('screen_studio', .30, 'plastic')
+        with k.at(.12, .745, .06, 196): radio_set()
+        with k.at(.45, .745, -.02, 8): stack(.07, 'form3')
+        with k.at(.50, .82, -.02, 30): k.box((0, .012, 0), (.187, .025, .103), 'black', .002)
+        with k.at(.02, .745, -.20): cup('white')
+        with k.at(-.02, .745, -.02, 14): sheets('form2', 'form0', spread=.03, w=.20)
+    with put(-1.62, 0, -.52, 60): visitor_chair('black')
+    for i, (hour, minute) in enumerate(((102, 40), (12, 40), (195, 250))):      # the time of the big cities and ours: all three have stopped
+        with put(-.05 - i * .52, 2.12, 0, 180):
+            clock(.15); k.card(f'city{i}', (0, -.245, .008), (.30, .075)); k.box((0, -.245, .003), (.32, .09, .006), 'black', .002)
+            for turn_, long, wide in ((hour, .080, .011), (minute, .120, .007)): a = np.radians(turn_); k.box((np.sin(a) * long * .42, np.cos(a) * long * .42, .031), (wide, long, .003), 'black', 0, roll=-turn_)
+    coil(.45, 0, -1.55, .17, 'wire_red', 5); coil(.62, .0, -1.75, .13, 'black', 4); k.tube([(.3, .02, -1.5), (0, .02, -1.2), (-.3, .02, -.6), (-.3, .3, -.42)], .008, 'wire_red', 5, 2)
+
+
+def cables():
+    """Cables on hooks: red, blue, black, all of them labeled, all of them wrong."""
+    k.box((L + .02, 1.95, -3.55), (.03, .10, 1.5), 'planks', .004, 'z')
+    for i, (c, r) in enumerate((('wire_red', .17), ('black', .21), ('wire_blue', .15), ('black', .18), ('wire_yellow', .13), ('wire_red', .16))):
+        z = -2.95 - i * .24; k.tube([(L + .03, 1.96, z), (L + .15, 1.95, z), (L + .16, 1.99, z)], .008, 'steel+', 5)
+        for j in range(6): q = r * rng.uniform(.85, 1.12); k.tube([(L + .06 + .016 * j, 1.95 - q * 1.7 * (1 - np.cos(t)) , z + q * .42 * np.sin(t) * (1 - .35 * np.cos(t)) + .012 * np.sin(t * 2 + j) + .006 * (j - 3)) for t in np.linspace(0, 6.2, 15)], .010, c, 5)
+        k.box((L + .10, 1.95 - r * 1.2, z), (.12, .035, r * 1.10), 'grey', .008)
+    with put(L + .30, 0, -4.45, 90, -11):                                  # a ladder against the wall
+        for s in (-1, 1): k.box((s * .22, 1.55, 0), (.035, 3.1, .07), 'planks', .004)
+        for y in np.arange(.30, 3.0, .30): k.box((0, y, 0), (.42, .035, .035), 'planks', .004, 'x')
+    k.solid((L + .22, 1, -4.45), (.4, 2, .5))
+
+
+def leftovers():
+    """Behind the control room: scenery of shows that were closed before this one."""
+    with put(W - .34, 0, -8.55, -90, -9):
+        k.box((0, 1.0, 0), (2.4, 2.0, .03), 'planks', .004); k.card('flat_sun', (0, 1.0, .0165), (2.36, 1.96))
+    k.solid((W - .25, 1, -8.55), (.5, 2, 2.4))
+    with put(8.2, 0, -10.62, 4, -6): k.box((0, 1.15, 0), (1.3, 2.3, .03), 'set_blue', .004); k.box((-.35, 1.15, -.05), (1.3, 2.3, .03), 'plywood', .004)
+    k.solid((8.0, 1, -10.7), (1.7, 2, .45))
+    for i in range(3):
+        with put(6.75, i * .16, -10.35, 24 + i * 3): visitor_chair('wine')
+    with put(7.55, 0, -7.45, 8): carton('box0', .60, .50, .50)
+    with put(8.2, 0, -7.42, -6): carton('box2', .50, .36, .44)
+    with put(7.6, .50, -7.45, -10): carton('box1', .44, .30, .40, True)
+    k.solid((7.85, .4, -7.44), (1.3, .8, .55)); k.push((6.1, .13, -9.6), [(.13 * np.cos(a), .13 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 13)[:-1]], 1.9, 'carpet', (14, 0, 0), 60); k.solid((6.1, .13, -9.6), (.3, .3, 1.9), 14)
 
 
 def makeup():
-    with put(.27, 0, -1.1, 90):
+    with put(L + .27, 0, -1.1, 90):
         k.box((0, .725, 0), (1.12, .03, .50), 'laminate', .005, 'x'); [k.box((s * .54, .355, 0), (.03, .71, .48), 'laminate', .004) for s in (-1, 1)]; k.box((0, .62, -.02), (1.05, .16, .42), 'laminate', .004, 'x'); [k.lathe((s * .26, .62, .19), [(.012, 0), (.014, .018), (0, .022)], 'brass+', 10, (0, 90, 0)) for s in (-1, 1)]; k.box((0, .62, .1915), (.006, .15, .003), 'black', 0)
         k.solid((0, .37, 0), (1.12, .74, .50))
         for x, r, h, c in ((-.42, .026, .10, 'white+'), (-.36, .020, .07, 'clay+'), (-.47, .018, .13, 'wine+'), (.40, .03, .05, 'ivory+'), (.47, .022, .09, 'teal+')): k.lathe((x, .74, -.10 + (x * 7 % .1)), [(0, 0), (r, 0), (r, h * .72), (r * .7, h * .76), (r * .7, h), (0, h)], c, 14)
@@ -98,16 +275,16 @@ def makeup():
         with k.at(-.17, .74, .06): k.cushion((0, .018, 0), (.09, .035, .09), 'pillow', .016, .003, .002, 3)
         with k.at(-.30, .74, .09, 30): pens('umber')
         with k.at(.02, .742, .10, -14): sheets('form1', spread=.01)
-    with put(0, 1.36, -1.1, 90):
+    with put(L, 1.36, -1.1, 90):
         k.box((0, 0, .012), (.78, .88, .024), 'cabinet', .006); k.card('mirror', (0, 0, .0255), (.60, .70))
         for s in (-1, 1): k.box((s * .335, 0, .03), (.07, .84, .026), 'cabinet', .006); k.box((0, s * .385, .03), (.74, .07, .026), 'cabinet', .006, 'x')
         for i in range(10): s = -1 if i < 5 else 1; y = -.30 + (i % 5) * .15; k.lathe((s * .335, y, .043), [(.016, 0), (.017, .014), (.013, .016)], 'brass+', 12, (0, 90, 0)); i not in (1, 7) and k.lathe((s * .335, y, .058), [(.012, 0), (.024, .018), (.022, .036), (0, .046)], 'grey+' if i in (3, 5, 9) else 'bulb_booth', 12, (0, 90, 0))
         with k.at(.43, -.20, 0): pinned('note_makeup', .10, -5)
-    with put(.95, 0, -1.1, -80): visitor_chair('wine')
+    with put(L + .95, 0, -1.1, -80): visitor_chair('wine')
     # The screen to change clothes behind.
     for i, (x, z, yaw) in enumerate(((.42, -2.02, 14), (.92, -2.03, -14), (1.42, -2.02, 14))):
-        with put(x, 0, z, yaw): [k.box((s * .235, .90, 0), (.03, 1.72, .03), 'planks', .004) for s in (-1, 1)]; [k.box((0, y, 0), (.44, .03, .03), 'planks', .004, 'x') for y in (.08, 1.74)]; [k.sheet([(-.22 * s, .09, s * .004), (.22 * s, .09, s * .004), (.22 * s, 1.73, s * .004), (-.22 * s, 1.73, s * .004)], 'plaid' if i == 1 else 'linen') for s in (-1, 1)]
-    k.solid((.92, .9, -2.02), (1.5, 1.8, .12)); k.cushion((.44, 1.76, -2.0), (.40, .05, .16), 'navy', .024, .004, .012, 4, (14, 0, 0)); k.cushion((.44, 1.55, -1.95), (.38, .42, .035), 'navy', .016, .004, .012, 5, (14, 0, 0))
+        with put(L + x, 0, z, yaw): [k.box((s * .235, .90, 0), (.03, 1.72, .03), 'planks', .004) for s in (-1, 1)]; [k.box((0, y, 0), (.44, .03, .03), 'planks', .004, 'x') for y in (.08, 1.74)]; [k.sheet([(-.22 * s, .09, s * .004), (.22 * s, .09, s * .004), (.22 * s, 1.73, s * .004), (-.22 * s, 1.73, s * .004)], 'plaid' if i == 1 else 'linen') for s in (-1, 1)]
+    k.solid((L + .92, .9, -2.02), (1.5, 1.8, .12)); k.cushion((L + .44, 1.76, -2.0), (.40, .05, .16), 'navy', .024, .004, .012, 4, (14, 0, 0)); k.cushion((L + .44, 1.55, -1.95), (.38, .42, .035), 'navy', .016, .004, .012, 5, (14, 0, 0))
 
 
 def costume(material, w=.44, h=.80, deep=.10, second=None):
@@ -117,7 +294,7 @@ def costume(material, w=.44, h=.80, deep=.10, second=None):
 
 
 def costumes():
-    with put(1.92, 0, -.36):
+    with put(-2.95, 0, -.38):
         for s in (-1, 1): k.tube([(s * .56, .06, 0), (s * .56, 1.62, 0)], .014, 'chrome+', 8); k.tube([(s * .56, .06, -.22), (s * .56, .06, .22)], .013, 'chrome+', 8); [k.lathe((s * .56, 0, z), [(0, .0), (.022, .008), (.022, .04), (0, .048)], 'rubber+', 10) for z in (-.22, .22)]
         k.tube([(-.60, 1.62, 0), (.60, 1.62, 0)], .014, 'chrome+', 8); k.tube([(-.56, .14, 0), (.56, .14, 0)], .010, 'chrome+', 8); k.solid((0, .8, 0), (1.2, 1.6, .5))
         for x, m, h, two in ((-.45, 'navy', .78, 'paper'), (-.31, 'wine', .84, None), (-.17, 'plaid', .72, None), (.10, 'mustard_dark', .80, 'white'), (.24, 'umber', .95, None)):
@@ -186,21 +363,25 @@ def rest():
 
 def booth():
     """Walls of plywood that somebody has put up for one season."""
-    x = 6.4; Z = -4.2; hole = (-6.5, -4.9, 1.0, 1.8)                       # z0, z1, bottom, top
-    for a, b, lo, hi in ((-D, hole[0], 0, 2.2), (hole[1], Z, 0, 2.2), (hole[0], hole[1], 0, hole[2]), (hole[0], hole[1], hole[3], 2.2)): k.box((x, (lo + hi) / 2, (a + b) / 2), (.05, hi - lo, b - a), 'plywood', .0, 'y', loose=False)
-    for z in (-D + .025, hole[0], hole[1], Z - .02): k.box((x + .045, 1.1, z), (.04, 2.2, .05), 'planks', .004)
-    for y in (hole[2], hole[3], 2.18): k.box((x + .045, y, (-D + Z) / 2), (.04, .05, D + Z), 'planks', .004, 'z')
+    x = 6.4; Z = -4.2; B = 7.0; hole = (-6.5, -4.9, 1.0, 1.8)                       # z0, z1, bottom, top
+    for a, b, lo, hi in ((-B, hole[0], 0, 2.2), (hole[1], Z, 0, 2.2), (hole[0], hole[1], 0, hole[2]), (hole[0], hole[1], hole[3], 2.2)): k.box((x, (lo + hi) / 2, (a + b) / 2), (.05, hi - lo, b - a), 'plywood', .0, 'y', loose=False)
+    for z in (-B + .025, hole[0], hole[1], Z - .02): k.box((x + .045, 1.1, z), (.04, 2.2, .05), 'planks', .004)
+    for y in (hole[2], hole[3], 2.18): k.box((x + .045, y, (-B + Z) / 2), (.04, .05, B + Z), 'planks', .004, 'z')
     for z in (hole[0] - .02, hole[1] + .02): k.box((x, 1.4, z), (.075, .88, .04), 'planks', .004)
     for y in (hole[2] - .02, hole[3] + .02): k.box((x, y, -5.7), (.075, .04, 1.68), 'planks', .004, 'z')
     with k.named('Glass'): k.sheet([(x, hole[2], hole[1]), (x, hole[2], hole[0]), (x, hole[3], hole[0]), (x, hole[3], hole[1])], 'glass')
     k.box((8.45, 1.1, Z), (1.1, 2.2, .05), 'plywood', 0, loose=False); [k.box((q, 1.1, Z - .045), (.05, 2.2, .04), 'planks', .004) for q in (7.925, 8.45, 8.975)]; k.box((8.45, 2.18, Z - .045), (1.1, .05, .04), 'planks', .004, 'x')
-    k.solid((x, 1.1, (-D + Z) / 2), (.08, 2.2, D + Z)); k.solid((8.45, 1.1, Z), (1.1, 2.2, .08))
+    k.box((7.7, 1.1, -B - .025), (2.6, 2.2, .05), 'plywood', 0, loose=False); k.solid((7.7, 1.1, -B - .025), (2.6, 2.2, .08)); [k.box((q, 1.1, -B - .07), (.05, 2.2, .04), 'planks', .004) for q in (6.42, 7.27, 8.12, 8.97)]; k.box((7.7, 2.18, -B - .07), (2.6, .05, .04), 'planks', .004, 'x')
+    [k.box((7.7, 2.24, z), (2.66, .09, .05), 'planks', .004, 'x') for z in (-6.3, -5.6, -4.9)]                      # beams for a roof that was not paid for
+    for z in (-6.57, -5.96, -5.35, -4.74):
+        with put(x - .025, .47, z, -90): k.box((0, 0, .012), (.60, .60, .024), 'umber', .004); k.card('egg_tray', (0, 0, .0255), (.59, .59))
+    k.solid((x, 1.1, (-B + Z) / 2), (.08, 2.2, B + Z)); k.solid((8.45, 1.1, Z), (1.1, 2.2, .08))
     with put(8.40, 1.62, Z + .025): pinned('no_smoking', .30, 2)
     with put(x - .025, 1.55, -4.55, -90): pinned('quiet', .34, -2)
     with put(x + .025, 2.0, -5.35, 90): pinned('schedule', .24, -3)
-    with put(7.25, 1.95, -D): clock(.15)
-    with put(8.35, 1.62, -D): pinned('form0', .20, 3)
-    with put(8.62, 1.70, -D): pinned('form3', .19, -4)
+    with put(7.25, 1.95, -B): clock(.15)
+    with put(8.35, 1.62, -B): pinned('form0', .20, 3)
+    with put(8.62, 1.70, -B): pinned('form3', .19, -4)
     with put(W, 2.12, -5.6, -90):
         k.box((0, 0, .13), (1.5, .025, .26), 'planks', .004, 'x'); [k.box((s * .60, -.07, .10), (.02, .12, .18), 'dark+', .003) for s in (-1, 1)]; u = PRINTS['tapes0']; k.box((-.30, .145, .12), (.70, .26, .19), 'black', .003); k.card('tapes0', (-.30, .145, .2165), (.70, .26)); k.box((.33, .10, .12), (.32, .18, .22), 'cardboard', .004)
     with put(8.0, .70, -6.62, 8): stack(.05, 'form2')
@@ -209,7 +390,7 @@ def booth():
 
 
 def corridor():
-    with put(-2.5, 0, Z0): door('varnish', plate='door_notary', flat=True)
+    with put(-2.65, 0, Z1, 180): door('varnish', plate='door_notary', flat=True)
     with put(2.2, 0, Z0): door('cabinet', plate='door_storage')
     with put(11.6, 0, Z0): door('varnish', plate='door_insurance', flat=True)
     with put(-1.2, 0, Z1, 180): door('cabinet', plate='door_shoes')
@@ -235,7 +416,7 @@ def corridor():
     with put(13.3, 1.45, Z1, 180): k.card('electric', (0, 0, .052), (.30, .40)); k.box((0, 0, .025), (.34, .45, .05), 'grey', .006)
     with put(5.75, 1.75, Z1, 180): framed('poster', .46, .64, .022, 'dark')
     with put(2.55, 1.70, Z1, 180): k.card('pale', (0, 0, .002), (.44, .57)); k.lathe((0, .30, 0), [(.004, 0), (.004, .02), (.007, .022), (0, .024)], 'steel+', 8, (0, 90, 0))
-    with put(-3.4, 1.75, Z1, 180): framed('pale', .40, .52, .02, 'cabinet')
+    with put(-2.5, 1.75, Z0): framed('pale', .40, .52, .02, 'cabinet')
     with put(10.75, 2.05, Z1, 180): clock(.15)
     with put(4.95, .0, Z0 + .10): k.lathe((0, 0, 0), [(0, 0), (.09, 0), (.09, .42), (.07, .47), (.03, .49), (.03, .54), (0, .55)], 'red+', 18); k.box((.0, .54, .03), (.03, .03, .10), 'black+', .006); k.tube([(.03, .52, .02), (.10, .44, .05), (.10, .2, .06)], .010, 'black', 6, 1)
     k.solid((4.95, .3, Z0 + .10), (.2, .6, .2))
@@ -248,27 +429,28 @@ def corridor():
 
 
 def heating():
-    k.tube([(.10, 0, -.12), (.10, 2.72, -.12), (.10, 2.76, -.12)], .038, 'radiator+', 12); k.tube([(.10, 2.74, -.12), (W, 2.74, -.12)], .038, 'radiator+', 12)
-    for x in (1.8, 4.4, 6.8): k.box((x, 2.74, -.06), (.03, .10, .12), 'dark', .003)
-    k.lathe((.10, 1.05, -.12), [(.052, 0), (.052, .07)], 'radiator+', 12); k.lathe((.16, 1.085, -.12), [(.012, 0), (.012, .03), (.032, .032), (.032, .045), (0, .046)], 'red+', 12, (90, 90, 0))
+    k.tube([(L + .10, 0, -.12), (L + .10, 2.72, -.12), (L + .10, 2.76, -.12)], .038, 'radiator+', 12); k.tube([(L + .10, 2.74, -.24), (W, 2.74, -.24)], .038, 'radiator+', 12); k.tube([(L + .10, 2.74, -.12), (L + .10, 2.74, -.24)], .038, 'radiator+', 12)
+    for x in (-3.6, -.4, 3.6, 8.2): k.box((x, 2.74, -.12), (.03, .10, .24), 'dark', .003)
 
 
 def years():
     """Everything that happened to the room since the first show."""
     with wear():
-        k.box((.75, 1.45, -4.3), (.13, 2.86, .13), 'planks', .006); k.box((.75, 2.945, -4.3), (1.1, .10, .22), 'planks', .006, 'x'); k.box((.75, .02, -4.3), (.34, .04, .26), 'planks', .005, 'x'); [k.box((.75 + s * .075, .07, -4.24), (.02, .06, .09), 'planks', .003, roll=s * 18) for s in (-1, 1)]; k.solid((.75, 1.45, -4.3), (.16, 2.9, .16))
+        x, z = PROP; k.box((x, 2.34, z), (.14, 4.60, .14), 'planks', .006); k.box((x, 4.72, z), (1.2, .12, .24), 'planks', .006, 'x'); k.box((x, .03, z), (.40, .06, .32), 'planks', .005, 'x'); [k.box((x + s * .09, .09, z + .06), (.02, .07, .09), 'planks', .003, roll=s * 18) for s in (-1, 1)]; k.solid((x, 1.5, z), (.18, 3, .18)); [k.tube([(x + s * .45, 4.66, z), (x, 4.1, z)], .035, 'planks', 6) for s in (-1, 1)]
         k.box((3.3, 1.28, .42), (.11, 2.52, .11), 'planks', .006); k.box((3.3, 2.62, .62), (.20, .09, .82), 'planks', .006, 'z'); k.solid((3.3, 1.3, .42), (.12, 2.6, .12))
         with put(6.7, HIGH, -1.6, 0, 90): patch(1.5, 1.1, 'ivory', 21, .003); patch(1.05, .74, 'mustard_dark', 21, .005); patch(.62, .44, 'umber', 21, .007); patch(.24, .18, 'black', 21, .009)          # wet ceiling
         k.lathe((6.7, 0, -1.6), [(0, .006), (.105, 0), (.142, .27), (.150, .27), (.150, .285), (.138, .285), (.104, .014), (0, .012)], 'steel+', 24); k.tube([(-.145 + 6.7, .27, -1.6), (6.60, .36, -1.56), (6.7, .39, -1.55), (6.80, .36, -1.56), (6.845, .27, -1.6)], .005, 'dark+', 6, 1); k.lathe((6.7, .17, -1.6), [(.124, 0), (0, .001)], 'screen_off+', 20); k.solid((6.7, .15, -1.6), (.28, .3, .28))
         with put(6.80, .0, -1.52, 0, -90): patch(.40, .40, 'umber', 33, .001); patch(.66, .46, 'screen_off+', 31, .002)                                        # and wet floor
-        for x, y, z, yaw, w, h, s in ((W, 2.42, -1.15, -90, 1.0, .62, 41), (W, .62, -1.02, -90, .42, .66, 43), (4.15, 2.30, 0, 180, .95, .42, 45), (0, 2.45, -.95, 90, .8, .62, 47), (0, .52, -5.2, 90, .7, .7, 49), (6.95, .50, -D, 0, .55, .62, 51),
-                                    (13.05, 2.15, Z0, 0, .9, .62, 53), (.2, .62, Z0, 0, .7, .8, 55), (3.25, 1.95, Z1, 180, .62, .8, 57), (-3.9, .75, Z1, 180, .6, .8, 59)):
+        for x, y, z, yaw, w, h, s in ((W, 2.62, -1.25, -90, 1.2, .72, 41), (W, .62, -1.02, -90, .42, .66, 43), (.75, 3.5, 0, 180, 1.5, 1.1, 47), (-.9, .62, 0, 180, .8, .9, 49), (W, 3.4, -6.6, -90, 1.7, 1.1, 52)):
+            with put(x, y, z, yaw): old_wall(w, h, s)
+        for x, y, z, yaw, w, h, s in ((13.05, 2.15, Z0, 0, .9, .62, 53), (.2, .62, Z0, 0, .7, .8, 55), (3.25, 1.95, Z1, 180, .62, .8, 57), (-3.9, .75, Z1, 180, .6, .8, 59)):
             with put(x, y, z, yaw): fallen_paint(w, h, s)
-        for x in (1.4, 6.3): k.lathe((x, 2.74, -.12), [(.041, 0), (.043, .03), (.043, .16), (.041, .19)], 'cardboard', 12, (90, 90, 0))                      # rags around the pipe
+        with put(L, 0, -2.45, 90): k.box((0, 3.2, .004), (.95, 1.5, .008), 'brick_black', 0, loose=False); k.cushion((.05, 2.40, .07), (.98, .34, .10), 'foam_black', .05, .02, .02, 5, (0, 0, -7)); k.cushion((-.08, 2.20, .10), (.90, .30, .09), 'foam_black', .045, .02, .02, 5, (0, 0, 4))     # a mat has come down
+        for x in (1.4, 6.3): k.lathe((x, 2.74, -.24), [(.041, 0), (.043, .03), (.043, .16), (.041, .19)], 'cardboard', 12, (90, 90, 0))                      # rags around the pipe
         # Tiles have come down from the ceiling of the corridor.
         for x, z in ((2.7, .82), (3.3, 1.42), (-.3, .82)): k.box((x, LOW - .002, z), (.58, .006, .58), 'black', 0); k.tube([(x - .29, LOW - .012, z + .1), (x, LOW - .03, z + .05), (x + .29, LOW - .012, z - .05)], .010, 'grey', 6, 1)
         with put(2.72, 0, .52, 20, 0): k.box((0, .012, 0), (.56, .018, .40), 'ivory', .004)
-        k.box((5.92, 1.05, -2.594), (.20, .28, .003), 'paper', 0, roll=4)
+        k.box((PROP[0], 1.45, PROP[1] + .072), (.12, .17, .003), 'paper', 0, roll=4)
 
 
 def shadows():
@@ -283,11 +465,11 @@ def shadows():
         for z in (-1.18, -.46): shadow((5.82, .94, z), (.36, .34, .40), 'grey')
 
 
-walls(); lights(); set_floor(); foam_and_rails(); makeup(); costumes(); boxes(); editing(); rest(); booth(); corridor(); heating(); years(); shadows()
-with k.named('Stands'): stand(1.5, -2.9, 145); stand(5.3, -4.3, 255)
-TUBE, WARM, DAY = (1, .95, .83), (1, .74, .48), (.80, .90, 1)
-finish({'studio': (3.0, [('AREA', (x + s, HIGH - .12, z), TUBE, 34, .35) for x, z in ((3.3, -3.2), (7.7, -1.6)) for s in (-.38, .38)]),
-        'set': (3.0, [('SPOT', (1.5 + .16, 1.92, -2.9 - .24), WARM, 150, .16, (3.3, .9, -5.4)), ('SPOT', (5.3 - .26, 1.92, -4.3 - .08), WARM, 90, .16, (3.3, .9, -5.2))]),
+walls(); lights(); ducts(); set_floor(); white_wall(); interview(); direction(); cables(); leftovers(); makeup(); costumes(); boxes(); editing(); rest(); booth(); corridor(); heating(); years(); shadows()
+with k.named('Stands'): stand(1.5, -2.9, 145); stand(5.3, -4.3, 255); crane(); boom(); small_screens()
+TUBE, WARM, CLEAN, DAY = (1, .95, .83), (1, .74, .48), (1, .90, .77), (.80, .90, 1); on = [q for q in HALL_TUBES if q[3]]; along = lambda yaw, s: (s * np.cos(np.radians(yaw)), -s * np.sin(np.radians(yaw)))
+finish({'studio': (3.0, [('AREA', (x + along(yaw, s)[0], TUBES - .12, z + along(yaw, s)[1]), TUBE, 75, .35) for x, z, yaw, _ in on for s in (-.38, .38)]),
+        'set': (3.0, [('SPOT', (1.5 + .16, 1.92, -2.9 - .24), WARM, 150, .16, (3.3, .9, -5.4)), ('SPOT', (5.3 - .26, 1.92, -4.3 - .08), WARM, 90, .16, (3.3, .9, -5.2))] + [('SPOT', (2.6, 3.22, -3.12), WARM, 200, .30, (3.3, .8, -5.2))] + [('SPOT', (x, 3.24, -7.45), CLEAN, 170, .40, aim) for x, aim in ((-1.0, (-3.4, 1.5, -8.2)), (-1.0, (-1.9, 1.3, -9.9)), (-.8, (.6, 1.5, -10.3)), (3.2, (2.2, 1.6, -10.3)), (3.2, (4.6, 1.6, -9.9)))]),
         'corridor': (3.0, [('AREA', (x + s, LOW - .12, 1.2), TUBE, 16, .35) for x in (-3, 7, 11.5) for s in (-.38, .38)] + [('SPOT', (X0 + .02, 1.7, 1.2), DAY, 60, .4, (0, .6, 1.2))]),
-        'booth': (3.0, [('POINT', (7.12, 1.12, z), (.62, .78, 1), 3.0, .10) for z in (-6.5, -5.0)] + [('POINT', (5.42, 1.05, z), (.62, .78, 1), 2.2, .10) for z in (-1.18, -.46)] + [('POINT', (.16, 1.36 + y, -1.1 + s * .335), WARM, 1.6, .03) for s, y in ((1, -.30), (1, 0), (1, .30), (-1, 0), (-1, .15))])},
+        'booth': (3.0, [('POINT', (7.12, 1.12, z), (.62, .78, 1), 3.0, .10) for z in (-6.5, -5.0)] + [('POINT', (5.42, 1.05, z), (.62, .78, 1), 2.2, .10) for z in (-1.18, -.46)] + [('POINT', (1.40, 1.45, -1.62), (.62, .78, 1), 3.4, .16), ('POINT', (7.6, 2.38, -.22), (.4, 1, .62), 1.6, .08)] + [('POINT', (L + .16, 1.36 + y, -1.1 + s * .335), WARM, 1.9, .03) for s, y in ((1, -.30), (1, 0), (1, .30), (-1, 0), (-1, .15))])},
        ground=(X0 - .3, -D - .3, X1 + .3, Z1 + .3))

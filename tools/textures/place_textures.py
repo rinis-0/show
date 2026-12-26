@@ -268,7 +268,7 @@ def egg_tray():
 
 def old_mirror():
     """What a dull mirror remembers of the room."""
-    d = Pen(60, 68, (150, 156, 150)); d.box((0, 34, 60, 68), (60, 88, 82)); d.box((36, 0, 45, 68), (128, 132, 126)); d.box((36, 34, 45, 68), (52, 76, 72)); d.box((6, 20, 16, 68), (74, 50, 36)); a = d.done(7)
+    d = Pen(60, 68, (84, 82, 86)); d.box((0, 50, 60, 68), (70, 64, 60)); d.box((0, 8, 60, 11), (126, 128, 126)); d.box((34, 22, 54, 52), (150, 68, 36)); d.box((6, 26, 18, 56), (150, 122, 92)); d.box((21, 14, 28, 50), (190, 186, 176)); a = d.done(7)
     h, w = a.shape[:2]; y, x = np.mgrid[0:h, 0:w]; edge = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)); spots = np.clip(noise(h, w, 12) - 1.9 + 1.7 * np.exp(-(edge / 9) ** 2), 0, 1)[..., None]; return a * (1 - spots * .6) + np.array((40, 36, 32)) * spots * .6
 
 
@@ -326,6 +326,27 @@ place('lawyer'); common(); [put(f'binders{i}', binders(colors=((66, 78, 66), (66
 put('notice_price', notice('КОНСУЛЬТАЦИЯ', ('Вопрос: бесплатно.', 'Ответ: по тарифу.', 'Надежда не входит', 'в стоимость услуг.'), 64, 44)); put('note_lawyer', note(('Срок ответа', '10 дней', '(рабочих!)')))
 place('study'); common(); [put(f'books{i}', books()) for i in range(3)]; put('landscape', landscape()); put('still_life', still_life()); put('thanks', notice('БЛАГОДАРНОСТЬ', ('Городская библиотека', 'И. С. Орлову', 'за читальный зал'), 60, 42, (226, 216, 186))); put('page0', front_page('ГОРОДСКОЙ ЛИСТОК', 'Фонтан открыт', 7))
 put('hand0', handwriting(('В третий раз.', 'Ленточка новая.', '', 'Если пригодится,', 'не обязательно', 'целиком.'), 1)); put('hand1', handwriting(('В среду', 'была среда.', 'В следующую', 'среду не будет', 'среды.'), 2)); put('hand2', handwriting(('Две правды', 'и одна ложь.', '', 'Коллектив', 'единое целое'), 3))
+
+
+def chair_back(text): d = Pen(62, 20, (30, 29, 31), 5); d.center(31, 6, text, d.font('Arial Bold', 7), (196, 190, 176)); return aged(d, .16, (96, 88, 76))
+
+
+def plate_dark(text): d = Pen(44, 11, (36, 36, 40), 5); d.center(22, 2.2, text, d.font('Arial Bold', 5.4), (206, 200, 184)); return aged(d, .14, (96, 88, 76))
+
+
+def flat_sun():
+    """A piece of scenery from a morning show nobody remembers."""
+    d = Pen(120, 100, (120, 160, 178), 4); d.poly(((0, 74), (30, 62), (62, 72), (92, 60), (120, 70), (120, 100), (0, 100)), (104, 134, 82)); d.ellipse((36, 18, 84, 66), (226, 178, 74))
+    for i in range(14): a = i * 2 * np.pi / 14; d.line((60 + 28 * np.cos(a), 42 + 28 * np.sin(a), 60 + 37 * np.cos(a), 42 + 37 * np.sin(a)), (226, 178, 74), 3)
+    [d.ellipse((u - 2.6, 36, u + 2.6, 42), (60, 44, 34)) for u in (52, 68)]; d.line([(50 + i * 2, 50 + 5 * np.sin(i / 10 * np.pi)) for i in range(11)], (60, 44, 34), 1.8); d.center(60, 80, 'ДОБРОЕ УТРО', d.font('Arial Black', 11), (236, 228, 206)); return aged(d, .4, (110, 92, 66))
+
+
+def exit_green(): d = Pen(46, 16, (30, 120, 74)); d.center(23, 3.2, 'ВЫХОД', d.font('Arial Bold', 8), (222, 246, 226)); return d.done(.3)
+
+
+# The big things of the studio come last: the brushes of the sheets above stay as they were.
+place('studio'); [put(f'screen_{n}', screen(n)) for n in ('studio', 'bars', 'card', 'snow')]; put('chair_director', chair_back('РЕЖИССЕР')); put('chair_producer', chair_back('ПРОДЮСЕР')); put('flat_sun', flat_sun()); put('exit_green', exit_green())
+put('note_crane', note(('Кран списан.', 'Не поднимать,', 'не уронить'), (206, 206, 160))); [put(f'city{i}', plate_dark(t)) for i, t in enumerate(('МОСКВА', 'ЛОНДОН', 'У НАС'))]; put('note_seat', note(('Место гостя.', 'Не занимать', '(гостей нет)'), size=4.6))
 
 
 def pack(prints, size):

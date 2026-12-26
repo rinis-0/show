@@ -506,7 +506,7 @@ prompt = "Заглянуть в ведро"
 shape = SubResource("BucketReach")
 
 [node name="Mirror" type="Area3D" parent="Screen/World/Objects"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 1.35, -1.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.44, 1.35, -1.1)
 monitoring = false
 script = ExtResource("remark")
 text_file = "res://dialogue/act1_studio_remarks.json"
