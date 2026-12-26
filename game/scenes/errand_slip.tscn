@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/errand_slip.gd" id="slip"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="serif"]
+[ext_resource type="AudioStream" path="res://assets/sounds/paper.wav" id="paper"]
+[ext_resource type="AudioStream" path="res://assets/sounds/pencil.wav" id="pencil"]
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(0.86, 0.84, 0.77, 1)
+border_width_top = 3
+border_color = Color(0.62, 0.3, 0.27, 0.7)
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 8
+
+[sub_resource type="Theme" id="Hand"]
+default_font = ExtResource("serif")
+default_font_size = 18
+
+[node name="ErrandSlip" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("slip")
+
+[node name="Sheet" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 0
+offset_left = -1000.0
+offset_top = 26.0
+rotation = -0.014
+mouse_filter = 2
+theme = SubResource("Hand")
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="Margin" type="MarginContainer" parent="Sheet"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 10
+
+[node name="Content" type="VBoxContainer" parent="Sheet/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Title" type="Label" parent="Sheet/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.11, 0.1, 1)
+theme_override_font_sizes/font_size = 19
+
+[node name="List" type="VBoxContainer" parent="Sheet/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Foot" type="Label" parent="Sheet/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.37, 0.32, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Rustle" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("paper")
+volume_db = -17.0
+
+[node name="Pencil" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("pencil")
+volume_db = -12.0

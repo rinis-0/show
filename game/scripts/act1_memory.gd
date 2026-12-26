@@ -25,6 +25,7 @@ func _ready() -> void:
 	for thing: String in ["Palych", "Operator", "Kettle", "Bucket", "Mirror", "Cassettes"]:
 		(_objects.get_node(thing) as Remark).text_file = REMARKS
 	_ui.hide()
+	_ui.put_errands_away()
 	_player.can_move = false
 	_player.sit(_seat)
 	_menu.can_skip = true

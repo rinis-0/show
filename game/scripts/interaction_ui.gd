@@ -58,6 +58,22 @@ func _process(delta: float) -> void:
 			_keys.hide()
 
 
+## The player bends over something: only the keys for it are left on the screen. An empty text ends it.
+func look_closely(keys: String) -> void:
+	$Hud/Hint.text = keys
+	$Hud/Hint.visible = keys != ""
+	$Hud/Dot.visible = keys == ""
+	_prompt.visible = false
+	if keys != "":
+		_keys.hide()
+		($Hud/ErrandSlip as ErrandSlip).put_away()
+
+
+## In the past there is nothing to do yet.
+func put_errands_away() -> void:
+	$Hud/ErrandSlip.hide()
+
+
 ## For the first steps of the player.
 func show_keys() -> void:
 	_walked = 0.0
@@ -79,6 +95,8 @@ func _input(event: InputEvent) -> void:
 
 
 func show_prompt(target: Interactable) -> void:
+	if $Hud/Hint.visible:
+		return
 	var text := target.prompt if target != null else idle_hint
 	_prompt.visible = text != ""
 	_prompt.text = "[E] " + text

@@ -32,6 +32,9 @@
 [ext_resource type="PackedScene" path="res://scenes/folder_view.tscn" id="folder_view_p"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause_menu_p"]
 [ext_resource type="Script" path="res://scripts/gloom.gd" id="gloom"]
+[ext_resource type="Script" path="res://scripts/tv_tuner.gd" id="tv_tuner_s"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tv_hiss.ogg" id="tv_hiss_a"]
+[ext_resource type="AudioStream" path="res://assets/sounds/knob.wav" id="knob_a"]
 
 [sub_resource type="ShaderMaterial" id="ScreenMaterial"]
 shader = ExtResource("retro_screen_s")
@@ -193,10 +196,35 @@ unit_size = 3.0
 max_db = 0.0
 bus = &"Music"
 
+[node name="Hiss" type="AudioStreamPlayer3D" parent="Screen/World/TvSet"]
+stream = ExtResource("tv_hiss_a")
+volume_db = -80.0
+unit_size = 3.0
+max_db = -6.0
+bus = &"Music"
+
 [node name="Button" type="AudioStreamPlayer3D" parent="Screen/World/TvSet"]
 stream = ExtResource("tv_button_a")
 volume_db = -8.0
 unit_size = 3.0
+
+[node name="TvTuner" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("tv", "antenna", "player", "hud")]
+script = ExtResource("tv_tuner_s")
+tv = NodePath("../TvSet")
+antenna = NodePath("../Home/Antenna")
+player = NodePath("../Player")
+hud = NodePath("../../../InteractionUI")
+keys = "[A] [D] канал      [W] [S] антенна      [E] отойти"
+
+[node name="Camera" type="Camera3D" parent="Screen/World/TvTuner"]
+transform = Transform3D(0.64279, -0.023203, 0.76569, 0, 0.99954, 0.030289, -0.76604, -0.01947, 0.6425, 1.8598, 1.055, 1.7486)
+fov = 44.0
+near = 0.05
+
+[node name="Joint" type="AudioStreamPlayer" parent="Screen/World/TvTuner"]
+stream = ExtResource("knob_a")
+volume_db = -20.0
+max_polyphony = 3
 
 [node name="Click" type="AudioStreamPlayer3D" parent="Screen/World"]
 stream = ExtResource("switch_a")
@@ -621,6 +649,8 @@ outside = NodePath("../Screen/World/Home/Yard")
 [connection signal="remark_requested" from="Screen/World/Objects/Bulb" to="InteractionUI" method="show_remark"]
 [connection signal="read_requested" from="Screen/World/Objects/Paper" to="InteractionUI" method="open_text"]
 [connection signal="remark_requested" from="Screen/World/Objects/Thoughts" to="InteractionUI" method="show_remark"]
+[connection signal="channel_changed" from="Screen/World/TvTuner" to="." method="_on_channel_changed"]
+[connection signal="caught" from="Screen/World/TvTuner" to="." method="_on_channel_caught"]
 [connection signal="interacted" from="Screen/World/Objects/Remote" to="." method="_on_remote_used"]
 [connection signal="interacted" from="Screen/World/Objects/Tv" to="." method="_on_tv_used"]
 [connection signal="interacted" from="Screen/World/Objects/Stereo" to="." method="_on_stereo_used"]

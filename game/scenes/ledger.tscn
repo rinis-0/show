@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable"]
+[ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="tex_paper"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="serif"]
+
+[sub_resource type="StandardMaterial3D" id="Cover"]
+albedo_color = Color(0.2, 0.09, 0.075, 1)
+roughness = 0.7
+
+[sub_resource type="ShaderMaterial" id="White"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_paper")
+
+[sub_resource type="BoxMesh" id="Back"]
+material = SubResource("Cover")
+size = Vector3(0.166, 0.004, 0.232)
+
+[sub_resource type="BoxMesh" id="Pages"]
+material = SubResource("White")
+size = Vector3(0.156, 0.012, 0.222)
+
+[sub_resource type="BoxMesh" id="Front"]
+material = SubResource("Cover")
+size = Vector3(0.166, 0.003, 0.232)
+
+[sub_resource type="BoxMesh" id="Label"]
+material = SubResource("White")
+size = Vector3(0.1, 0.0008, 0.06)
+
+[sub_resource type="BoxShape3D" id="Reach"]
+size = Vector3(0.24, 0.12, 0.28)
+
+[node name="Ledger" type="Area3D"]
+monitoring = false
+script = ExtResource("interactable")
+prompt = "Открыть журнал выдачи"
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+shape = SubResource("Reach")
+disabled = true
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0)
+mesh = SubResource("Back")
+
+[node name="Pages" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+mesh = SubResource("Pages")
+
+[node name="Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0175, 0)
+mesh = SubResource("Front")
+
+[node name="Label" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0194, -0.04)
+mesh = SubResource("Label")
+
+[node name="Words" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.0201, -0.04)
+pixel_size = 0.0002
+shaded = true
+double_sided = false
+modulate = Color(0.13, 0.11, 0.1, 1)
+outline_size = 0
+text = "ЖУРНАЛ
+выдачи кассет"
+font = ExtResource("serif")
+font_size = 64
+line_spacing = -10.0

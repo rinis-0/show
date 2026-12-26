@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/remark.gd" id="remark"]
+[ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="tex_paper"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="serif"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tape_drop.wav" id="drop"]
+
+[sub_resource type="StandardMaterial3D" id="Metal"]
+albedo_color = Color(0.27, 0.31, 0.33, 1)
+metallic_specular = 0.4
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Edge"]
+albedo_color = Color(0.36, 0.4, 0.41, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Hole"]
+shading_mode = 0
+albedo_color = Color(0.012, 0.012, 0.014, 1)
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.5, 0.4, 0.2, 1)
+roughness = 0.4
+
+[sub_resource type="ShaderMaterial" id="White"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_paper")
+
+[sub_resource type="BoxMesh" id="Body"]
+material = SubResource("Metal")
+size = Vector3(0.34, 0.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Roof"]
+material = SubResource("Edge")
+size = Vector3(0.37, 0.018, 0.19)
+
+[sub_resource type="BoxMesh" id="Frame"]
+material = SubResource("Edge")
+size = Vector3(0.25, 0.066, 0.008)
+
+[sub_resource type="BoxMesh" id="Slot"]
+material = SubResource("Hole")
+size = Vector3(0.21, 0.04, 0.01)
+
+[sub_resource type="BoxMesh" id="Door"]
+material = SubResource("Edge")
+size = Vector3(0.28, 0.006, 0.004)
+
+[sub_resource type="CylinderMesh" id="Lock"]
+material = SubResource("Brass")
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.008
+radial_segments = 14
+rings = 0
+
+[sub_resource type="BoxMesh" id="Note"]
+material = SubResource("White")
+size = Vector3(0.2, 0.1, 0.002)
+
+[sub_resource type="BoxShape3D" id="Reach"]
+size = Vector3(0.44, 0.52, 0.3)
+
+[node name="CourierBox" type="Area3D"]
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_studio_remarks.json"
+key = "courier_box"
+prompt = "Осмотреть ящик курьера"
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+shape = SubResource("Reach")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+mesh = SubResource("Body")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.206, 0.008)
+mesh = SubResource("Roof")
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.082)
+mesh = SubResource("Frame")
+
+[node name="Hole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.083)
+mesh = SubResource("Slot")
+
+[node name="Door" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.081)
+mesh = SubResource("Door")
+
+[node name="Lock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.13, -0.15, 0.083)
+mesh = SubResource("Lock")
+
+[node name="Note" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0.02, 0, -0.02, 1, 0, 0, 0, 1, -0.01, 0.012, 0.082)
+mesh = SubResource("Note")
+
+[node name="Words" type="Label3D" parent="Note"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.002)
+pixel_size = 0.0004
+shaded = true
+double_sided = false
+modulate = Color(0.13, 0.11, 0.1, 1)
+outline_size = 0
+text = "КУРЬЕР
+забор в 17:00"
+font = ExtResource("serif")
+font_size = 64
+line_spacing = -10.0
+
+[node name="Slot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.118, 0.03)
+
+[node name="Drop" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("drop")
+volume_db = -3.0
+unit_size = 2.5

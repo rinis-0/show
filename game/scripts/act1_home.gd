@@ -13,10 +13,14 @@ const SEVEN := [19, 0]
 ## The entrance for those who go on from a saved morning.
 const AT_MORNING := "Morning"
 const ENDING := "res://scenes/ending.tscn"
-## Seconds in front of the TV set until seven o'clock, and until he believes what he sees.
+## Seconds in front of the TV set until seven o'clock, until he believes what he sees, and between two thoughts.
 const LAST_MINUTE := 9.0
 const SURPRISE := 3.2
-const GIVES_UP := 5.5
+const NEXT_THOUGHT := 5.0
+## What he has done in front of the TV set on Friday, in this order.
+const FOUND := "found_86"
+const NOT_THERE := "not_there"
+const LOOKED := "looked_everywhere"
 ## Things about which he thinks differently in the morning: name, key of the remark.
 const MORNING_KEYS := {"Window": "window_morning", "Phone": "phone_morning", "Fridge": "fridge_morning", "Stove": "stove_morning"}
 const FRIDAY_KEYS := {"Window": "window_second", "Phone": "phone_second", "Fridge": "fridge_second", "Zucchini": "zucchini_second", "Calendar": "calendar_second"}
@@ -45,14 +49,15 @@ var _now := EVENING
 ## Seven o'clock has come, and he has seen that his show is not there.
 var _is_seven := false
 var _has_seen := false
-var _is_waiting := false
-var _may_sleep := false
+## The other channels where he has looked for himself.
+var _searched := {}
 ## The tape goes on from the place where it was stopped.
 var _tape_stopped_at := 0.0
 
 @onready var _player: Player = $Screen/World/Player
 @onready var _home: BakedRoom = $Screen/World/Home
 @onready var _tv: TvSet = $Screen/World/TvSet
+@onready var _tuner: TvTuner = $Screen/World/TvTuner
 @onready var _tape: AudioStreamPlayer3D = $Screen/World/Tape
 @onready var _click: AudioStreamPlayer3D = $Screen/World/Click
 @onready var _objects: Node3D = $Screen/World/Objects
@@ -71,6 +76,7 @@ func _ready() -> void:
 	_broadcast_ui.show_on_air(false)
 	_broadcast_ui.show_hint("")
 	_broadcast_ui.fade(false, 0.01)
+	Story.known["came_home"] = true
 	_show_time(EVENING)
 	_ui.fade(false, 1.2)
 	if Story.known.has("recorded_848"):
@@ -82,12 +88,17 @@ func _ready() -> void:
 
 func _begin_friday_evening() -> void:
 	_is_friday = true
+	Story.known["home_on_friday"] = true
+	# The evening begins again for those who go on from a saved game.
+	for done: String in [FOUND, NOT_THERE, LOOKED]:
+		Story.known.erase(done)
 	# The set was on this channel when he turned it off.
 	_noticed_silence = true
 	_noticed_ads = true
 	for thing: String in FRIDAY_KEYS:
 		(_objects.get_node(thing) as Remark).key = FRIDAY_KEYS[thing]
 	_show_time(FRIDAY_EVENING)
+	_prompt("Tv", "Включить телевизор и поймать канал")
 	_think("second_evening")
 
 
@@ -103,6 +114,9 @@ func _process(delta: float) -> void:
 
 
 func _on_tv_used() -> void:
+	if _is_friday:
+		_look_for_the_show()
+		return
 	if _tv.is_on():
 		_channel = (_channel + 1) % CHANNELS.size()
 	_show_channel()
@@ -110,6 +124,9 @@ func _on_tv_used() -> void:
 
 ## From the sofa: only on and off.
 func _on_remote_used() -> void:
+	if _is_friday:
+		_think("remote_friday")
+		return
 	if not _tv.is_on():
 		_show_channel()
 		return
@@ -122,8 +139,6 @@ func _show_channel() -> void:
 	_tv.show_program(channel[0], "chess" if _is_seven and channel[0] == OUR_CHANNEL else channel[1])
 	_tv.show_time("%d:%02d" % _now)
 	_press_tv()
-	if _is_friday:
-		_wait_for_show()
 	if channel[0] == OUR_CHANNEL and not _noticed_ads and not _is_morning:
 		_noticed_ads = true
 		await get_tree().create_timer(2.5, false).timeout
@@ -131,35 +146,69 @@ func _show_channel() -> void:
 			_think("channel_86")
 
 
-## A minute to seven. Whoever changes the channel meanwhile does not miss anything.
-func _wait_for_show() -> void:
-	if _is_seven:
+## Friday: the antenna has slipped, and the channels have to be caught one by one.
+func _look_for_the_show() -> void:
+	if not _tv.is_on():
+		_on_channel_changed(_tuner.channel)
+		_think("antenna")
+	_prompt("Tv", "Ловить канал")
+	_tuner.open()
+
+
+func _on_channel_changed(channel: int) -> void:
+	for i in CHANNELS.size():
+		if CHANNELS[i][0] == channel:
+			_channel = i
+	_show_channel()
+	_prompt("Tv", "Ловить канал")
+
+
+## Only a clear picture counts. Whoever turns the knob meanwhile does not miss anything.
+func _on_channel_caught(channel: int) -> void:
+	if channel != OUR_CHANNEL:
+		_look_for_himself(channel)
+	elif not Story.known.has(FOUND):
+		Story.known[FOUND] = true
+		_wait_for_seven()
+	elif _is_seven and not _has_seen:
 		_see_the_program()
-		return
-	if _now != FRIDAY_EVENING or _is_waiting:
-		return
-	_is_waiting = true
-	await get_tree().create_timer(1.5, false).timeout
+
+
+func _wait_for_seven() -> void:
 	_think("wait_for_seven")
 	await get_tree().create_timer(LAST_MINUTE, false).timeout
 	_is_seven = true
 	_show_time(SEVEN)
-	if _tv.is_on():
-		_tv.show_time("%d:%02d" % SEVEN)
-		if CHANNELS[_channel][0] == OUR_CHANNEL:
-			_show_channel()
+	_tv.show_time("%d:%02d" % SEVEN)
+	if CHANNELS[_channel][0] == OUR_CHANNEL:
+		_show_channel()
+		_prompt("Tv", "Ловить канал")
+		_tuner.look_anew()
+	else:
+		_think("seven")
 
 
 func _see_the_program() -> void:
-	if _has_seen or CHANNELS[_channel][0] != OUR_CHANNEL:
-		return
 	_has_seen = true
 	await get_tree().create_timer(SURPRISE, false).timeout
 	_think("chess")
+	await get_tree().create_timer(NEXT_THOUGHT, false).timeout
+	_think("other_channels")
+	Story.known[NOT_THERE] = true
+	_tuner.look_anew()
+
+
+func _look_for_himself(channel: int) -> void:
+	if not Story.known.has(NOT_THERE) or _searched.has(channel):
+		return
+	_searched[channel] = true
+	_think("not_on_%d" % channel)
+	if _searched.size() < CHANNELS.size() - 1:
+		return
+	await get_tree().create_timer(NEXT_THOUGHT, false).timeout
 	Story.known[Story.MISSING_TWICE] = true
-	await get_tree().create_timer(GIVES_UP, false).timeout
+	Story.known[LOOKED] = true
 	_think("monday")
-	_may_sleep = true
 
 
 func _press_tv() -> void:
@@ -229,13 +278,14 @@ func _on_bed_used() -> void:
 	if _is_morning:
 		_think("bed_morning")
 		return
-	if _is_friday and not _may_sleep:
-		_think("tv_first")
+	if _is_friday and not Story.known.has(LOOKED):
+		_think("tv_later" if _is_seven else "tv_first")
 		return
 	_player.can_move = false
 	$BedSound.play()
 	await _ui.fade(true, 1.4)
 	if _is_friday:
+		Story.known["slept_friday"] = true
 		Passage.change(get_tree(), load(ENDING))
 		return
 	_begin_morning()

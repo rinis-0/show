@@ -1,6 +1,6 @@
 class_name TvSet
 extends Node3D
-## The TV set in the cafe: the picture on the screen, its light in the room and its sound.
+## A TV set: the picture on the screen, its light in the room and its sound.
 
 ## Program: the color of its light and the sound, if there is one.
 const LIGHTS := {
@@ -15,6 +15,7 @@ const LIGHTS := {
 @onready var _picture: TvProgram = $Picture/Program
 @onready var _light: OmniLight3D = $Light
 @onready var _sound: AudioStreamPlayer3D = $Sound
+@onready var _loud := _sound.volume_db
 
 
 func _ready() -> void:
@@ -38,6 +39,19 @@ func show_program(channel: int, program: String) -> void:
 	_sound.stream = sounds.get(program)
 	if _sound.stream:
 		_sound.play()
+
+
+## How badly the channel is caught: from 0, a clear picture, to 1, only snow.
+func set_noise(noise: float) -> void:
+	_picture.noise = noise
+	_sound.volume_db = _loud + linear_to_db(maxf(1.0 - noise, 0.001))
+	_light.light_color = LIGHTS[_picture.program].lerp(LIGHTS["snow"], noise)
+	var hiss: AudioStreamPlayer3D = $Hiss
+	hiss.volume_db = -8.0 + linear_to_db(maxf(noise, 0.001))
+	if noise > 0.0 and not hiss.playing:
+		hiss.play()
+	elif noise == 0.0 and hiss.playing:
+		hiss.stop()
 
 
 func show_time(text: String) -> void:

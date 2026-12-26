@@ -13,11 +13,16 @@ const MEMORY := "res://scenes/act1_memory.tscn"
 ## The angle of the eyes when nothing is left but the screen.
 const INTO_SCREEN := 12.0
 const LEAN_TIME := 1.6
+const OLD_TITLE := "Новостное рагу\n№ 127"
+
+## The old cassette is in the monitor, but he has not seen it yet.
+var _tape_is_in := false
 
 @onready var _corner: EditingCorner = $Screen/World/EditingCorner
 @onready var _objects: Node3D = $Screen/World/Objects
 @onready var _conversation: Conversation = $Screen/World/Conversation
-@onready var _viewing: Camera3D = $Screen/World/Viewing
+@onready var _shelf: TapeShelf = $Screen/World/TapeShelf
+@onready var _tracking: TapeTracking = $Screen/World/TapeTracking
 
 
 func _ready() -> void:
@@ -27,9 +32,13 @@ func _ready() -> void:
 	WarmUp.draw.call_deferred($Screen/World)
 	_begin_after_show(_entrances.get_node(Passage.entrance if Passage.entrance != "" else "Street"))
 	_ui.idle_hint = ""
-	for thing: String in ["Palych", "Operator", "Lera", "Phone", "CrewPhoto"]:
+	for thing: String in ["Palych", "Operator", "Lera", "Phone", "CrewPhoto", "CourierBox"]:
 		(_objects.get_node(thing) as Remark).text_file = REMARKS
 	_corner.second_is_on = false
+	Story.known["came_to_work"] = true
+	# He still has the cassette in his hand.
+	if Story.known.has(SAW_TAPES) and not Story.known.has(REMEMBERED):
+		_player.hand.take(OLD_TITLE, true, true)
 	_show_day()
 	if not Story.known.has(ASKED):
 		_think.call_deferred("arrive")
@@ -40,11 +49,14 @@ func _show_day() -> void:
 	var asked := Story.known.has(ASKED)
 	var ready_to_record := Story.known.has(TALKED_AFTER)
 	var recorded := Story.known.has(RECORDED)
-	_corner.second_is_on = Story.known.has(SAW_TAPES) and not ready_to_record
+	var saw_tapes := Story.known.has(SAW_TAPES)
+	var remembered := Story.known.has(REMEMBERED)
+	_corner.second_is_on = (remembered or _tape_is_in) and not ready_to_record
 	_key("Palych", "palych_after" if recorded else "palych_ready" if ready_to_record else "palych_wait" if asked else "palych")
 	_key("Operator", "operator_after" if recorded else "operator_ready" if ready_to_record else "operator")
 	_key("Lera", "lera_after" if recorded else "lera")
-	_enable("OldTape", _corner.second_is_on)
+	_enable("OldTape", saw_tapes and not ready_to_record)
+	(_objects.get_node("OldTape") as Interactable).prompt = "Включить кассету № 127" if remembered or _tape_is_in else "Вставить кассету № 127"
 	_enable("Chair", not recorded)
 	(_objects.get_node("Chair") as Interactable).prompt = "Сесть за стол и начать запись" if ready_to_record else "Сесть за стол"
 	_enable("Exit", recorded)
@@ -68,7 +80,7 @@ func _on_editor_used() -> void:
 
 func _on_cassettes_used() -> void:
 	if Story.known.has(ASKED) and not Story.known.has(SAW_TAPES):
-		_talk("tapes")
+		_shelf.open()
 	else:
 		_think("cassettes")
 
@@ -101,22 +113,42 @@ func _offer_journal_sheet(offer: bool) -> void:
 	_enable("Journal", not offer)
 
 
-## The eyes go nearer and nearer, until there is only the picture.
+## Any other cassette goes back to its place.
+func _on_tape_chosen(number: int) -> void:
+	if number != TapeShelf.OLD:
+		_think("tape_other")
+		return
+	_player.hand.take(OLD_TITLE, true)
+	await _shelf.close()
+	_talk("tapes")
+
+
+## First the cassette goes into the slot, then the knob of the monitor has to be found.
 func _on_old_tape_used() -> void:
-	_player.can_move = false
+	if _player.hand.is_busy:
+		_player.can_move = false
+		($Screen/World/OldTapeSlot/In as AudioStreamPlayer3D).play()
+		await _player.hand.put_into($Screen/World/OldTapeSlot)
+		_tape_is_in = true
+		_corner.second_is_on = true
+		_show_day()
+		_think("tape_noise")
+	_music.stay_under_speech(1.0)
+	_tracking.open()
+
+
+func _on_tape_slipped(times: int) -> void:
+	_think("tape_slip_%d" % times)
+
+
+## The eyes go nearer and nearer, until there is only the picture.
+func _on_tape_cleared() -> void:
+	_tracking.is_open = false
 	_ui.hide()
 	_music.leave(1.2)
-	var eyes := _player.get_viewport().get_camera_3d()
-	var to := _viewing.global_transform
-	var angle := _viewing.fov
-	_viewing.global_transform = eyes.global_transform
-	_viewing.fov = eyes.fov
-	_viewing.make_current()
 	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(_viewing, "global_transform", to, 0.9)
-	tween.parallel().tween_property(_viewing, "fov", angle, 0.9)
-	tween.tween_interval(0.6)
-	tween.tween_property(_viewing, "fov", INTO_SCREEN, LEAN_TIME)
+	tween.tween_interval(1.4)
+	tween.tween_property(_tracking.eyes, "fov", INTO_SCREEN, LEAN_TIME)
 	tween.parallel().tween_callback(_broadcast_ui.fade.bind(true, 0.7)).set_delay(LEAN_TIME - 0.7)
 	await tween.finished
 	Passage.go(get_tree(), MEMORY, "")

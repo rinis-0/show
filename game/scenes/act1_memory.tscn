@@ -79,6 +79,12 @@ position = Vector3(6.56, -20, -0.27)
 [node name="RepairLog" parent="Screen/World/Objects"]
 position = Vector3(6.56, -20, 0)
 
+[node name="Ledger" parent="Screen/World/Objects"]
+position = Vector3(5.5, -20, -1.17)
+
+[node name="CourierBox" parent="Screen/World/Objects"]
+position = Vector3(12.95, -20, 0.26)
+
 [node name="Phone" parent="Screen/World/Objects"]
 position = Vector3(9.1, -20, 0)
 
@@ -158,9 +164,7 @@ prompt = "Выйти на улицу"
 [node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/ExitEarly"]
 shape = SubResource("ExitReach")
 
-[node name="Thoughts" type="Area3D" parent="Screen/World/Objects"]
-monitoring = false
-script = ExtResource("remark")
+[node name="Thoughts" parent="Screen/World/Objects"]
 text_file = "res://dialogue/act1_memory_remarks.json"
 
 [node name="OldMan" parent="Screen/World" instance=ExtResource("old_man")]
@@ -300,7 +304,6 @@ volume_db = -4.0
 [connection signal="read_requested" from="Screen/World/Objects/Postcard" to="InteractionUI" method="open_text"]
 [connection signal="read_requested" from="Screen/World/Objects/Clipping" to="InteractionUI" method="open_text"]
 [connection signal="remark_requested" from="Screen/World/Objects/ExitEarly" to="InteractionUI" method="show_remark"]
-[connection signal="remark_requested" from="Screen/World/Objects/Thoughts" to="InteractionUI" method="show_remark"]
 [connection signal="finished" from="Screen/World/Conversation" to="." method="_on_conversation_finished"]
 [connection signal="finished" from="Screen/World/Reading" to="." method="_on_reading_finished"]
 [connection signal="part_started" from="Screen/World/Reading/Talk" to="." method="_on_talk_part_started"]

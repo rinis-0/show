@@ -32,6 +32,12 @@
 [ext_resource type="PackedScene" path="res://scenes/viewers_letters.tscn" id="viewers_letters"]
 [ext_resource type="PackedScene" path="res://scenes/new_tape.tscn" id="new_tape"]
 [ext_resource type="PackedScene" path="res://scenes/crew_photo.tscn" id="crew_photo"]
+[ext_resource type="PackedScene" path="res://scenes/courier_box.tscn" id="courier_box"]
+[ext_resource type="PackedScene" path="res://scenes/ledger.tscn" id="ledger"]
+[ext_resource type="PackedScene" path="res://scenes/ledger_view.tscn" id="ledger_view"]
+[ext_resource type="Script" path="res://scripts/tape_errand.gd" id="tape_errand"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tape_in.wav" id="tape_in"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tape_out.wav" id="tape_out"]
 [ext_resource type="Script" path="res://scripts/room_sounds.gd" id="room_sounds"]
 [ext_resource type="AudioStream" path="res://assets/sounds/studio_room.ogg" id="sound_room"]
 [ext_resource type="AudioStream" path="res://assets/sounds/bucket_drip.ogg" id="sound_drip"]
@@ -80,7 +86,7 @@ shader_parameter/albedo_tex = ExtResource("tex_leaf")
 albedo_color = Color(0.06, 0.06, 0.07, 1)
 
 [sub_resource type="BoxShape3D" id="TapeReach"]
-size = Vector3(0.5, 0.62, 0.5)
+size = Vector3(0.5, 0.44, 0.5)
 
 [sub_resource type="StandardMaterial3D" id="TapePicture"]
 shading_mode = 0
@@ -177,6 +183,12 @@ ambient_light_energy = 0.42
 
 [sub_resource type="BoxShape3D" id="PlanReach"]
 size = Vector3(0.38, 0.34, 0.6)
+
+[sub_resource type="BoxShape3D" id="RecorderReach"]
+size = Vector3(0.5, 0.24, 0.5)
+
+[sub_resource type="BoxShape3D" id="ReadyTapeReach"]
+size = Vector3(0.3, 0.16, 0.24)
 
 [node name="Act1StudioAir" type="Node"]
 script = ExtResource("episode")
@@ -550,6 +562,64 @@ prompt = "Прочитать план"
 [node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Plan"]
 shape = SubResource("PlanReach")
 
+[node name="Recorder" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, 6.75, 1.24, -4.95)
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_studio_remarks.json"
+key = "tape_out"
+prompt = "Достать кассету"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Recorder"]
+shape = SubResource("RecorderReach")
+disabled = true
+
+[node name="Out" type="AudioStreamPlayer3D" parent="Screen/World/Objects/Recorder"]
+stream = ExtResource("tape_out")
+volume_db = -4.0
+unit_size = 2.0
+
+[node name="EditorSlot" type="Node3D" parent="Screen/World/Objects"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.6, 0.81, -1.13)
+
+[node name="In" type="AudioStreamPlayer3D" parent="Screen/World/Objects/EditorSlot"]
+stream = ExtResource("tape_in")
+volume_db = -4.0
+unit_size = 2.0
+
+[node name="Ledger" parent="Screen/World/Objects" instance=ExtResource("ledger")]
+transform = Transform3D(0.1736, 0, -0.9848, 0, 1, 0, 0.9848, 0, 0.1736, 5.5, 0.742, -1.17)
+
+[node name="TakeTape" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.74, 1.18, -0.98)
+monitoring = false
+script = ExtResource("interactable")
+prompt = "Взять готовую кассету"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/TakeTape"]
+shape = SubResource("ReadyTapeReach")
+disabled = true
+
+[node name="CourierBox" parent="Screen/World/Objects" instance=ExtResource("courier_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.95, 1.24, 0.26)
+
+[node name="ExitWait" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.93, 1.05, 1.2)
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_studio_remarks.json"
+key = "exit"
+prompt = "Выйти на улицу"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/ExitWait"]
+shape = SubResource("ExitReach")
+disabled = true
+
+[node name="Thoughts" type="Area3D" parent="Screen/World/Objects"]
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_studio_remarks.json"
+
 [node name="Exit" type="Area3D" parent="Screen/World/Objects" node_paths=PackedStringArray("ui")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.93, 1.05, 1.2)
 monitoring = false
@@ -603,7 +673,7 @@ script = ExtResource("interactable")
 prompt = "Пересмотреть выпуск"
 
 [node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Tape"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
 shape = SubResource("TapeReach")
 
 [node name="Screen" type="MeshInstance3D" parent="Screen/World/Objects/Tape"]
@@ -690,6 +760,14 @@ groups = {
 }
 lights = [NodePath("../Screen/World/Location/Lights/SoftDirection"), NodePath("../Screen/World/Location/Lights/StudioTubeLight"), NodePath("../Screen/World/Location/Lights/StudioTubeLight2"), NodePath("../Screen/World/Location/Lights/CorridorTubeLight"), NodePath("../Screen/World/Location/Lights/CorridorTubeLight2"), NodePath("../Screen/World/Location/Lights/CorridorTubeLight3")]
 
+[node name="LedgerView" parent="." instance=ExtResource("ledger_view")]
+
+[node name="TapeErrand" type="Node" parent="." node_paths=PackedStringArray("player", "ledger", "objects")]
+script = ExtResource("tape_errand")
+player = NodePath("../Screen/World/Location/Player")
+ledger = NodePath("../LedgerView")
+objects = NodePath("../Screen/World/Objects")
+
 [node name="PauseMenu" parent="." instance=ExtResource("pause_menu")]
 
 [connection signal="music_requested" from="Screen/World/Intro" to="Music" method="play_show"]
@@ -727,6 +805,23 @@ lights = [NodePath("../Screen/World/Location/Lights/SoftDirection"), NodePath(".
 [connection signal="paper_requested" from="Screen/World/Objects/RepairLog" to="InteractionUI" method="open_paper"]
 [connection signal="interacted" from="Screen/World/Objects/Exit" to="Screen/World/Location/Player" method="set_can_move" binds= [false]]
 [connection signal="interacted" from="Screen/World/Objects/ToOffice" to="Screen/World/Location/Player" method="set_can_move" binds= [false]]
+[connection signal="remark_requested" from="Screen/World/Objects/Recorder" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/CourierBox" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/ExitWait" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Thoughts" to="InteractionUI" method="show_remark"]
+[connection signal="remark_requested" from="Screen/World/Objects/Recorder" to="TapeErrand" method="_on_recorder_used"]
+[connection signal="remark_requested" from="Screen/World/Objects/Editor" to="TapeErrand" method="_on_editor_used"]
+[connection signal="interacted" from="Screen/World/Objects/Ledger" to="TapeErrand" method="_on_ledger_used"]
+[connection signal="interacted" from="Screen/World/Objects/TakeTape" to="TapeErrand" method="_on_ready_tape_taken"]
+[connection signal="remark_requested" from="Screen/World/Objects/CourierBox" to="TapeErrand" method="_on_courier_box_used"]
+[connection signal="signed" from="LedgerView" to="TapeErrand" method="_on_ledger_signed"]
+[connection signal="opened" from="LedgerView" to="Screen/World/Location/Player" method="set_can_move" binds= [false]]
+[connection signal="opened" from="LedgerView" to="InteractionUI" method="hide"]
+[connection signal="opened" from="LedgerView" to="Screen" method="set_process_input" binds= [false]]
+[connection signal="closed" from="LedgerView" to="Screen" method="set_process_input" binds= [true]]
+[connection signal="closed" from="LedgerView" to="Screen/World/Location/Player" method="set_can_move" binds= [true]]
+[connection signal="closed" from="LedgerView" to="InteractionUI" method="show"]
+[connection signal="closed" from="LedgerView" to="TapeErrand" method="_on_ledger_closed"]
 [connection signal="skip_requested" from="PauseMenu" to="." method="_on_pause_menu_skip_requested"]
 [connection signal="reading_started" from="InteractionUI" to="Screen/World/Location/Player" method="set_can_move" binds= [false]]
 [connection signal="reading_finished" from="InteractionUI" to="Screen/World/Location/Player" method="set_can_move" binds= [true]]

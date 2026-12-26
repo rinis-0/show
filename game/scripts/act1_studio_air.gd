@@ -7,6 +7,7 @@ extends Node
 const CAN_WALK := "can_walk"
 ## The table in the cafe, and the name it is booked for: "anton" or "show".
 const TABLE := "table"
+const SHOW_OVER := "show_847"
 
 @onready var _player: Player = $Screen/World/Location/Player
 @onready var _ui: InteractionUI = $InteractionUI
@@ -29,6 +30,7 @@ func _ready() -> void:
 	# The way to the other places is only for those who make the game.
 	$Screen/World/Objects/ToOffice/Reach.disabled = not OS.is_debug_build()
 	_phone.waiting = not Story.known.has(TABLE)
+	($TapeErrand as TapeErrand).begin()
 	# After the shapes of the walls are counted.
 	WarmUp.draw.call_deferred($Screen/World)
 	if Passage.entrance != "":
@@ -41,6 +43,7 @@ func _ready() -> void:
 
 
 func _begin_after_show(place: Marker3D) -> void:
+	Story.known[SHOW_OVER] = true
 	_broadcast_ui.show_on_air(false)
 	_broadcast_ui.show_hint("")
 	_broadcast_ui.fade(false, 0.7)
@@ -74,6 +77,7 @@ func _on_visit_finished(looking_at: Vector3) -> void:
 	_player.can_move = true
 	_music.come_forward()
 	_player.look_through_own_eyes()
+	Story.known[SHOW_OVER] = true
 	Story.arrive(scene_file_path, "Desk")
 	_ui.idle_hint = "Встать из-за стола"
 	_ui.show()

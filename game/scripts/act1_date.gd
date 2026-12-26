@@ -34,6 +34,7 @@ func _ready() -> void:
 	_broadcast_ui.show_hint("")
 	_broadcast_ui.fade(false, 0.7)
 	_objects.get_node("Napkin/Reach").disabled = true
+	Story.known["went_out"] = true
 	if Passage.entrance == AFTER:
 		_date.skip()
 		_end_date()
@@ -78,6 +79,7 @@ func _on_date_finished(looking_at: Vector3) -> void:
 ## What people and things say changes after the date.
 func _end_date() -> void:
 	_date_is_over = true
+	Story.known["date_over"] = true
 	_menu.can_skip = false
 	(_objects.get_node("Counter") as Remark).key = "counter_after"
 	(_objects.get_node("Tv") as Remark).key = "tv_after" if _date.tv_is_on() else "tv_off"

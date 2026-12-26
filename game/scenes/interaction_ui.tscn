@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/voice.wav" id="voice"]
 [ext_resource type="AudioStream" path="res://assets/sounds/door_open.wav" id="door_open"]
 [ext_resource type="AudioStream" path="res://assets/sounds/door_close.wav" id="door_close"]
+[ext_resource type="PackedScene" path="res://scenes/errand_slip.tscn" id="errand_slip"]
 
 [sub_resource type="StyleBoxFlat" id="Stamp"]
 content_margin_left = 12.0
@@ -119,8 +120,27 @@ grow_vertical = 0
 theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
 theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("TextBack")
-text = "[W] [A] [S] [D] ходить      Мышь: осмотреться      [E] взять, прочитать, поговорить      [Esc] меню"
+text = "[W] [A] [S] [D] ходить      Мышь: осмотреться      [E] взять, прочитать, поговорить      [Tab] дела      [Esc] меню"
 horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Hud"]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -40.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("TextBack")
+horizontal_alignment = 1
+
+[node name="ErrandSlip" parent="Hud" instance=ExtResource("errand_slip")]
+layout_mode = 3
 
 [node name="RemarkTimer" type="Timer" parent="."]
 one_shot = true

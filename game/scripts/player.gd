@@ -43,6 +43,8 @@ var _sway := 0.0
 ## How many times a foot has come down.
 var _steps_made := 0
 
+## What the player carries.
+@onready var hand: InHand = $Head/Camera/InHand
 @onready var _head: Node3D = $Head
 @onready var _steps: AudioStreamPlayer = $Steps
 @onready var _reach: RayCast3D = $Head/Reach
