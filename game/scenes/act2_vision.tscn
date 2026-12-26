@@ -1,0 +1,144 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/void_stage.gd" id="void_stage_gd"]
+[ext_resource type="Shader" path="res://assets/shaders/retro_screen.gdshader" id="retro_screen_gdshader"]
+[ext_resource type="Script" path="res://scripts/retro_viewport.gd" id="retro_viewport_gd"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player_tscn"]
+[ext_resource type="Texture2D" path="res://assets/textures/planks.png" id="planks_png"]
+[ext_resource type="PackedScene" path="res://scenes/curtain_set.tscn" id="curtain_set_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/operator.tscn" id="operator_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/palych.tscn" id="palych_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/reporter.tscn" id="reporter_tscn"]
+[ext_resource type="Texture2D" path="res://assets/textures/grime.png" id="grime_png"]
+[ext_resource type="AudioStream" path="res://assets/music/show/quiz.ogg" id="quiz_ogg"]
+[ext_resource type="PackedScene" path="res://scenes/interaction_ui.tscn" id="interaction_ui_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause_menu_tscn"]
+
+[sub_resource type="ShaderMaterial" id="ScreenMaterial"]
+shader = ExtResource("retro_screen_gdshader")
+
+[sub_resource type="Environment" id="Void"]
+background_mode = 1
+background_color = Color(0.012, 0.014, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.48, 0.7, 1)
+ambient_light_energy = 0.35
+fog_enabled = true
+fog_light_color = Color(0.02, 0.025, 0.06, 1)
+fog_density = 0.07
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(40, 0.1, 40)
+
+[sub_resource type="StandardMaterial3D" id="FloorPaint"]
+albedo_color = Color(0.34, 0.32, 0.34, 1)
+albedo_texture = ExtResource("planks_png")
+uv1_scale = Vector3(16, 16, 1)
+roughness = 0.75
+
+[sub_resource type="PlaneMesh" id="FloorMesh"]
+material = SubResource("FloorPaint")
+size = Vector2(40, 40)
+
+[sub_resource type="StandardMaterial3D" id="BallPaint"]
+albedo_color = Color(0.8, 0.6, 0.48, 1)
+roughness = 0.62
+albedo_texture = ExtResource("grime_png")
+
+[sub_resource type="SphereMesh" id="BallMesh"]
+material = SubResource("BallPaint")
+radius = 1.15
+height = 2.3
+radial_segments = 28
+rings = 14
+
+[node name="Act2Vision" type="Node" node_paths=PackedStringArray("people", "ball")]
+script = ExtResource("void_stage_gd")
+file = "res://dialogue/vision.json"
+room = "vision"
+people = [NodePath("Screen/World/Crowd/Vitya"), NodePath("Screen/World/Crowd/Lera"), NodePath("Screen/World/Crowd/Palych")]
+ball = NodePath("Screen/World/Ball")
+
+[node name="Screen" type="SubViewportContainer" parent="."]
+texture_filter = 2
+material = SubResource("ScreenMaterial")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+stretch = true
+script = ExtResource("retro_viewport_gd")
+
+[node name="World" type="SubViewport" parent="Screen"]
+handle_input_locally = false
+audio_listener_enable_3d = true
+positional_shadow_atlas_size = 2048
+render_target_update_mode = 4
+
+[node name="Air" type="WorldEnvironment" parent="Screen/World"]
+environment = SubResource("Void")
+
+[node name="Player" parent="Screen/World" instance=ExtResource("player_tscn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 6.2)
+
+[node name="Objects" type="Node3D" parent="Screen/World"]
+
+[node name="Floor" type="StaticBody3D" parent="Screen/World"]
+
+[node name="Shape" type="CollisionShape3D" parent="Screen/World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.05, 0)
+shape = SubResource("FloorShape")
+
+[node name="Look" type="MeshInstance3D" parent="Screen/World/Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Set" parent="Screen/World" instance=ExtResource("curtain_set_tscn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -2.2)
+
+[node name="Key" type="SpotLight3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 0.34202, 0.93969, 0, -0.93969, 0.34202, 0, 5.6, -1.2)
+light_color = Color(1, 0.84, 0.62, 1)
+light_energy = 7.0
+shadow_enabled = true
+spot_range = 11.0
+spot_angle = 38.0
+
+[node name="Light11" type="OmniLight3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.6, 2, 0.6)
+light_color = Color(1, 0.5, 0.3, 1)
+light_energy = 1.2
+light_cull_mask = 1
+omni_range = 5
+
+[node name="Light12" type="OmniLight3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.8, 2.2, 2.6)
+light_color = Color(0.5, 0.6, 1, 1)
+light_energy = 1
+light_cull_mask = 1
+omni_range = 6
+
+[node name="Crowd" type="Node3D" parent="Screen/World"]
+
+[node name="Vitya" parent="Screen/World/Crowd" instance=ExtResource("operator_tscn")]
+transform = Transform3D(0.95106, 0, 0.30902, 0, 1, 0, -0.30902, 0, 0.95106, -1.35, 0, 0.45)
+
+[node name="Palych" parent="Screen/World/Crowd" instance=ExtResource("palych_tscn")]
+transform = Transform3D(0.96126, 0, -0.27564, 0, 1, 0, 0.27564, 0, 0.96126, 1.3, 0, 0.35)
+
+[node name="Lera" parent="Screen/World/Crowd" instance=ExtResource("reporter_tscn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.05, 1.45, -0.15)
+
+[node name="Ball" type="MeshInstance3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.15, 0)
+mesh = SubResource("BallMesh")
+
+[node name="Tune" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("quiz_ogg")
+volume_db = -14.0
+autoplay = true
+bus = &"Music"
+
+[node name="InteractionUI" parent="." instance=ExtResource("interaction_ui_tscn")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("pause_menu_tscn")]
+
+[connection signal="target_changed" from="Screen/World/Player" to="InteractionUI" method="show_prompt"]

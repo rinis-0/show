@@ -1,0 +1,244 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/day_place.gd" id="day_place_gd"]
+[ext_resource type="PackedScene" path="res://scenes/hospital_walk.tscn" id="hospital_walk_tscn"]
+[ext_resource type="Script" path="res://scripts/person_place.gd" id="person_place_gd"]
+[ext_resource type="PackedScene" path="res://scenes/doctor.tscn" id="doctor_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/nina.tscn" id="nina_tscn"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable_gd"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="paper_png"]
+[ext_resource type="Script" path="res://scripts/conversation.gd" id="conversation_gd"]
+[ext_resource type="Script" path="res://scripts/talk.gd" id="talk_gd"]
+[ext_resource type="PackedScene" path="res://scenes/broadcast_ui.tscn" id="broadcast_ui_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/talk_ui.tscn" id="talk_ui_tscn"]
+[ext_resource type="Script" path="res://scripts/day_rules.gd" id="day_rules_gd"]
+
+[sub_resource type="BoxShape3D" id="DoctorReach"]
+size = Vector3(0.6, 1.8, 0.6)
+
+[sub_resource type="BoxShape3D" id="NinaReach"]
+size = Vector3(0.6, 1.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="ExitReach"]
+size = Vector3(1.6, 2.1, 0.16)
+
+[sub_resource type="BoxShape3D" id="WaterReach"]
+size = Vector3(0.16, 0.2, 0.16)
+
+[sub_resource type="BoxShape3D" id="ActReach"]
+size = Vector3(0.26, 0.09, 0.32)
+
+[sub_resource type="StandardMaterial3D" id="ActPaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.2, 0.194, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="ActPage"]
+material = SubResource("ActPaper")
+size = Vector3(0.2, 0.002, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="SlingCloth"]
+albedo_color = Color(0.66, 0.64, 0.58, 1)
+roughness = 0.95
+cull_mode = 2
+
+[sub_resource type="CapsuleMesh" id="ClothMesh"]
+material = SubResource("SlingCloth")
+radius = 0.058
+height = 0.32432
+radial_segments = 12
+rings = 3
+
+[sub_resource type="BoxMesh" id="StrapFrontMesh"]
+material = SubResource("SlingCloth")
+size = Vector3(0.035, 0.4134, 0.01)
+
+[sub_resource type="BoxMesh" id="StrapBackMesh"]
+material = SubResource("SlingCloth")
+size = Vector3(0.035, 0.40125, 0.01)
+
+[node name="Act2Hospital" instance=ExtResource("hospital_walk_tscn")]
+script = ExtResource("day_place_gd")
+people_air = Color(0.6, 0.62, 0.62, 1)
+people_air_energy = 0.6
+time = Vector2i(16, 10)
+
+[node name="People" type="Node3D" parent="Screen/World"]
+
+[node name="PeopleLights" type="Node3D" parent="Screen/World"]
+
+[node name="Conversations" type="Node3D" parent="Screen/World"]
+
+[node name="Doctor" type="Marker3D" parent="Screen/World/People"]
+transform = Transform3D(-0.96126, 0, -0.27564, 0, 1, 0, 0.27564, 0, -0.96126, 1.95, 0, 15.75)
+script = ExtResource("person_place_gd")
+
+[node name="Person" parent="Screen/World/People/Doctor" instance=ExtResource("doctor_tscn")]
+
+[node name="Nina" type="Marker3D" parent="Screen/World/People"]
+transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, 6.22, 0, 13.95)
+script = ExtResource("person_place_gd")
+
+[node name="Seat" type="Marker3D" parent="Screen/World/People/Nina"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.034871, 0.6, -0.45264)
+
+[node name="Left" type="Marker3D" parent="Screen/World/People/Nina"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.21189, 0.62, -0.1575)
+
+[node name="Right" type="Marker3D" parent="Screen/World/People/Nina"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.063224, 0.86, -0.20125)
+
+[node name="Person" parent="Screen/World/People/Nina" instance=ExtResource("nina_tscn")]
+
+[node name="Doctor" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.95, 1, 15.75)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Поговорить с врачом"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Doctor"]
+shape = SubResource("DoctorReach")
+
+[node name="Nina" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.28, 0.95, 13.6)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Подойти к Нине"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Nina"]
+shape = SubResource("NinaReach")
+
+[node name="Exit" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.25, 1.05, 23.94)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Выйти"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Exit"]
+shape = SubResource("ExitReach")
+
+[node name="Water" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.66, 0.82, 13.98)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Налить воды"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Water"]
+shape = SubResource("WaterReach")
+
+[node name="Act" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, 0.34202, 6.94, 0.745, 14.24)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать акт"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Act"]
+shape = SubResource("ActReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Act"]
+cast_shadow = 0
+mesh = SubResource("ActPage")
+
+[node name="Doctor" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud")]
+script = ExtResource("conversation_gd")
+person = NodePath("../../People/Doctor/Person")
+who = "Врач"
+talk = NodePath("Talk")
+player = NodePath("../../Player")
+hud = NodePath("../../../../InteractionUI")
+near = 36
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversations/Doctor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.35, 0, 14.35)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversations/Doctor"]
+near = 0.05
+far = 60.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversations/Doctor" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_hospital_talks.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
+[node name="Nina" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud", "stands_up_at")]
+script = ExtResource("conversation_gd")
+person = NodePath("../../People/Nina/Person")
+who = "Нина"
+talk = NodePath("Talk")
+player = NodePath("../../Player")
+hud = NodePath("../../../../InteractionUI")
+near = 34
+stands_up_at = NodePath("Up")
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversations/Nina"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.75, -0.3, 15.35)
+
+[node name="Up" type="Marker3D" parent="Screen/World/Conversations/Nina"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.2, 0, 15.1)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversations/Nina"]
+near = 0.05
+far = 60.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversations/Nina" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_hospital_talks.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
+[node name="Sling" type="Node3D" parent="Screen/World"]
+
+[node name="Cloth" type="MeshInstance3D" parent="Screen/World/Sling"]
+transform = Transform3D(0.82623, 0.56324, -0.010576, 0, -0.018775, -0.99982, -0.56334, 0.82608, -0.015512, 6.135, 0.8525, 13.61)
+mesh = SubResource("ClothMesh")
+
+[node name="StrapFront" type="MeshInstance3D" parent="Screen/World/Sling"]
+transform = Transform3D(-0.65079, 0.33865, 0.67955, 0, 0.89502, -0.44603, -0.75926, -0.29028, -0.58247, 6.26, 1.085, 13.62)
+mesh = SubResource("StrapFrontMesh")
+
+[node name="StrapBack" type="MeshInstance3D" parent="Screen/World/Sling"]
+transform = Transform3D(-0.25766, 0.37383, 0.89099, 0, 0.92212, -0.3869, -0.96623, -0.099689, -0.2376, 6.125, 1.085, 13.48)
+mesh = SubResource("StrapBackMesh")
+
+[node name="Ward" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.1, 2.3, 14.4)
+light_color = Color(0.92, 0.96, 1, 1)
+light_energy = 1
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 3.4
+
+[node name="WardDay" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.9, 1.7, 13.1)
+light_color = Color(0.9, 0.94, 1, 1)
+light_energy = 0.7
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 2.4
+
+[node name="Corridor" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.4, 2.4, 15.4)
+light_color = Color(0.9, 1, 0.95, 1)
+light_energy = 1
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 3.4
+
+[node name="BroadcastUI" parent="." instance=ExtResource("broadcast_ui_tscn")]
+
+[node name="TalkUI" parent="." instance=ExtResource("talk_ui_tscn")]
+
+[node name="Rules" type="Node" parent="." node_paths=PackedStringArray("objects", "conversations", "player", "hud", "ui", "people")]
+script = ExtResource("day_rules_gd")
+file = "res://dialogue/act2_hospital.json"
+objects = NodePath("../Screen/World/Objects")
+conversations = NodePath("../Screen/World/Conversations")
+player = NodePath("../Screen/World/Player")
+hud = NodePath("../InteractionUI")
+ui = NodePath("../BroadcastUI")
+people = NodePath("../Screen/World/People")
+
+

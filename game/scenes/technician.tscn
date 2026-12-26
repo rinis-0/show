@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tape_editor.gd" id="tape_editor"]
+[ext_resource type="Script" path="res://scripts/limb.gd" id="limb"]
+[ext_resource type="PackedScene" path="res://assets/crew/technician.glb" id="body"]
+[ext_resource type="Texture2D" path="res://assets/people/technician_face.png" id="tex_face"]
+[ext_resource type="Texture2D" path="res://assets/people/technician_face_open.png" id="tex_open"]
+[ext_resource type="Texture2D" path="res://assets/people/technician_face_wide.png" id="tex_wide"]
+[ext_resource type="Texture2D" path="res://assets/people/technician_wear_upper.png" id="tex_upper"]
+[ext_resource type="Texture2D" path="res://assets/people/technician_wear_trousers.png" id="tex_trousers"]
+[ext_resource type="Texture2D" path="res://assets/people/technician_wear_collar.png" id="tex_collar"]
+[ext_resource type="Texture2D" path="res://assets/people/technician_wear_hand.png" id="tex_hand"]
+[ext_resource type="Texture2D" path="res://assets/people/technician_wear_shoe.png" id="tex_shoe"]
+[ext_resource type="Texture2D" path="res://assets/people/technician_hair.png" id="tex_hair"]
+
+[node name="Technician" type="Node3D"]
+script = ExtResource("tape_editor")
+movements = "res://assets/motion/men.json"
+gestures = 0.5
+torso = 0.612
+standing_height = 1.532
+walk_speed = 0.95
+stance = 0.1
+head_material = "face"
+mouth_open = ExtResource("tex_open")
+mouth_wide = ExtResource("tex_wide")
+textures = {
+"face": ExtResource("tex_face"),
+"hair": ExtResource("tex_hair"),
+"wear_upper": ExtResource("tex_upper"),
+"wear_trousers": ExtResource("tex_trousers"),
+"wear_collar": ExtResource("tex_collar"),
+"wear_hand": ExtResource("tex_hand"),
+"wear_shoe": ExtResource("tex_shoe")
+}
+
+[node name="Model" parent="." instance=ExtResource("body")]
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.02)
+
+[node name="ArmLeft" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.192, -0.105, 0)
+script = ExtResource("limb")
+upper_length = 0.3
+lower_length = 0.265
+
+[node name="End" type="Node3D" parent="ArmLeft"]
+
+[node name="ArmRight" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.192, -0.105, 0)
+script = ExtResource("limb")
+upper_length = 0.3
+lower_length = 0.265
+
+[node name="End" type="Node3D" parent="ArmRight"]
+
+[node name="LegLeft" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.092, -0.612, 0)
+script = ExtResource("limb")
+upper_length = 0.42
+lower_length = 0.42
+
+[node name="End" type="Node3D" parent="LegLeft"]
+
+[node name="LegRight" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.092, -0.612, 0)
+script = ExtResource("limb")
+upper_length = 0.42
+lower_length = 0.42
+
+[node name="End" type="Node3D" parent="LegRight"]

@@ -283,6 +283,51 @@ put('for_rent', notice('СДАЕТСЯ', ('помещение', 'с истори
 put('note_tape', note(('Отдать до 7!', 'до 7 ВЕЧЕРА', '(вечера)'), size=4.6)); put('note_makeup', note(('Пудра', 'кончилась.', 'Не ищите'), (214, 180, 170))); put('note_roof', note(('Течет.', 'Ведро', 'не убирать'), (190, 206, 190)))
 
 
+def front_page(head, title, seed):
+    """A page of the town newspaper: more advertisements than news."""
+    q = np.random.default_rng(seed); d = Pen(60, 84, (206, 198, 176)); d.center(30, 2, head, d.font('Georgia Bold', 5.6), INK); d.line((3, 10, 57, 10), INK, .5); d.center(30, 11.4, title, d.font('Arial Bold', 4), INK); d.box((4, 19, 30, 38), (140, 134, 120)); d.poly(((4, 38), (12, 28), (19, 34), (25, 25), (30, 32), (30, 38)), (96, 92, 82))
+    for x0, y0, n in ((33, 19, 10), (4, 41, 9), (33, 41, 9)): [d.line((x0, y0 + i * 2.1, x0 + 23 - q.uniform(0, 7) * (i % 4 == 3), y0 + i * 2.1), (112, 106, 96), .55) for i in range(n)]
+    for i in range(4): x0, y0 = 4 + i % 2 * 27, 62 + i // 2 * 10.5; d.box((x0, y0, x0 + 25, y0 + 9), None, INK, .35); d.center(x0 + 12.5, y0 + 1.6, ('КУПЛЮ', 'ПРОДАМ', 'ГАРАЖ', 'ОТДАМ')[(i + seed) % 4], d.font('Arial Bold', 3.4), INK); d.line((x0 + 4, y0 + 6.6, x0 + 21, y0 + 6.6), (112, 106, 96), .5)
+    return aged(d, .3, (156, 124, 76), blur=.3)
+
+
+def volumes(n=11):
+    """Newspapers of a year sewn together, a quarter in every volume."""
+    d = Pen(n * 9, 44, (30, 24, 22), 4)
+    for i in range(n): c = np.array(((92, 60, 46), (70, 76, 66), (62, 66, 92), (110, 88, 58))[rng.integers(4)]) * rng.uniform(.88, 1.1); d.box((i * 9 + .3, rng.uniform(.5, 2.2), i * 9 + 8.7, 44), c, c * .6, .3, .5); d.box((i * 9 + 1.6, 10, i * 9 + 7.4, 24), (214, 204, 178)); d.center(i * 9 + 4.5, 11.6, ('I', 'II', 'III', 'IV')[i % 4], d.font('Georgia Bold', 4.2), INK); d.center(i * 9 + 4.5, 18, 'кв.', d.font('Georgia', 3.2), INK); d.line((i * 9 + 1, 36, i * 9 + 8, 36), c * .6, .5)
+    return aged(d, .14, blur=.3)
+
+
+def crossed_note():
+    """Half of the note about the bus stop did not go into print."""
+    d = Pen(42, 60, (224, 218, 204)); f = d.font('Courier New Bold', 2.9); d.text(4, 4, 'Закрыта остановка', d.font('Courier New Bold', 3.6), INK); red = (170, 44, 40)
+    for i, line in enumerate(('С понедельника закрыта', 'остановка «Поликлиника».', 'До ближайшей 1,5 км.', 'Жители писали в адми-', 'нистрацию четыре раза.', 'Ответ: вопрос решается.', 'Кем решается, не указано.', 'Приносим извинения.')): d.text(4, 13 + i * 4.6, line, f, INK); 2 < i < 7 and d.line((3.4, 14.8 + i * 4.6, 38.5, 14.4 + i * 4.6), red, .7)
+    d.text(23, 52, 'в номер', d.font('Comic Sans MS', 4), red); return aged(d, .08, blur=.25)
+
+
+place('newspaper'); common(); [put(f'volumes{i}', volumes()) for i in range(3)]; [put(f'page{i}', front_page('ГОРОДСКОЙ ЛИСТОК', t, i)) for i, t in enumerate(('Скамейки установят', 'Продается все', 'Мост еще стоит'))]; put('crossed', crossed_note()); put('door_archive', plate('АРХИВ', 60, 'руками не листать')); put('door_paper', plate('ГОРОДСКОЙ ЛИСТОК', 96, 'объявления до 16')); put('still_life', still_life()); put('net_map', org_chart()); put('binders0', binders(names=('ЗАКАЗЫ', 'РЕКЛАМА', 'ГАРАЖИ', 'СЧЕТА', 'ПИСЬМА', 'РАЗНОЕ', 'СНЯТО'))); put('box0', box_label('СНЯТО')); put('sheet_screen', sheet_screen())
+put('notice_price', notice('ОБЪЯВЛЕНИЯ', ('Продажа: 40 за строку.', 'Покупка: 40 за строку.', 'Новости: бесплатно,', 'если останется место.'), 64, 44)); put('note_nina', note(('скрепки!!', 'остановка', 'позвонить А.'))); put('note_editor', note(('Гараж', 'оплачен.', 'Остановка нет'), (214, 180, 170), 4.4))
+
+
+
+def books(n=22):
+    """Old books, most of them read once."""
+    d = Pen(n * 4, 30, (24, 18, 16), 4); u = 0
+    while u < n * 4 - 2: w = rng.uniform(2.4, 4.8); c = np.array(((92, 46, 38), (60, 66, 52), (52, 54, 78), (116, 92, 58), (70, 56, 46))[rng.integers(5)]) * rng.uniform(.8, 1.15); d.box((u + .15, rng.uniform(.5, 5), u + w - .15, 30), c, c * .55, .3, .5); [d.line((u + .6, v, u + w - .6, v), (186, 156, 96), .35) for v in (9, 11, 24)]; u += w
+    return aged(d, .16, blur=.3)
+
+
+def handwriting(lines, seed):
+    """A sheet of the old man: a fountain pen, the lines go down to the right."""
+    q = np.random.default_rng(seed); d = Pen(42, 60, (218, 208, 180)); f = d.font('Bradley Hand Bold', 4.0); [d.text(4, 5 + i * 5.2 + q.uniform(-.4, .4), line, f, (36, 40, 86)) for i, line in enumerate(lines)]; return aged(d, .3, (150, 112, 70), blur=.2)
+
+
+place('lawyer'); common(); [put(f'binders{i}', binders(colors=((66, 78, 66), (66, 78, 66), (118, 86, 54), (74, 70, 78)), names=('ИСКИ', 'ОТКАЗЫ', 'СРОКИ', 'АРЕНДА', 'ТРУД', 'ОТВЕТЫ', 'РАЗНОЕ', 'ЖДЕМ'))) for i in range(3)]; put('door_lawyer', plate('ЮРИСТ', 50, 'по записи')); put('diploma', form('ДИПЛОМ', 5, True, 5)); put('landscape', landscape()); put('box0', box_label('ЗАКРЫТО')); put('box1', box_label('ЖДЕМ'))
+put('notice_price', notice('КОНСУЛЬТАЦИЯ', ('Вопрос: бесплатно.', 'Ответ: по тарифу.', 'Надежда не входит', 'в стоимость услуг.'), 64, 44)); put('note_lawyer', note(('Срок ответа', '10 дней', '(рабочих!)')))
+place('study'); common(); [put(f'books{i}', books()) for i in range(3)]; put('landscape', landscape()); put('still_life', still_life()); put('thanks', notice('БЛАГОДАРНОСТЬ', ('Городская библиотека', 'И. С. Орлову', 'за читальный зал'), 60, 42, (226, 216, 186))); put('page0', front_page('ГОРОДСКОЙ ЛИСТОК', 'Фонтан открыт', 7))
+put('hand0', handwriting(('В третий раз.', 'Ленточка новая.', '', 'Если пригодится,', 'не обязательно', 'целиком.'), 1)); put('hand1', handwriting(('В среду', 'была среда.', 'В следующую', 'среду не будет', 'среды.'), 2)); put('hand2', handwriting(('Две правды', 'и одна ложь.', '', 'Коллектив', 'единое целое'), 3))
+
+
 def pack(prints, size):
     """Rows of pictures, the tall ones first. Every picture has a border of its own edge color, so nothing leaks in from the neighbour."""
     out = np.zeros((size, size, 3), 'uint8'); where = {}; u = v = row = 0; pad = 4

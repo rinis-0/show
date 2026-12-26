@@ -70,6 +70,15 @@ func _ready() -> void:
 		push_error("Bad or missing broadcast: " + script_file)
 
 
+## The answers of the last show, to put them away for a recording that is seen much later.
+static func answers() -> Array:
+	return _answers.duplicate()
+
+
+static func put_answers(answers_: Array) -> void:
+	_answers.assign(answers_)
+
+
 func play() -> void:
 	_answers.clear()
 	on_air.show_desk()

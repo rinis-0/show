@@ -1,0 +1,335 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dream_place.gd" id="dream_place_gd"]
+[ext_resource type="PackedScene" path="res://scenes/cable_walk.tscn" id="cable_walk_tscn"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="paper_png"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable_gd"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="pt_serif_ttf"]
+[ext_resource type="Shader" path="res://assets/shaders/tv_card.gdshader" id="tv_card_gdshader"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_sans_bold.ttf" id="pt_sans_bold_ttf"]
+[ext_resource type="Script" path="res://scripts/dream_room.gd" id="dream_room_gd"]
+
+[sub_resource type="StandardMaterial3D" id="Mnew_price"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+roughness = 0.9
+albedo_texture = ExtResource("paper_png")
+
+[sub_resource type="BoxShape3D" id="new_priceDreamReach"]
+size = Vector3(0.26, 0.12, 0.347)
+
+[sub_resource type="BoxMesh" id="new_priceBox0"]
+material = SubResource("Mnew_price")
+size = Vector3(0.21, 0.004, 0.297)
+
+[sub_resource type="StandardMaterial3D" id="Mschedule"]
+albedo_color = Color(0.82, 0.88, 1, 1)
+roughness = 0.9
+albedo_texture = ExtResource("paper_png")
+
+[sub_resource type="BoxShape3D" id="scheduleDreamReach"]
+size = Vector3(0.26, 0.12, 0.347)
+
+[sub_resource type="BoxMesh" id="scheduleBox0"]
+material = SubResource("Mschedule")
+size = Vector3(0.21, 0.004, 0.297)
+
+[sub_resource type="StandardMaterial3D" id="MEnamel"]
+albedo_color = Color(0.82, 0.84, 0.8, 1)
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="MDark"]
+albedo_color = Color(0.09, 0.085, 0.08, 1)
+roughness = 0.45
+
+[sub_resource type="BoxShape3D" id="kettleDreamReach"]
+size = Vector3(0.25, 0.25, 0.25)
+
+[sub_resource type="CylinderMesh" id="kettleCyl0"]
+material = SubResource("MEnamel")
+top_radius = 0.06
+bottom_radius = 0.085
+height = 0.14
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderMesh" id="kettleCyl1"]
+material = SubResource("MEnamel")
+top_radius = 0.02
+bottom_radius = 0.055
+height = 0.03
+radial_segments = 20
+rings = 1
+
+[sub_resource type="BoxMesh" id="kettleBox2"]
+material = SubResource("MDark")
+size = Vector3(0.14, 0.014, 0.016)
+
+[sub_resource type="BoxMesh" id="kettleBox3"]
+material = SubResource("MEnamel")
+size = Vector3(0.07, 0.02, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="MCase"]
+albedo_color = Color(0.05, 0.05, 0.055, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="MLabel"]
+albedo_color = Color(0.93, 0.9, 0.82, 1)
+roughness = 0.9
+
+[sub_resource type="BoxShape3D" id="blank_tapeDreamReach"]
+size = Vector3(0.24, 0.12, 0.16)
+
+[sub_resource type="BoxMesh" id="blank_tapeBox0"]
+material = SubResource("MCase")
+size = Vector3(0.188, 0.026, 0.104)
+
+[sub_resource type="BoxMesh" id="blank_tapeBox1"]
+material = SubResource("MLabel")
+size = Vector3(0.15, 0.002, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="Mmap"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+roughness = 0.9
+albedo_texture = ExtResource("paper_png")
+
+[sub_resource type="BoxShape3D" id="mapDreamReach"]
+size = Vector3(0.35, 0.12, 0.27)
+
+[sub_resource type="BoxMesh" id="mapBox0"]
+material = SubResource("Mmap")
+size = Vector3(0.3, 0.004, 0.22)
+
+[sub_resource type="ShaderMaterial" id="CardTube"]
+shader = ExtResource("tv_card_gdshader")
+
+[sub_resource type="LabelSettings" id="CardText"]
+font = ExtResource("pt_sans_bold_ttf")
+font_size = 46
+font_color = Color(0.95, 0.92, 0.66, 1)
+shadow_size = 1
+shadow_color = Color(0, 0, 0.05, 1)
+shadow_offset = Vector2(2, 2)
+
+[sub_resource type="BoxShape3D" id="DreamDoorReach"]
+size = Vector3(0.2, 2.1, 0.92)
+
+[sub_resource type="BoxShape3D" id="WakeUpReach"]
+size = Vector3(0.6, 0.9, 0.6)
+
+[node name="Dream2Cable" instance=ExtResource("cable_walk_tscn")]
+script = ExtResource("dream_place_gd")
+time = Vector2i(3, 40)
+light = {
+"tubes": 0.55,
+"rooms": 0.7,
+"screens": 1.0,
+"night": 1.0
+}
+
+[node name="DreamThings" type="Node3D" parent="Screen/World"]
+
+[node name="DreamWays" type="Node3D" parent="Screen/World"]
+
+[node name="new_price" type="Area3D" parent="Screen/World/DreamThings"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 7.62, 0.76, 5.22)
+monitoring = false
+script = ExtResource("interactable_gd")
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/DreamThings/new_price"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.01, 0)
+shape = SubResource("new_priceDreamReach")
+
+[node name="Look" type="Node3D" parent="Screen/World/DreamThings/new_price"]
+
+[node name="Part0" type="MeshInstance3D" parent="Screen/World/DreamThings/new_price/Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.002, 0)
+mesh = SubResource("new_priceBox0")
+
+[node name="Text1" type="Label3D" parent="Screen/World/DreamThings/new_price/Look"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.0045, -0.03)
+pixel_size = 0.0006
+shaded = true
+double_sided = false
+modulate = Color(0.13, 0.11, 0.1, 1)
+outline_size = 0
+text = "КАНАЛ 17\n03:40\n400"
+font = ExtResource("pt_serif_ttf")
+font_size = 40
+
+[node name="schedule" type="Area3D" parent="Screen/World/DreamThings"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 6.62, 0.76, 5.22)
+monitoring = false
+script = ExtResource("interactable_gd")
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/DreamThings/schedule"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.01, 0)
+shape = SubResource("scheduleDreamReach")
+
+[node name="Look" type="Node3D" parent="Screen/World/DreamThings/schedule"]
+
+[node name="Part0" type="MeshInstance3D" parent="Screen/World/DreamThings/schedule/Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.002, 0)
+mesh = SubResource("scheduleBox0")
+
+[node name="Text1" type="Label3D" parent="Screen/World/DreamThings/schedule/Look"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.0045, -0.03)
+pixel_size = 0.0006
+shaded = true
+double_sided = false
+modulate = Color(0.13, 0.11, 0.1, 1)
+outline_size = 0
+text = "НОЧНОЙ\nПЛАН"
+font = ExtResource("pt_serif_ttf")
+font_size = 40
+
+[node name="kettle" type="Area3D" parent="Screen/World/DreamThings"]
+transform = Transform3D(0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, 0.5, 8.05, 1, 5.55)
+monitoring = false
+script = ExtResource("interactable_gd")
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/DreamThings/kettle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.1, 0)
+shape = SubResource("kettleDreamReach")
+
+[node name="Look" type="Node3D" parent="Screen/World/DreamThings/kettle"]
+
+[node name="Part0" type="MeshInstance3D" parent="Screen/World/DreamThings/kettle/Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("kettleCyl0")
+
+[node name="Part1" type="MeshInstance3D" parent="Screen/World/DreamThings/kettle/Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("kettleCyl1")
+
+[node name="Part2" type="MeshInstance3D" parent="Screen/World/DreamThings/kettle/Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.2, 0)
+mesh = SubResource("kettleBox2")
+
+[node name="Part3" type="MeshInstance3D" parent="Screen/World/DreamThings/kettle/Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.1, 0.1, 0)
+mesh = SubResource("kettleBox3")
+
+[node name="blank_tape" type="Area3D" parent="Screen/World/DreamThings"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 2.8, 0.76, 2)
+monitoring = false
+script = ExtResource("interactable_gd")
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/DreamThings/blank_tape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.02, 0)
+shape = SubResource("blank_tapeDreamReach")
+
+[node name="Look" type="Node3D" parent="Screen/World/DreamThings/blank_tape"]
+
+[node name="Part0" type="MeshInstance3D" parent="Screen/World/DreamThings/blank_tape/Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.014, 0)
+mesh = SubResource("blank_tapeBox0")
+
+[node name="Part1" type="MeshInstance3D" parent="Screen/World/DreamThings/blank_tape/Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.0275, 0)
+mesh = SubResource("blank_tapeBox1")
+
+[node name="map" type="Area3D" parent="Screen/World/DreamThings"]
+transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, 5.84, 0.61, 7.45)
+monitoring = false
+script = ExtResource("interactable_gd")
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/DreamThings/map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.01, 0)
+shape = SubResource("mapDreamReach")
+
+[node name="Look" type="Node3D" parent="Screen/World/DreamThings/map"]
+
+[node name="Part0" type="MeshInstance3D" parent="Screen/World/DreamThings/map/Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.002, 0)
+mesh = SubResource("mapBox0")
+
+[node name="Text1" type="Label3D" parent="Screen/World/DreamThings/map/Look"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.0045, -0.03)
+pixel_size = 0.0006
+shaded = true
+double_sided = false
+modulate = Color(0.13, 0.11, 0.1, 1)
+outline_size = 0
+text = "СХЕМА\n5 домов"
+font = ExtResource("pt_serif_ttf")
+font_size = 40
+
+[node name="LightDesk" type="OmniLight3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.1, 1.5, 5.7)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 1.0
+light_cull_mask = 1
+omni_range = 2.8
+
+[node name="LightHall" type="OmniLight3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 2.2, 2.6)
+light_color = Color(0.85, 0.95, 1, 1)
+light_energy = 0.9
+light_cull_mask = 1
+omni_range = 3.5
+
+[node name="Card" type="Control" parent="InteractionUI"]
+visible = false
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+
+[node name="Picture" type="SubViewportContainer" parent="InteractionUI/Card"]
+texture_filter = 2
+material = SubResource("CardTube")
+anchor_left = 0.139
+anchor_top = 0.019
+anchor_right = 0.861
+anchor_bottom = 0.981
+stretch = true
+
+[node name="Tube" type="SubViewport" parent="InteractionUI/Card/Picture"]
+handle_input_locally = false
+size_2d_override = Vector2i(640, 480)
+size_2d_override_stretch = true
+render_target_update_mode = 4
+
+[node name="Blue" type="ColorRect" parent="InteractionUI/Card/Picture/Tube"]
+color = Color(0.04, 0.07, 0.4, 1)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Lines" type="Label" parent="InteractionUI/Card/Picture/Tube"]
+label_settings = SubResource("CardText")
+horizontal_alignment = 1
+vertical_alignment = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="DreamDoor" type="Area3D" parent="Screen/World/DreamWays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.34, 1.05, 6.72)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Осмотреть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/DreamWays/DreamDoor"]
+shape = SubResource("DreamDoorReach")
+
+[node name="WakeUp" type="Area3D" parent="Screen/World/DreamWays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.12, 0.66, 5.92)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Осмотреть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/DreamWays/WakeUp"]
+shape = SubResource("WakeUpReach")
+
+[node name="DreamRoom" type="Node" parent="." node_paths=PackedStringArray("things", "door", "way_out", "player", "hud", "card")]
+script = ExtResource("dream_room_gd")
+file = "res://dialogue/dream_2.json"
+room = "cable"
+things = NodePath("../Screen/World/DreamThings")
+door = NodePath("../Screen/World/DreamWays/DreamDoor")
+way_out = NodePath("../Screen/World/DreamWays/WakeUp")
+player = NodePath("../Screen/World/Player")
+hud = NodePath("../InteractionUI")
+card = NodePath("../InteractionUI/Card")
+
+

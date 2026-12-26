@@ -1,0 +1,279 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dream_cafe.gd" id="dream_cafe_gd"]
+[ext_resource type="PackedScene" path="res://scenes/act1_date.tscn" id="act1_date_tscn"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable_gd"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="pt_serif_ttf"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="paper_png"]
+[ext_resource type="Shader" path="res://assets/shaders/tv_card.gdshader" id="tv_card_gdshader"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_sans_bold.ttf" id="pt_sans_bold_ttf"]
+[ext_resource type="Script" path="res://scripts/dream_room.gd" id="dream_room_gd"]
+
+[sub_resource type="StandardMaterial3D" id="MDark"]
+albedo_color = Color(0.09, 0.085, 0.08, 1)
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="MSnow"]
+albedo_color = Color(0.4, 0.5, 0.6, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.2, 0.26, 0.4, 1)
+
+[sub_resource type="BoxShape3D" id="tvDreamReach"]
+size = Vector3(0.41, 0.35, 0.35)
+
+[sub_resource type="BoxMesh" id="tvBox0"]
+material = SubResource("MDark")
+size = Vector3(0.36, 0.3, 0.26)
+
+[sub_resource type="BoxMesh" id="tvBox1"]
+material = SubResource("MSnow")
+size = Vector3(0.26, 0.21, 0.004)
+
+[sub_resource type="BoxShape3D" id="clockDreamReach"]
+size = Vector3(0.35, 0.35, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="MDial"]
+albedo_color = Color(0.93, 0.91, 0.84, 1)
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="ClockRound0"]
+material = SubResource("MDark")
+top_radius = 0.15
+bottom_radius = 0.15
+height = 0.05
+radial_segments = 28
+rings = 1
+
+[sub_resource type="CylinderMesh" id="ClockRound1"]
+material = SubResource("MDial")
+top_radius = 0.135
+bottom_radius = 0.135
+height = 0.004
+radial_segments = 28
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mnapkin"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+roughness = 0.9
+albedo_texture = ExtResource("paper_png")
+
+[sub_resource type="BoxShape3D" id="napkinDreamReach"]
+size = Vector3(0.2, 0.12, 0.2)
+
+[sub_resource type="BoxMesh" id="napkinBox0"]
+material = SubResource("Mnapkin")
+size = Vector3(0.15, 0.004, 0.15)
+
+[sub_resource type="StandardMaterial3D" id="Mmenu"]
+albedo_color = Color(0.8, 0.62, 0.45, 1)
+roughness = 0.9
+albedo_texture = ExtResource("paper_png")
+
+[sub_resource type="BoxShape3D" id="menuDreamReach"]
+size = Vector3(0.26, 0.12, 0.347)
+
+[sub_resource type="BoxMesh" id="menuBox0"]
+material = SubResource("Mmenu")
+size = Vector3(0.21, 0.004, 0.297)
+
+[sub_resource type="ShaderMaterial" id="CardTube"]
+shader = ExtResource("tv_card_gdshader")
+
+[sub_resource type="LabelSettings" id="CardText"]
+font = ExtResource("pt_sans_bold_ttf")
+font_size = 46
+font_color = Color(0.95, 0.92, 0.66, 1)
+shadow_size = 1
+shadow_color = Color(0, 0, 0.05, 1)
+shadow_offset = Vector2(2, 2)
+
+[sub_resource type="BoxShape3D" id="DreamDoorReach"]
+size = Vector3(1, 2.1, 0.2)
+
+[sub_resource type="BoxShape3D" id="WakeUpReach"]
+size = Vector3(1.2, 1, 0.6)
+
+[node name="Dream1Cafe" instance=ExtResource("act1_date_tscn")]
+script = ExtResource("dream_cafe_gd")
+
+[node name="DreamThings" type="Node3D" parent="Screen/World"]
+
+[node name="DreamWays" type="Node3D" parent="Screen/World"]
+
+[node name="tv" type="Area3D" parent="Screen/World/DreamThings"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 0.62, 0.8, -3.72)
+monitoring = false
+script = ExtResource("interactable_gd")
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/DreamThings/tv"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.15, 0)
+shape = SubResource("tvDreamReach")
+
+[node name="Look" type="Node3D" parent="Screen/World/DreamThings/tv"]
+
+[node name="Part0" type="MeshInstance3D" parent="Screen/World/DreamThings/tv/Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("tvBox0")
+
+[node name="Part1" type="MeshInstance3D" parent="Screen/World/DreamThings/tv/Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.03, 0.16, 0.131)
+mesh = SubResource("tvBox1")
+
+[node name="Text2" type="Label3D" parent="Screen/World/DreamThings/tv/Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.03, 0.16, 0.135)
+pixel_size = 0.0024
+shaded = true
+double_sided = false
+modulate = Color(0.95, 0.92, 0.66, 1)
+outline_size = 0
+text = "86"
+font = ExtResource("pt_serif_ttf")
+font_size = 40
+
+[node name="clock" type="Area3D" parent="Screen/World/DreamThings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.75, 1.06, -3.3)
+monitoring = false
+script = ExtResource("interactable_gd")
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/DreamThings/clock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.15, 0)
+shape = SubResource("clockDreamReach")
+
+[node name="Look" type="Node3D" parent="Screen/World/DreamThings/clock"]
+
+[node name="Round0" type="MeshInstance3D" parent="Screen/World/DreamThings/clock/Look"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.15, 0)
+mesh = SubResource("ClockRound0")
+
+[node name="Round1" type="MeshInstance3D" parent="Screen/World/DreamThings/clock/Look"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.15, 0.026)
+mesh = SubResource("ClockRound1")
+
+[node name="Seven" type="Label3D" parent="Screen/World/DreamThings/clock/Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.15, 0.03)
+pixel_size = 0.002
+shaded = true
+modulate = Color(0.13, 0.11, 0.1, 1)
+outline_size = 0
+text = "19:00"
+font = ExtResource("pt_serif_ttf")
+font_size = 40
+
+[node name="napkin" type="Area3D" parent="Screen/World/DreamThings"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 1.02, 0.795, -3.62)
+monitoring = false
+script = ExtResource("interactable_gd")
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/DreamThings/napkin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.01, 0)
+shape = SubResource("napkinDreamReach")
+
+[node name="Look" type="Node3D" parent="Screen/World/DreamThings/napkin"]
+
+[node name="Part0" type="MeshInstance3D" parent="Screen/World/DreamThings/napkin/Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.002, 0)
+mesh = SubResource("napkinBox0")
+
+[node name="Text1" type="Label3D" parent="Screen/World/DreamThings/napkin/Look"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.0045, -0.03)
+pixel_size = 0.0006
+shaded = true
+double_sided = false
+modulate = Color(0.13, 0.11, 0.1, 1)
+outline_size = 0
+text = "2-17-40"
+font = ExtResource("pt_serif_ttf")
+font_size = 40
+
+[node name="menu" type="Area3D" parent="Screen/World/DreamThings"]
+transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, 0.38, 0.795, -3.52)
+monitoring = false
+script = ExtResource("interactable_gd")
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/DreamThings/menu"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.01, 0)
+shape = SubResource("menuDreamReach")
+
+[node name="Look" type="Node3D" parent="Screen/World/DreamThings/menu"]
+
+[node name="Part0" type="MeshInstance3D" parent="Screen/World/DreamThings/menu/Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.002, 0)
+mesh = SubResource("menuBox0")
+
+[node name="Text1" type="Label3D" parent="Screen/World/DreamThings/menu/Look"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.0045, -0.03)
+pixel_size = 0.0006
+shaded = true
+double_sided = false
+modulate = Color(0.13, 0.11, 0.1, 1)
+outline_size = 0
+text = "МЕНЮ\n\nрыбы нет"
+font = ExtResource("pt_serif_ttf")
+font_size = 40
+
+[node name="Card" type="Control" parent="InteractionUI"]
+visible = false
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+
+[node name="Picture" type="SubViewportContainer" parent="InteractionUI/Card"]
+texture_filter = 2
+material = SubResource("CardTube")
+anchor_left = 0.139
+anchor_top = 0.019
+anchor_right = 0.861
+anchor_bottom = 0.981
+stretch = true
+
+[node name="Tube" type="SubViewport" parent="InteractionUI/Card/Picture"]
+handle_input_locally = false
+size_2d_override = Vector2i(640, 480)
+size_2d_override_stretch = true
+render_target_update_mode = 4
+
+[node name="Blue" type="ColorRect" parent="InteractionUI/Card/Picture/Tube"]
+color = Color(0.04, 0.07, 0.4, 1)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Lines" type="Label" parent="InteractionUI/Card/Picture/Tube"]
+label_settings = SubResource("CardText")
+horizontal_alignment = 1
+vertical_alignment = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="DreamDoor" type="Area3D" parent="Screen/World/DreamWays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.1, 1.05, 0)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Осмотреть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/DreamWays/DreamDoor"]
+shape = SubResource("DreamDoorReach")
+
+[node name="WakeUp" type="Area3D" parent="Screen/World/DreamWays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.1, 0.9, -6.4)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Осмотреть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/DreamWays/WakeUp"]
+shape = SubResource("WakeUpReach")
+
+[node name="DreamRoom" type="Node" parent="." node_paths=PackedStringArray("things", "door", "way_out", "player", "hud", "card")]
+script = ExtResource("dream_room_gd")
+file = "res://dialogue/dream_1.json"
+room = "cafe"
+things = NodePath("../Screen/World/DreamThings")
+door = NodePath("../Screen/World/DreamWays/DreamDoor")
+way_out = NodePath("../Screen/World/DreamWays/WakeUp")
+player = NodePath("../Screen/World/Player")
+hud = NodePath("../InteractionUI")
+card = NodePath("../InteractionUI/Card")
+
+

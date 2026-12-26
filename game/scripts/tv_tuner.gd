@@ -7,8 +7,6 @@ signal channel_changed(channel: int)
 ## The picture is clear and the player has had time to see what it is.
 signal caught(channel: int)
 
-## Channel: where the antenna has to look, in degrees.
-const DIRECTIONS := {2: 24.0, 4: -14.0, 31: 41.0, 86: -36.0}
 const LIMIT := 55.0
 ## Degrees a second for the keys, degrees a pixel for the mouse.
 const KEY_SPEED := 24.0
@@ -18,10 +16,12 @@ const CLEAR := 5.0
 const LOST := 30.0
 const TO_SEE := 0.9
 
+## Channel: where the antenna has to look, in degrees.
+@export var directions := {2: 24.0, 4: -14.0, 31: 41.0, 86: -36.0}
 @export var tv: TvSet
 @export var antenna: Node3D
 
-var channel := 86
+@export var channel := 86
 var _direction := 6.0
 var _clear_for := 0.0
 var _is_caught := false
@@ -50,7 +50,7 @@ func _process(delta: float) -> void:
 	if not is_open:
 		return
 	_turn(Input.get_axis("move_back", "move_forward") * KEY_SPEED * delta)
-	var off := absf(_direction - DIRECTIONS[channel])
+	var off := absf(_direction - directions[channel])
 	_show_noise()
 	_clear_for = _clear_for + delta if off < CLEAR else 0.0
 	if off > CLEAR:
@@ -73,7 +73,7 @@ func look_anew() -> void:
 
 
 func _show_noise() -> void:
-	tv.set_noise(smoothstep(CLEAR, LOST, absf(_direction - DIRECTIONS[channel])))
+	tv.set_noise(smoothstep(CLEAR, LOST, absf(_direction - directions[channel])))
 
 
 func _turn(by: float) -> void:
@@ -86,7 +86,7 @@ func _turn(by: float) -> void:
 
 
 func _change_channel(by: int) -> void:
-	var all := DIRECTIONS.keys()
+	var all := directions.keys()
 	channel = all[posmod(all.find(channel) + by, all.size())]
 	look_anew()
 	_show_noise()

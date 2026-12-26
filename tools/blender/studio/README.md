@@ -97,6 +97,9 @@ Human Base Meshes of Blender Studio, version 1.4.1, license CC0. The bundle itse
   `tape_editor_head.py` and `old_man_head.py` have only what is their own: the shape of the face, its painting, the haircut.
 - `wear.py` and `paint.py` are the common tools for clothes and painting, Nina uses them too.
   `man_wear.py` has what men share: trousers, the collar of a shirt, the weights of the bones.
+- `other_men.py` has what is their own of eight more men on the same bodies: the producer, Sokolov (the guest), the man of channel 86,
+  the technician of the cable company, the secretary, the caretaker of the building, the doctor and the lawyer. They are stand-ins until somebody models them properly. The names for `cast.py` are
+  `producer`, `sokolov`, `worker86`, `technician`, `secretary`, `caretaker`, `doctor` and `lawyer`.
 - `tape_editor_wear.py` has the sweater, `old_man_wear.py` has the suit with lapels, the tie and the badge.
 
 To build one of them again, run in this folder with `tape_editor` or `old_man`. For the old man it writes `models/old_man.blend`,

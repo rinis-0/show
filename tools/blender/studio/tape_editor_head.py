@@ -54,6 +54,8 @@ SKIN = color(169, 141, 126)
 HAIR, GREY = color(60, 48, 41), color(126, 119, 113)
 FRAME = color(58, 40, 32)
 IRIS = color(88, 92, 74)
+# How much of the beard is seen.
+BEARD = .56
 MOUTH = dict(dark=color(44, 22, 22), teeth=color(178, 164, 146), tongue=color(112, 58, 56))
 LIGHT = np.array([-.18, .62, .76])
 
@@ -140,7 +142,7 @@ def paint_face(head, at, normal, open_, relief):
     beard = beard * (1 - .85 * spot(a, (0, -.0735, .01), (.022, .0075, .03))) * (1 - .5 * spot(a, (.013, -.094, .01), (.007, .007, .02)))
     bristle = .62 + .38 * noise(q, .0014, 14) + .22 * noise(q, .0028, 15)
     grey = np.clip(.45 * noise(q, .0012, 16) + .55 * spot(a, (0, -.115, .0), (.022, .016, .03)), 0, 1)
-    c = mix(c, mix(color(82, 68, 61), GREY, grey * .6), np.clip(beard * bristle, 0, 1) * .56)
+    c = mix(c, mix(color(82, 68, 61), GREY, grey * .6), np.clip(beard * bristle, 0, 1) * BEARD)
     # Lips.
     c, mouth = lips(c, q, line_of_mouth, SKIN)
     # Light and shadow of the skin itself, soft like on an overcast day.

@@ -151,7 +151,7 @@ def duty_room():
     """One man, one monitor, one channel that waits for a customer."""
     with put(7.2, 0, CUT + .52, 0):
         desk(1.7, .74, .75, 'laminate', 'rack', 1)
-        with k.at(-.10, .75, .02, 178): crt('screen_card17', .42)
+        with k.at(-.10, .75, .02, -4): crt('screen_card17', .42)
         with k.at(.30, .75, -.14, 186): k.box((0, .012, 0), (.32, .022, .23), 'wine', .004); k.card('form0', (0, .0245, 0), (.29, .21), (0, -90, 0))
         with k.at(.62, .75, .10, 160): phone('ivory')
         with k.at(-.56, .75, .10, 184): lamp_goose('dark+', 'dark+', 'rooms')

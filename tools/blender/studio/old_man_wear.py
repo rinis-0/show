@@ -171,11 +171,13 @@ def wear(rig, blend):
     high, low = shapes(blend)
     makers = {'upper': paint_upper, 'trousers': paint_trousers, 'hand': paint_old_hand, 'shoe': paint_shoe,
               'collar': paint_collar, 'lapel': paint_lapel, 'tie': paint_tie}
-    dress(rig, 'old_man', high, low, makers, SIZES, with_thighs, ('collar', 'lapel', 'tie'))
+    dress(rig, NAME, high, low, makers, SIZES, with_thighs, ('collar', 'lapel', 'tie'))
 
 
 # The paint, see paint.py.
 
+# Who wears it, and how much of the badge on the lapel is seen.
+NAME, BADGE = 'old_man', 1.0
 SKIN = color(166, 137, 122)
 SUIT, STRIPE = color(54, 53, 57), color(84, 82, 82)
 SHIRT = color(168, 164, 156)
@@ -271,9 +273,9 @@ def paint_lapel(at, normal, open_, relief):
     bx, by = x + .092, y + .192
     far = np.hypot(bx, by * .9)
     c = c * (1 - .4 * np.clip(1 - np.hypot(bx, by + .002) / .011, 0, 1))[..., None]
-    c = mix(c, color(150, 126, 82) * (1 + .3 * ramp(by, -.006, .006))[..., None], (far < .0072) * 1.0)
-    c = mix(c, color(104, 44, 42), (far < .0050) * 1.0)
-    c = mix(c, color(160, 140, 98), ((np.abs(bx) < .0010) | (np.abs(by) < .0010)) * (far < .0042))
+    c = mix(c, color(150, 126, 82) * (1 + .3 * ramp(by, -.006, .006))[..., None], (far < .0072) * BADGE)
+    c = mix(c, color(104, 44, 42), (far < .0050) * BADGE)
+    c = mix(c, color(160, 140, 98), ((np.abs(bx) < .0010) | (np.abs(by) < .0010)) * (far < .0042) * BADGE)
     return lit(c, normal, open_, relief)
 
 

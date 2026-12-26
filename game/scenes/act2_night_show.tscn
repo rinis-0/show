@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/act2_night_show.gd" id="act2_night_show_gd"]
+[ext_resource type="PackedScene" path="res://scenes/act1_studio_air.tscn" id="act1_studio_air_tscn"]
+
+[node name="Act2NightShow" instance=ExtResource("act1_studio_air_tscn")]
+script = ExtResource("act2_night_show_gd")
+
+[node name="Broadcast" parent="Screen/World"]
+script_file = "res://dialogue/act2_show_855.json"
+
+[node name="Viewfinder" parent="BroadcastUI"]
+channel = "17"
+
+
+
+[editable path="BroadcastUI"]

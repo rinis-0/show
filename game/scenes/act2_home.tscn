@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/act2_home.gd" id="act2_home_gd"]
+[ext_resource type="PackedScene" path="res://scenes/act1_home.tscn" id="act1_home_tscn"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable_gd"]
+[ext_resource type="Script" path="res://scripts/talk.gd" id="talk_gd"]
+[ext_resource type="AudioStream" path="res://assets/sounds/phone_dial.wav" id="phone_dial_wav"]
+[ext_resource type="AudioStream" path="res://assets/sounds/phone_put.wav" id="phone_put_wav"]
+[ext_resource type="Script" path="res://scripts/day_rules.gd" id="day_rules_gd"]
+
+[sub_resource type="BoxShape3D" id="AlarmReach"]
+size = Vector3(0.26, 0.2, 0.2)
+
+[node name="Act2Home" instance=ExtResource("act1_home_tscn")]
+script = ExtResource("act2_home_gd")
+
+[node name="Conversations" type="Node3D" parent="Screen/World"]
+
+[node name="Alarm" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.95, 0.6, 2.53)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Осмотреть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Alarm"]
+shape = SubResource("AlarmReach")
+
+[node name="PhoneTalk" type="Node" parent="." node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_home_phone.json"
+ui = NodePath("../BroadcastUI")
+answers_ui = NodePath("../TalkUI")
+
+[node name="Dialing" type="AudioStreamPlayer" parent="PhoneTalk"]
+stream = ExtResource("phone_dial_wav")
+volume_db = -10.0
+
+[node name="Put" type="AudioStreamPlayer" parent="PhoneTalk"]
+stream = ExtResource("phone_put_wav")
+volume_db = -10.0
+
+[node name="Rules" type="Node" parent="." node_paths=PackedStringArray("objects", "conversations", "player", "hud", "ui", "phone_talk")]
+script = ExtResource("day_rules_gd")
+file = "res://dialogue/act2_home.json"
+objects = NodePath("../Screen/World/Objects")
+conversations = NodePath("../Screen/World/Conversations")
+player = NodePath("../Screen/World/Player")
+hud = NodePath("../InteractionUI")
+ui = NodePath("../BroadcastUI")
+phone_talk = NodePath("../PhoneTalk")
+
+

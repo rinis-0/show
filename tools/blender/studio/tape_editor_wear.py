@@ -92,11 +92,13 @@ def wear(rig, blend):
     high, low = shapes(blend)
     makers = {'upper': paint_upper, 'trousers': paint_trousers, 'hand': lambda *a: paint_hand(*a, MAN, SKIN), 'shoe': paint_shoe, 'collar': paint_collar}
     # The hem stays on the hips: when he sits, it lies down on the lap.
-    dress(rig, 'tape_editor', high, low, makers, SIZES, lambda x, y, d: .22 * ramp(-y, .56, .66))
+    dress(rig, NAME, high, low, makers, SIZES, lambda x, y, d: .22 * ramp(-y, .56, .66))
 
 
 # The paint, see paint.py.
 
+# Who wears it.
+NAME = 'tape_editor'
 SKIN = color(166, 134, 117)
 WOOL, WOOL_EDGE = color(76, 73, 64), color(66, 63, 56)
 CREAM, RUST = color(136, 126, 110), color(100, 66, 56)

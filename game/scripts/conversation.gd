@@ -17,6 +17,8 @@ const FACE := Vector3(0.0, 0.02, 0.0)
 @export var hud: InteractionUI
 ## How near the eyes come, as an angle of the camera.
 @export var near := 34.0
+## Where the player is after the talk, if he has been sitting at a table for it.
+@export var stands_up_at: Marker3D
 
 var _playing := false
 
@@ -47,7 +49,7 @@ func play(part: String) -> void:
 	await _move(near)
 	await talk.play(part)
 	person.talking = false
-	player.global_position = _place.global_position
+	player.global_position = (stands_up_at if stands_up_at else _place).global_position
 	player.look_at_point(person.global_position + FACE)
 	await _widen()
 	player.look_through_own_eyes()
