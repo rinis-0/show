@@ -1,6 +1,7 @@
 class_name TvCamera
 extends Camera3D
 ## The studio camera of the show. It never flies between pictures: a cut, then a slow zoom.
+## All points are measured from its parent, so the set can stand in any place of the hall.
 
 ## The text at the bottom covers a part of the picture, so everything is shown a little higher.
 const TEXT_BAR := 0.115
@@ -44,5 +45,6 @@ func _process(delta: float) -> void:
 		_aim = at if delta == 0.0 else _aim.lerp(at, 1.0 - exp(-5.0 * delta))
 	# A tired operator holds the camera: the picture is never quite still.
 	var drift := Vector3(sin(_time * 0.7), sin(_time * 0.9 + 1.0), 0.0) * 0.006
-	look_at_from_position(position, _aim + drift)
+	var set_place := (get_parent() as Node3D).global_transform
+	look_at_from_position(set_place * position, set_place * (_aim + drift))
 	rotate_object_local(Vector3.RIGHT, -deg_to_rad(fov) * TEXT_BAR)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cvesl4c301s2l"
-path="res://.godot/imported/brick_black.png-a87b361c652d548722e9bf8601e85966.ctex"
+uid="uid://csyxxb6i2gpvk"
+path="res://.godot/imported/case_black.png-6b0c02bf15cc904f9526fe9d3b7b1029.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/places/brick_black.png"
-dest_files=["res://.godot/imported/brick_black.png-a87b361c652d548722e9bf8601e85966.ctex"]
+source_file="res://assets/places/case_black.png"
+dest_files=["res://.godot/imported/case_black.png-6b0c02bf15cc904f9526fe9d3b7b1029.ctex"]
 
 [params]
 

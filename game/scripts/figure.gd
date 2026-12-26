@@ -6,6 +6,9 @@ extends RetroModel
 ## The end of a walk.
 signal arrived
 
+## So close to the end of the way the person steps down from a stage.
+const STEP_LENGTH := 0.35
+
 @export var standing_height := 1.55
 @export var walk_speed := 0.95
 ## From the floor to the ankle.
@@ -78,7 +81,7 @@ func walk_to(at: Vector3, then: Array[Vector3] = []) -> void:
 
 
 func _on_floor(at: Vector3) -> Vector3:
-	return Vector3(at.x, standing_height, at.z)
+	return at + Vector3.UP * standing_height
 
 
 func _direction_to(point: Vector3) -> float:
@@ -98,7 +101,7 @@ func _process(delta: float) -> void:
 
 func _walk(delta: float) -> void:
 	_walked += walk_speed * delta / _step_length
-	var next := _on_floor(position).move_toward(_path[0], walk_speed * delta)
+	var next := _step_to(_path[0], delta)
 	if next == _path[0]:
 		_path.pop_front()
 		if _path.is_empty():
@@ -110,6 +113,17 @@ func _walk(delta: float) -> void:
 		position = next
 		_facing = _direction_to(_path[0])
 	position = next
+
+
+## Goes up as soon as the way goes up, and down only at the end of it: the round stage is a little higher than the hall.
+func _step_to(at: Vector3, delta: float) -> Vector3:
+	var next := position.move_toward(Vector3(at.x, position.y, at.z), walk_speed * delta)
+	var left := Vector2(at.x - next.x, at.z - next.z).length()
+	if at.y > next.y or left < STEP_LENGTH:
+		next.y = move_toward(next.y, at.y, walk_speed * delta * 0.5)
+	if is_zero_approx(left):
+		next.y = at.y
+	return next
 
 
 ## What the person does at the end of the way.

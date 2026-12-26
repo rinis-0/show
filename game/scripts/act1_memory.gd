@@ -5,8 +5,8 @@ extends "res://scripts/act1_studio_air.gd"
 const REMARKS := "res://dialogue/act1_memory_remarks.json"
 const PRESENT := "res://scenes/act1_friday.tscn"
 ## The people on the photo of the crew: where they stand.
-const PHOTO_VIEW := Vector3(3.2, 1.3, -1.9)
-const PHOTO_AIM := Vector3(3.25, 1.05, -5.3)
+const PHOTO_VIEW := Vector3(3.2, 1.44, -4.9)
+const PHOTO_AIM := Vector3(3.25, 1.19, -8.3)
 const PHOTO_TIME := 5.0
 
 @onready var _objects: Node3D = $Screen/World/Objects
@@ -122,8 +122,8 @@ func _take_photo() -> void:
 	_on_air.start(true)
 	_broadcast_ui.show_on_air(false)
 	_on_air.host.show()
-	_on_air.host.place($Screen/World/PhotoPlaces/Host.position)
-	_on_air.camera.cut(PHOTO_VIEW, PHOTO_AIM, 34.0)
+	_on_air.host.place(_on_air.to_local($Screen/World/PhotoPlaces/Host.global_position))
+	_on_air.camera.cut(_on_air.to_local(PHOTO_VIEW), _on_air.to_local(PHOTO_AIM), 34.0)
 	await get_tree().create_timer(1.0, false).timeout
 	await RenderingServer.frame_post_draw
 	var picture := ($Screen/World as SubViewport).get_texture().get_image()

@@ -92,7 +92,7 @@ shape = SubResource("FloorShape")
 mesh = SubResource("FloorMesh")
 
 [node name="Set" parent="Screen/World" instance=ExtResource("curtain_set_tscn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -2.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.01, -2.2)
 
 [node name="Key" type="SpotLight3D" parent="Screen/World"]
 transform = Transform3D(1, 0, 0, 0, 0.34202, 0.93969, 0, -0.93969, 0.34202, 0, 5.6, -1.2)

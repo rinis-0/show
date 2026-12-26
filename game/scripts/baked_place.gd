@@ -14,7 +14,7 @@ const PLACE_PICTURES := {
 const PLACE_SHINE := {
 	"vinyl_check": Vector2(0.28, 0.5), "hospital_tile": Vector2(0.25, 0.5), "raised_floor": Vector2(0.4, 0.4), "laminate": Vector2(0.35, 0.45),
 	"mint_wall": Vector2(0.45, 0.4), "door_red": Vector2(0.35, 0.45), "cabinet": Vector2(0.42, 0.4), "leather": Vector2(0.4, 0.45),
-	"stage_floor": Vector2(0.42, 0.4), "stage_wood": Vector2(0.38, 0.45), "brick_black": Vector2(0.5, 0.35), "duct": Vector2(0.35, 0.6),
+	"concrete_floor": Vector2(0.4, 0.42), "stage_dark": Vector2(0.42, 0.4), "walnut": Vector2(0.3, 0.5), "case_black": Vector2(0.45, 0.4), "duct": Vector2(0.35, 0.6),
 	"gloss": Vector2(0.25, 0.55), "matte": Vector2(0.75, 0.2), "prints": Vector2(0.6, 0.25), "punched": Vector2(0.4, 0.4),
 }
 

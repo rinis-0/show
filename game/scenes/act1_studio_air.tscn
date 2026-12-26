@@ -72,6 +72,7 @@ size = Vector3(0.95, 2.1, 0.24)
 
 [sub_resource type="ShaderMaterial" id="ScreenMaterial"]
 shader = ExtResource("screen")
+shader_parameter/cast = Color(1, 0.94, 0.85, 1)
 
 [sub_resource type="ShaderMaterial" id="ScriptPage"]
 shader = ExtResource("surface")
@@ -218,18 +219,18 @@ render_target_update_mode = 4
 material = SubResource("PrompterGlass")
 
 [node name="CurtainSet" parent="Screen/World" instance=ExtResource("curtain_set")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0.14, -9)
 
 [node name="HostSeat" type="Marker3D" parent="Screen/World"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.3, 0, -5.35)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.3, 0.14, -8.35)
 
 [node name="BesideSeat" type="Marker3D" parent="Screen/World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 0, -5.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 0.14, -8.45)
 
 [node name="Entrances" type="Node3D" parent="Screen/World"]
 
 [node name="Desk" type="Marker3D" parent="Screen/World/Entrances"]
-transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, 3.95, 0, -5.45)
+transform = Transform3D(-0.9613, 0, -0.2756, 0, 1, 0, 0.2756, 0, -0.9613, 3.95, 0.14, -8.45)
 
 [node name="Street" type="Marker3D" parent="Screen/World/Entrances"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.3, 0, 1.2)
@@ -237,12 +238,14 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.3, 0, 1.2)
 [node name="Office" type="Marker3D" parent="Screen/World/Entrances"]
 transform = Transform3D(0.39, 0, -0.9208, 0, 1, 0, 0.9208, 0, 0.39, 4.4, 0, 1.55)
 
-[node name="OnAir" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui", "room", "room_lights", "behind_camera")]
+[node name="OnAir" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("ui", "room", "stage", "room_lights", "behind_camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, -3)
 script = ExtResource("on_air")
 room = NodePath("../Location")
+stage = NodePath("../CurtainSet/Stage")
 ui = NodePath("../../../BroadcastUI")
 room_lights = [NodePath("../Location/Lights/SoftDirection"), NodePath("../Location/Lights/StudioTubeLight"), NodePath("../Location/Lights/StudioTubeLight2"), NodePath("../Location/Lights/SetSpot")]
-behind_camera = [NodePath("../Location/Studio/Camera1"), NodePath("../Operator"), NodePath("../PrompterFrame"), NodePath("../TallyPost"), NodePath("../Broadcast/Tally"), NodePath("../Location/Model/Stands"), NodePath("../Location/Model/Wear"), NodePath("../CurtainSet/Armchair"), NodePath("../CurtainSet/PlantTable")]
+behind_camera = [NodePath("../Location/Studio/Camera1"), NodePath("../Operator"), NodePath("../PrompterFrame"), NodePath("../TallyPost"), NodePath("../Broadcast/Tally"), NodePath("../Location/Model/Stands"), NodePath("../Location/Model/Wear")]
 
 [node name="Camera" type="Camera3D" parent="Screen/World/OnAir"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 1.16, -1.6)
@@ -309,12 +312,13 @@ volume_db = -12.0
 unit_size = 1.4
 
 [node name="Intro" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("on_air")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, -3)
 script = ExtResource("intro")
 speech_file = "res://dialogue/act1_intro.json"
 on_air = NodePath("../OnAir")
 
 [node name="Backstage" type="Marker3D" parent="Screen/World/Intro"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0, -6.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0, -7.45)
 
 [node name="Entrance" type="Marker3D" parent="Screen/World/Intro"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.72, 0, -5.3)
@@ -339,13 +343,13 @@ tally = NodePath("Tally")
 mug = [NodePath("../CurtainSet/Desk/Props/Mug"), NodePath("../CurtainSet/Desk/Props/Coffee"), NodePath("../CurtainSet/Desk/Props/MugHandle")]
 
 [node name="Camera" type="Camera3D" parent="Screen/World/Broadcast"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.3, 1.24, -5.35)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.3, 1.38, -8.35)
 fov = 42.0
 near = 0.05
 far = 40.0
 
 [node name="Tally" type="MeshInstance3D" parent="Screen/World/Broadcast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.55, -2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.55, -5)
 mesh = SubResource("TallyMesh")
 
 [node name="FairReport" parent="Screen/World" node_paths=PackedStringArray("ui") instance=ExtResource("fair_report")]
@@ -376,7 +380,7 @@ gift = NodePath("../Objects/Zucchini")
 small_talk = NodePath("../Objects/Lera")
 
 [node name="Camera" type="Camera3D" parent="Screen/World/Visit"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.3, 1.24, -5.35)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.3, 1.38, -8.35)
 fov = 60.0
 near = 0.05
 far = 40.0
@@ -384,7 +388,7 @@ far = 40.0
 [node name="Lera" parent="Screen/World/Visit" instance=ExtResource("reporter")]
 
 [node name="Light" type="SpotLight3D" parent="Screen/World/Visit"]
-transform = Transform3D(-0.7840, 0.1751, -0.5955, 0.0000, 0.9594, 0.2821, 0.6207, 0.2212, -0.7522, 3.0, 1.95, -5.0)
+transform = Transform3D(-0.784, 0.1751, -0.5955, 0, 0.9594, 0.2821, 0.6207, 0.2212, -0.7522, 3, 2.09, -8)
 light_color = Color(1, 0.87, 0.74, 1)
 light_energy = 0.0
 light_specular = 0.0
@@ -407,13 +411,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.75, 0, -2.55)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.95, 0, -3.3)
 
 [node name="Point3" type="Marker3D" parent="Screen/World/Visit/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 0, -3.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, 0, -3.85)
 
 [node name="Point4" type="Marker3D" parent="Screen/World/Visit/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, -3.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 0, -5.45)
 
 [node name="Point5" type="Marker3D" parent="Screen/World/Visit/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 0, -3.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 0.14, -6.8)
 
 [node name="TeaBreak" parent="Screen/World" instance=ExtResource("tea_break")]
 
@@ -421,15 +425,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 0, -3.8)
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.46, 0, -5.7)
 
 [node name="PrompterFrame" type="MeshInstance3D" parent="Screen/World"]
-transform = Transform3D(1, 0, 0, 0, 0.9063, 0.4226, 0, -0.4226, 0.9063, 3.3, 1.3, -2.52)
+transform = Transform3D(1, 0, 0, 0, 0.9063, 0.4226, 0, -0.4226, 0.9063, 3.3, 1.3, -5.22)
 mesh = SubResource("PrompterFrameMesh")
 
 [node name="TallyPost" type="MeshInstance3D" parent="Screen/World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.48, -2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.48, -5)
 mesh = SubResource("TallyPostMesh")
 
 [node name="Operator" parent="Screen/World" instance=ExtResource("operator")]
-transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, 3.72, 0, -1.62)
+transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, 3.72, 0, -4.32)
 
 [node name="EditingCorner" parent="Screen/World" instance=ExtResource("editing_corner")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.72, 0, -0.82)
@@ -459,7 +463,7 @@ prompt = "Посмотреть кассеты"
 shape = SubResource("CassettesReach")
 
 [node name="Operator" type="Area3D" parent="Screen/World/Objects"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.72, 0.9, -1.62)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.72, 0.9, -4.32)
 monitoring = false
 script = ExtResource("remark")
 text_file = "res://dialogue/act1_studio_remarks.json"
@@ -470,7 +474,7 @@ prompt = "Поговорить с Витей"
 shape = SubResource("OperatorReach")
 
 [node name="ScriptSheet" type="Area3D" parent="Screen/World/Objects"]
-transform = Transform3D(-0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, -0.9903, 3.27, 0.768, -4.78)
+transform = Transform3D(-0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, -0.9903, 3.27, 0.908, -7.78)
 monitoring = false
 script = ExtResource("script_sheet")
 text_file = "res://dialogue/studio_script_sheet.json"
@@ -699,7 +703,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.139, -0.02, -0.13)
 mesh = SubResource("RecorderLampMesh")
 
 [node name="Zucchini" type="Area3D" parent="Screen/World/Objects"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.72, 0.79, -4.86)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.72, 0.93, -7.86)
 monitoring = false
 script = ExtResource("remark")
 text_file = "res://dialogue/act1_studio_remarks.json"
@@ -753,11 +757,17 @@ visible = false
 
 [node name="InteractionUI" parent="." instance=ExtResource("interaction_ui")]
 
-[node name="Gloom" type="Node" parent="." node_paths=PackedStringArray("environment", "room", "lights")]
+[node name="Gloom" type="Node" parent="." node_paths=PackedStringArray("environment", "room", "stage", "lights")]
 script = ExtResource("gloom")
 environment = NodePath("../Screen/World/Location/Environment")
 tint = Color(0.95, 1, 0.99, 1)
+mood = 0.5
 room = NodePath("../Screen/World/Location")
+stage = NodePath("../Screen/World/CurtainSet/Stage")
+stage_groups = {
+"set": [1.0, 0.95, 0.88, 0.8],
+"hall": [1.0, 0.86, 0.7, 0.54]
+}
 groups = {
 "studio": [1.0, 0.86, 0.7, 0.54],
 "set": [1.0, 0.95, 0.88, 0.8],

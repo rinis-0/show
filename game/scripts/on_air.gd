@@ -9,6 +9,8 @@ signal speaker_changed(who: String)
 @export var ui: BroadcastUI
 ## Its baked light belongs to the room, so it is almost off while the audience is watching.
 @export var room: BakedPlace
+## The round stage has its own baked light: its lamps stay, what the hall gives it goes.
+@export var stage: BakedPlace
 ## Off while the audience is watching: only the lamps of the set are left.
 @export var room_lights: Array[Light3D] = []
 ## Stands where the picture is taken from, so it is hidden while on air.
@@ -123,6 +125,7 @@ func _set_on_air(on_air: bool) -> void:
 	$Lights.visible = on_air
 	for group: String in room.groups:
 		room.dim(group, ROOM_ON_AIR if on_air else 1.0)
+	stage.dim("hall", ROOM_ON_AIR if on_air else 1.0)
 	for light in room_lights:
 		light.visible = not on_air
 	for prop in behind_camera:

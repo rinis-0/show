@@ -1,170 +1,23 @@
-[gd_scene load_steps=66 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
-[ext_resource type="Shader" path="res://assets/shaders/curtain.gdshader" id="cloth"]
-[ext_resource type="Script" path="res://scripts/curtain.gd" id="curtain"]
 [ext_resource type="Script" path="res://scripts/low_poly_tube.gd" id="tube"]
-[ext_resource type="Texture2D" path="res://assets/textures/curtain.png" id="tex_curtain"]
-[ext_resource type="Texture2D" path="res://assets/textures/curtain_odd.png" id="tex_curtain_odd"]
-[ext_resource type="Texture2D" path="res://assets/textures/armchair.png" id="tex_armchair"]
-[ext_resource type="Texture2D" path="res://assets/textures/varnish.png" id="tex_varnish"]
 [ext_resource type="Texture2D" path="res://assets/textures/metal_dark.png" id="tex_metal_dark"]
-[ext_resource type="Texture2D" path="res://assets/textures/leaf.png" id="tex_leaf"]
-[ext_resource type="Texture2D" path="res://assets/textures/cardboard.png" id="tex_cardboard"]
 [ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="tex_paper"]
-[ext_resource type="Texture2D" path="res://assets/textures/planks.png" id="tex_planks"]
-[ext_resource type="Texture2D" path="res://assets/textures/desk_top.png" id="tex_desk_top"]
 [ext_resource type="Texture2D" path="res://assets/textures/desk_edge.png" id="tex_desk_edge"]
-[ext_resource type="Texture2D" path="res://assets/textures/desk_panel.png" id="tex_desk_panel"]
 [ext_resource type="Texture2D" path="res://assets/textures/mug.png" id="tex_mug"]
-
-[sub_resource type="ShaderMaterial" id="curtain"]
-shader = ExtResource("cloth")
-shader_parameter/albedo_tex = ExtResource("tex_curtain")
-
-[sub_resource type="ShaderMaterial" id="curtain_odd"]
-shader = ExtResource("cloth")
-shader_parameter/albedo_tex = ExtResource("tex_curtain_odd")
-
-[sub_resource type="ShaderMaterial" id="armchair"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_armchair")
-shader_parameter/world_tiles = 1.5
-
-[sub_resource type="ShaderMaterial" id="varnish"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_varnish")
-shader_parameter/world_tiles = 1.2
-
-[sub_resource type="ShaderMaterial" id="metal_dark"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_metal_dark")
-shader_parameter/world_tiles = 2.0
-
-[sub_resource type="ShaderMaterial" id="leaf"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_leaf")
-shader_parameter/world_tiles = 3.0
-
-[sub_resource type="ShaderMaterial" id="cardboard"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_cardboard")
-shader_parameter/world_tiles = 2.0
+[ext_resource type="PackedScene" path="res://assets/stage/stage.glb" id="stage_model"]
+[ext_resource type="Script" path="res://scripts/baked_place.gd" id="baked_place"]
 
 [sub_resource type="ShaderMaterial" id="paper"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_paper")
 shader_parameter/world_tiles = 1.0
 
-[sub_resource type="ShaderMaterial" id="planks"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_planks")
-shader_parameter/world_tiles = 1.0
-
-[sub_resource type="CylinderMesh" id="RailMesh"]
-material = SubResource("metal_dark")
-top_radius = 0.018
-bottom_radius = 0.018
-height = 5.75
-radial_segments = 20
-rings = 1
-
-[sub_resource type="BoxShape3D" id="CurtainShape"]
-size = Vector3(4.65, 2.6, 0.12)
-
-[sub_resource type="BoxMesh" id="SeatMesh"]
-material = SubResource("armchair")
-size = Vector3(0.62, 0.3, 0.66)
-
-[sub_resource type="BoxMesh" id="CushionMesh"]
-material = SubResource("armchair")
-size = Vector3(0.6, 0.13, 0.62)
-
-[sub_resource type="BoxMesh" id="BackMesh"]
-material = SubResource("armchair")
-size = Vector3(0.92, 0.86, 0.2)
-
-[sub_resource type="BoxMesh" id="ArmLMesh"]
-material = SubResource("armchair")
-size = Vector3(0.18, 0.62, 0.78)
-
-[sub_resource type="BoxMesh" id="ArmRMesh"]
-material = SubResource("armchair")
-size = Vector3(0.18, 0.62, 0.78)
-
-[sub_resource type="BoxMesh" id="PlinthMesh"]
-material = SubResource("planks")
-size = Vector3(0.86, 0.1, 0.76)
-
-[sub_resource type="BoxShape3D" id="ArmchairShape"]
-size = Vector3(0.96, 1, 0.9)
-
-[sub_resource type="BoxMesh" id="TableTopMesh"]
-material = SubResource("varnish")
-size = Vector3(0.32, 0.03, 0.32)
-
-[sub_resource type="BoxMesh" id="TableShelfMesh"]
-material = SubResource("varnish")
-size = Vector3(0.28, 0.02, 0.28)
-
-[sub_resource type="BoxMesh" id="Leg1Mesh"]
-material = SubResource("planks")
-size = Vector3(0.03, 0.52, 0.03)
-
-[sub_resource type="BoxMesh" id="Leg2Mesh"]
-material = SubResource("planks")
-size = Vector3(0.03, 0.52, 0.03)
-
-[sub_resource type="BoxMesh" id="Leg3Mesh"]
-material = SubResource("planks")
-size = Vector3(0.03, 0.52, 0.03)
-
-[sub_resource type="BoxMesh" id="Leg4Mesh"]
-material = SubResource("planks")
-size = Vector3(0.03, 0.52, 0.03)
-
-[sub_resource type="CylinderMesh" id="PotMesh"]
-material = SubResource("cardboard")
-top_radius = 0.085
-bottom_radius = 0.06
-height = 0.14
-radial_segments = 20
-rings = 1
-
-[sub_resource type="BoxMesh" id="Leaf1Mesh"]
-material = SubResource("leaf")
-size = Vector3(0.05, 0.3, 0.012)
-
-[sub_resource type="BoxMesh" id="Leaf2Mesh"]
-material = SubResource("leaf")
-size = Vector3(0.05, 0.26, 0.012)
-
-[sub_resource type="BoxMesh" id="Leaf3Mesh"]
-material = SubResource("leaf")
-size = Vector3(0.05, 0.34, 0.012)
-
-[sub_resource type="BoxMesh" id="Leaf4Mesh"]
-material = SubResource("leaf")
-size = Vector3(0.05, 0.24, 0.012)
-
-[sub_resource type="BoxMesh" id="Leaf5Mesh"]
-material = SubResource("leaf")
-size = Vector3(0.05, 0.3, 0.012)
-
-[sub_resource type="ShaderMaterial" id="desk_top"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_desk_top")
-shader_parameter/world_tiles = 1.4
-
 [sub_resource type="ShaderMaterial" id="desk_edge"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_desk_edge")
 shader_parameter/world_tiles = 1.6
-
-[sub_resource type="ShaderMaterial" id="desk_panel"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_desk_panel")
-shader_parameter/world_tiles = 0.0
 
 [sub_resource type="ShaderMaterial" id="mug"]
 shader = ExtResource("surface")
@@ -176,30 +29,6 @@ shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_metal_dark")
 shader_parameter/world_tiles = 0.0
 
-[sub_resource type="BoxMesh" id="TopMesh"]
-material = SubResource("desk_top")
-size = Vector3(1.7, 0.025, 0.8)
-
-[sub_resource type="BoxMesh" id="RimMesh"]
-material = SubResource("desk_edge")
-size = Vector3(1.69, 0.04, 0.79)
-
-[sub_resource type="BoxMesh" id="SideLMesh"]
-material = SubResource("desk_edge")
-size = Vector3(0.07, 0.69, 0.7)
-
-[sub_resource type="BoxMesh" id="SideRMesh"]
-material = SubResource("desk_edge")
-size = Vector3(0.07, 0.69, 0.7)
-
-[sub_resource type="BoxMesh" id="FrontMesh"]
-material = SubResource("desk_edge")
-size = Vector3(1.46, 0.69, 0.02)
-
-[sub_resource type="QuadMesh" id="PanelMesh"]
-material = SubResource("desk_panel")
-size = Vector2(1.46, 0.67)
-
 [sub_resource type="BoxMesh" id="PaperStackMesh"]
 material = SubResource("paper")
 size = Vector3(0.25, 0.014, 0.31)
@@ -208,197 +37,47 @@ size = Vector3(0.25, 0.014, 0.31)
 material = SubResource("paper")
 size = Vector3(0.24, 0.006, 0.3)
 
-[sub_resource type="StandardMaterial3D" id="black"]
-albedo_color = Color(0.022, 0.018, 0.026, 1)
-roughness = 1.0
-
-[sub_resource type="BoxMesh" id="DrapeSideMesh"]
-material = SubResource("black")
-size = Vector3(0.04, 2.95, 2.5)
-
-[sub_resource type="BoxMesh" id="DrapeBackMesh"]
-material = SubResource("black")
-size = Vector3(2.4, 2.95, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="bulb"]
-albedo_color = Color(0.5, 0.25, 0.1, 1)
-emission_enabled = true
-emission = Color(1, 0.5, 0.2, 1)
-emission_energy_multiplier = 1.4
-
-[sub_resource type="BoxMesh" id="BulbMesh"]
-material = SubResource("bulb")
-size = Vector3(0.07, 0.05, 0.05)
+[sub_resource type="ConvexPolygonShape3D" id="StepShape"]
+points = PackedVector3Array(3.420, -0.140, 0.650, 3.354, -0.140, 1.317, 3.160, -0.140, 1.959, 2.844, -0.140, 2.550, 2.418, -0.140, 3.068, 1.900, -0.140, 3.494, 1.309, -0.140, 3.810, 0.667, -0.140, 4.004, 0.000, -0.140, 4.070, -0.667, -0.140, 4.004, -1.309, -0.140, 3.810, -1.900, -0.140, 3.494, -2.418, -0.140, 3.068, -2.844, -0.140, 2.550, -3.160, -0.140, 1.959, -3.354, -0.140, 1.317, -3.420, -0.140, 0.650, -3.354, -0.140, -0.017, -3.160, -0.140, -0.659, -2.844, -0.140, -1.250, -2.418, -0.140, -1.768, -1.900, -0.140, -2.194, -1.309, -0.140, -2.510, -0.667, -0.140, -2.704, -0.000, -0.140, -2.770, 0.667, -0.140, -2.704, 1.309, -0.140, -2.510, 1.900, -0.140, -2.194, 2.418, -0.140, -1.768, 2.844, -0.140, -1.250, 3.160, -0.140, -0.659, 3.354, -0.140, -0.017, 3.000, 0.000, 0.650, 2.942, 0.000, 1.235, 2.772, 0.000, 1.798, 2.494, 0.000, 2.317, 2.121, 0.000, 2.771, 1.667, 0.000, 3.144, 1.148, 0.000, 3.422, 0.585, 0.000, 3.592, 0.000, 0.000, 3.650, -0.585, 0.000, 3.592, -1.148, 0.000, 3.422, -1.667, 0.000, 3.144, -2.121, 0.000, 2.771, -2.494, 0.000, 2.317, -2.772, 0.000, 1.798, -2.942, 0.000, 1.235, -3.000, 0.000, 0.650, -2.942, 0.000, 0.065, -2.772, 0.000, -0.498, -2.494, 0.000, -1.017, -2.121, 0.000, -1.471, -1.667, 0.000, -1.844, -1.148, 0.000, -2.122, -0.585, 0.000, -2.292, -0.000, 0.000, -2.350, 0.585, 0.000, -2.292, 1.148, 0.000, -2.122, 1.667, 0.000, -1.844, 2.121, 0.000, -1.471, 2.494, 0.000, -1.017, 2.772, 0.000, -0.498, 2.942, 0.000, 0.065)
 
 [node name="CurtainSet" type="Node3D"]
 
-[node name="Curtains" type="StaticBody3D" parent="."]
+[node name="Stage" type="Node3D" parent="." node_paths=PackedStringArray("glints")]
+script = ExtResource("baked_place")
+folder = "res://assets/stage"
+groups = {
+"set": 6.0,
+"hall": 2.3
+}
+shades = {
+"bulb_set": ["set", 5.0],
+"bulb_desk": ["set", 1.5]
+}
+lamps = {
+"set": 1.0,
+"hall": 1.0
+}
+layers = 2
+glints = NodePath("Glints")
 
-[node name="Rail" type="MeshInstance3D" parent="Curtains"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.3, 2.68, -0.04)
-mesh = SubResource("RailMesh")
+[node name="Model" parent="Stage" instance=ExtResource("stage_model")]
 
-[node name="Curtain1" type="MeshInstance3D" parent="Curtains"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 2.68, -0.04)
-material_override = SubResource("curtain")
-script = ExtResource("curtain")
-width = 0.28
-height = 2.64
-folds = 4
-slipped = 0
-variant = 3
+[node name="Glints" type="Node3D" parent="Stage"]
 
-[node name="Curtain2" type="MeshInstance3D" parent="Curtains"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.97, 2.68, -0.04)
-material_override = SubResource("curtain")
-script = ExtResource("curtain")
-width = 1.15
-height = 2.62
-folds = 7
-slipped = 0
-variant = 4
+[node name="SetGlint" type="OmniLight3D" parent="Stage/Glints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 2.6, -0.6)
+light_color = Color(1, 0.7, 0.42, 1)
+light_energy = 0.25
+light_specular = 2.0
+light_cull_mask = 2
+omni_range = 7.0
 
-[node name="Curtain3" type="MeshInstance3D" parent="Curtains"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84, 2.68, -0.04)
-material_override = SubResource("curtain")
-script = ExtResource("curtain")
-width = 1.2
-height = 2.64
-folds = 8
-slipped = 0
-variant = 5
+[node name="Step" type="StaticBody3D" parent="."]
 
-[node name="Curtain4" type="MeshInstance3D" parent="Curtains"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 2.68, -0.04)
-material_override = SubResource("curtain")
-script = ExtResource("curtain")
-width = 1.12
-height = 2.64
-folds = 8
-slipped = 0
-variant = 6
-
-[node name="Curtain5" type="MeshInstance3D" parent="Curtains"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.44, 2.68, -0.04)
-material_override = SubResource("curtain_odd")
-script = ExtResource("curtain")
-width = 1.0
-height = 2.46
-folds = 6
-slipped = 0.14
-variant = 7
-
-[node name="Shape" type="CollisionShape3D" parent="Curtains"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.3, -0.04)
-shape = SubResource("CurtainShape")
-
-[node name="Armchair" type="StaticBody3D" parent="."]
-transform = Transform3D(0.9613, 0, 0.2756, 0, 1, 0, -0.2756, 0, 0.9613, -2.75, 0, 2.7)
-
-[node name="Seat" type="MeshInstance3D" parent="Armchair"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0.03)
-mesh = SubResource("SeatMesh")
-
-[node name="Cushion" type="MeshInstance3D" parent="Armchair"]
-transform = Transform3D(1, 0, 0, 0, 0.9994, -0.0349, 0, 0.0349, 0.9994, 0, 0.47, 0.06)
-mesh = SubResource("CushionMesh")
-
-[node name="Back" type="MeshInstance3D" parent="Armchair"]
-transform = Transform3D(1, 0, 0, 0, 0.9903, 0.1392, 0, -0.1392, 0.9903, 0, 0.55, -0.36)
-mesh = SubResource("BackMesh")
-
-[node name="ArmL" type="MeshInstance3D" parent="Armchair"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.33, 0.02)
-mesh = SubResource("ArmLMesh")
-
-[node name="ArmR" type="MeshInstance3D" parent="Armchair"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.33, 0.02)
-mesh = SubResource("ArmRMesh")
-
-[node name="Plinth" type="MeshInstance3D" parent="Armchair"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.02)
-mesh = SubResource("PlinthMesh")
-
-[node name="Shape" type="CollisionShape3D" parent="Armchair"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.04)
-shape = SubResource("ArmchairShape")
-
-[node name="PlantTable" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.95, 0, 1.95)
-
-[node name="TableTop" type="MeshInstance3D" parent="PlantTable"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
-mesh = SubResource("TableTopMesh")
-
-[node name="TableShelf" type="MeshInstance3D" parent="PlantTable"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
-mesh = SubResource("TableShelfMesh")
-
-[node name="Leg1" type="MeshInstance3D" parent="PlantTable"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 0.26, -0.13)
-mesh = SubResource("Leg1Mesh")
-
-[node name="Leg2" type="MeshInstance3D" parent="PlantTable"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.26, -0.13)
-mesh = SubResource("Leg2Mesh")
-
-[node name="Leg3" type="MeshInstance3D" parent="PlantTable"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 0.26, 0.13)
-mesh = SubResource("Leg3Mesh")
-
-[node name="Leg4" type="MeshInstance3D" parent="PlantTable"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.26, 0.13)
-mesh = SubResource("Leg4Mesh")
-
-[node name="Pot" type="MeshInstance3D" parent="PlantTable"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.605, 0)
-mesh = SubResource("PotMesh")
-
-[node name="Leaf1" type="MeshInstance3D" parent="PlantTable"]
-transform = Transform3D(0.9511, -0.309, 0, 0.309, 0.9511, 0, 0, 0, 1, -0.046, 0.813, 0)
-mesh = SubResource("Leaf1Mesh")
-
-[node name="Leaf2" type="MeshInstance3D" parent="PlantTable"]
-transform = Transform3D(0.2146, -0.1447, 0.9659, 0.5592, 0.829, 0, -0.8008, 0.5401, 0.2588, -0.019, 0.778, 0.07)
-mesh = SubResource("Leaf2Mesh")
-
-[node name="Leaf3" type="MeshInstance3D" parent="PlantTable"]
-transform = Transform3D(-0.8471, 0.1801, 0.5, 0.2079, 0.9781, 0, -0.4891, 0.104, -0.866, 0.031, 0.836, 0.018)
-mesh = SubResource("Leaf3Mesh")
-
-[node name="Leaf4" type="MeshInstance3D" parent="PlantTable"]
-transform = Transform3D(-0.6087, 0.5481, -0.5736, 0.6691, 0.7431, 0, 0.4263, -0.3838, -0.8192, 0.066, 0.759, -0.046)
-mesh = SubResource("Leaf4Mesh")
-
-[node name="Leaf5" type="MeshInstance3D" parent="PlantTable"]
-transform = Transform3D(0.3074, -0.1499, -0.9397, 0.4384, 0.8988, 0, 0.8446, -0.4119, 0.342, -0.022, 0.805, -0.062)
-mesh = SubResource("Leaf5Mesh")
+[node name="Shape" type="CollisionShape3D" parent="Step"]
+shape = SubResource("StepShape")
 
 [node name="Desk" type="Node3D" parent="."]
-
-[node name="Top" type="MeshInstance3D" parent="Desk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7375, 1.35)
-mesh = SubResource("TopMesh")
-
-[node name="Rim" type="MeshInstance3D" parent="Desk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.705, 1.35)
-mesh = SubResource("RimMesh")
-
-[node name="SideL" type="MeshInstance3D" parent="Desk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.765, 0.345, 1.35)
-mesh = SubResource("SideLMesh")
-
-[node name="SideR" type="MeshInstance3D" parent="Desk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.765, 0.345, 1.35)
-mesh = SubResource("SideRMesh")
-
-[node name="Front" type="MeshInstance3D" parent="Desk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.345, 1.665)
-mesh = SubResource("FrontMesh")
-
-[node name="Panel" type="MeshInstance3D" parent="Desk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.345, 1.677)
-mesh = SubResource("PanelMesh")
 
 [node name="Props" type="Node3D" parent="Desk"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 1.35)
@@ -464,38 +143,3 @@ radii = PackedFloat32Array(0.008, 0.008, 0.008, 0.008, 0.008)
 sides = 5
 up = Vector3(0, 0, 1)
 thickness = 1.0
-
-[node name="ChairBack" type="Node3D" parent="."]
-transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, 0.16, 0, 0.36)
-
-[node name="Pad" type="MeshInstance3D" parent="ChairBack"]
-material_override = SubResource("mic")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0.55, 0, 0, 0.62, 0, 0, 0.9, -0.02, 0, 0.97, -0.025, 0, 1, -0.03)
-radii = PackedFloat32Array(0.2, 0.25, 0.26, 0.235, 0.17)
-sides = 8
-up = Vector3(0, 0, 1)
-thickness = 0.2
-
-[node name="Post" type="MeshInstance3D" parent="ChairBack"]
-material_override = SubResource("mic")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0.3, 0.03, 0, 0.6, 0)
-radii = PackedFloat32Array(0.03, 0.03)
-sides = 5
-up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Backstage" type="Node3D" parent="."]
-
-[node name="DrapeSide" type="MeshInstance3D" parent="Backstage"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.27, 1.5, 0.15)
-mesh = SubResource("DrapeSideMesh")
-
-[node name="DrapeBack" type="MeshInstance3D" parent="Backstage"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 1.5, -0.88)
-mesh = SubResource("DrapeBackMesh")
-
-[node name="Bulb" type="MeshInstance3D" parent="Backstage"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.72, 1.72, -0.84)
-mesh = SubResource("BulbMesh")

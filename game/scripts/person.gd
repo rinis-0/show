@@ -193,7 +193,7 @@ func _pose_leg(i: int, pose: PackedFloat32Array) -> void:
 		return
 	var from := Motion.LEGS + i * Motion.LIMB
 	var ankle := Motion.point(pose, from)
-	ankle.y += ankle_height - Motion.ANKLE - position.y
+	ankle.y += ankle_height - Motion.ANKLE - standing_height
 	_legs[i].reach(ankle, Motion.point(pose, from + 3))
 	_legs[i].turn_whole_foot(Motion.turn(pose, from + 6))
 

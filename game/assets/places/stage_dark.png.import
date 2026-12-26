@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bbc8hgyvmbo3w"
-path="res://.godot/imported/stage_floor.png-fce8b2ea00b4112054dadd82fe0cb4f1.ctex"
+uid="uid://bthp4ij3hbpec"
+path="res://.godot/imported/stage_dark.png-3c2925c6ef4dcb651f2e5bd186de391d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/places/stage_floor.png"
-dest_files=["res://.godot/imported/stage_floor.png-fce8b2ea00b4112054dadd82fe0cb4f1.ctex"]
+source_file="res://assets/places/stage_dark.png"
+dest_files=["res://.godot/imported/stage_dark.png-3c2925c6ef4dcb651f2e5bd186de391d.ctex"]
 
 [params]
 

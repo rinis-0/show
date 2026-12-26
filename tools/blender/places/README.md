@@ -8,7 +8,7 @@ blender -b --factory-startup --python-exit-code 1 --python office.py -- ../../..
 blender -b office.blend --python-exit-code 1 --python ../home/light.py -- ../../../game/assets/office 96
 ```
 
-The same for `studio.py`, `newspaper.py`, `channel86.py`, `cable.py`, `hospital.py`, `lawyer.py`, `study.py` and `dreams.py`. The light of one place takes about five minutes.
+The same for `studio.py`, `stage.py`, `newspaper.py`, `channel86.py`, `cable.py`, `hospital.py`, `lawyer.py`, `study.py` and `dreams.py`. The light of one place takes about five minutes.
 Do not make the textures again while the light is counted: Blender would see a missing picture and paint the walls pink.
 
 - `base.py`: rooms with doors and windows, and the way to Blender. The shapes themselves are in `../home/kit.py`.
@@ -18,11 +18,12 @@ Do not make the textures again while the light is counted: Blender would see a m
 
 The studio is different from the others:
 
-- The cameras, the control desk, the sofa and the curtains are models of the game (`tools/blender/studio`). In `studio.py` they are plain boxes in the part `Proxy`: they throw baked shadows and do not go to the game.
-- The hall is 13.5 x 11 m and 4.8 m high. The set of the show (desk, curtain, cameras, `OnAir`) keeps its old place at x 1..6, z -7..-1.6, so all pictures on air stay the same. The rest is around it: the white wall with a lonely chair, the crane, the chairs of the director, the control room of plywood, old scenery behind it.
-- `Wear` holds everything that has gone bad with the years: props, the bucket, peeled paint, a fallen mat. The memory of the first year hides it, so it throws no shadows. `Stands` are the lamps of the set, the crane, the microphone and the screens on wheels, the camera on air does not see them.
-- The black walls, the boards, the white wall and the ducts are painted by `tools/textures/pavilion_textures.py`.
-- People and furniture still get light from the usual lamps of `studio_whitebox.tscn`. On air the baked light is almost off and only the lamps of the set are left, see `scripts/on_air.gd`.
+- The round stage (carpet, desk, armchair, panels with lamps, red curtain) is a place of its own: `stage.py` bakes it to `assets/stage`, and `scenes/curtain_set.tscn` puts it into the studio, the vision and the last dream. Its shapes are in `stage_parts.py`, `studio.py` uses them again to throw shadows. After a change bake both.
+- The camera on a tripod, the control desk and the sofa are models of the game (`tools/blender/studio`). In `studio.py` they are plain boxes in the part `Proxy`, together with the stage: they throw baked shadows and do not go to the game.
+- The hall is 13.5 x 11 m and 4.8 m high. The stage stands at (3.3, 0.14, -9). Everything of the show is measured from it: `OnAir` and `Intro` in `act1_studio_air.tscn` are moved as whole nodes, the numbers in `on_air.gd` stay the same.
+- `Wear` holds everything that has gone bad with the years: props, the bucket, peeled paint. The memory of the first year hides it, so it throws no shadows. `Stands` are the big camera and the two folding chairs, the camera on air does not see them.
+- The textures are painted by `tools/textures/stage_textures.py` and `pavilion_textures.py`.
+- People and furniture still get light from the usual lamps of `studio_whitebox.tscn`. On air the baked light of the hall is almost off and only the lamps of the stage are left, see `scripts/on_air.gd`.
 
 The `.blend` files are temporary, do not commit them.
 
@@ -31,3 +32,9 @@ In the game `scripts/baked_place.gd` adds the pictures of light together. In the
 `shades` says which materials shine with it, and `lamps` what is on at the beginning.
 
 Import settings: the `.glb` without LODs and with `Force Disable Compression`, `light_*.png` without mipmaps, all other pictures with them.
+
+## How old a place looks
+
+Every place is dirty, faded and dark in the corners before any stress. The shader adds it, so the textures themselves stay clean:
+`assets/shaders/stress.gdshaderinc` puts dirt on the walls and floors, `assets/shaders/retro_screen.gdshader` takes the colors away.
+`mood` of the node `Gloom` says how much of it a place gets, from 0 to 1. The studio has 0.5, because its red and its lamps have to stay warm, and a warm `cast` in its screen material.
