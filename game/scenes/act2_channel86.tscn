@@ -1,0 +1,198 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/day_place.gd" id="day_place_gd"]
+[ext_resource type="PackedScene" path="res://scenes/channel86_walk.tscn" id="channel86_walk_tscn"]
+[ext_resource type="Script" path="res://scripts/person_place.gd" id="person_place_gd"]
+[ext_resource type="PackedScene" path="res://scenes/worker86.tscn" id="worker86_tscn"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable_gd"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="paper_png"]
+[ext_resource type="Script" path="res://scripts/conversation.gd" id="conversation_gd"]
+[ext_resource type="Script" path="res://scripts/talk.gd" id="talk_gd"]
+[ext_resource type="PackedScene" path="res://scenes/broadcast_ui.tscn" id="broadcast_ui_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/talk_ui.tscn" id="talk_ui_tscn"]
+[ext_resource type="Script" path="res://scripts/day_rules.gd" id="day_rules_gd"]
+
+[sub_resource type="BoxShape3D" id="WorkerReach"]
+size = Vector3(0.62, 1.1, 0.62)
+
+[sub_resource type="BoxShape3D" id="NoticeReach"]
+size = Vector3(0.27, 0.09, 0.337)
+
+[sub_resource type="StandardMaterial3D" id="NoticePaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.2, 0.194, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="NoticePage"]
+material = SubResource("NoticePaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[sub_resource type="BoxShape3D" id="TariffReach"]
+size = Vector3(0.27, 0.09, 0.337)
+
+[sub_resource type="StandardMaterial3D" id="TariffPaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.2, 0.194, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="TariffPage"]
+material = SubResource("TariffPaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[sub_resource type="BoxShape3D" id="CertificateReach"]
+size = Vector3(0.27, 0.09, 0.337)
+
+[sub_resource type="StandardMaterial3D" id="CertificatePaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.2, 0.194, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="CertificatePage"]
+material = SubResource("CertificatePaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[node name="Act2Channel86" instance=ExtResource("channel86_walk_tscn")]
+script = ExtResource("day_place_gd")
+people_air = Color(0.55, 0.57, 0.62, 1)
+people_air_energy = 0.55
+
+[node name="People" type="Node3D" parent="Screen/World"]
+
+[node name="PeopleLights" type="Node3D" parent="Screen/World"]
+
+[node name="Conversations" type="Node3D" parent="Screen/World"]
+
+[node name="Worker" type="Marker3D" parent="Screen/World/People"]
+transform = Transform3D(-0.82904, 0, 0.55919, 0, 1, 0, -0.55919, 0, -0.82904, 2.58, 0, 1.72)
+script = ExtResource("person_place_gd")
+at_desk = true
+
+[node name="Seat" type="Marker3D" parent="Screen/World/People/Worker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.034332, 0.5, -0.19396)
+
+[node name="Left" type="Marker3D" parent="Screen/World/People/Worker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.17543, 0.79, 0.3837)
+
+[node name="Right" type="Marker3D" parent="Screen/World/People/Worker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.22868, 0.79, 0.23174)
+
+[node name="Person" parent="Screen/World/People/Worker" instance=ExtResource("worker86_tscn")]
+
+[node name="Operator" parent="Screen/World/Seats"]
+position = Vector3(2.5, -20, 1.95)
+
+[node name="Worker" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 1, 1.9)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Поздороваться"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Worker"]
+shape = SubResource("WorkerReach")
+
+[node name="Notice" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 3.5, 0.752, 1.42)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Notice"]
+shape = SubResource("NoticeReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Notice"]
+cast_shadow = 0
+mesh = SubResource("NoticePage")
+
+[node name="Tariff" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, 2, 0.752, 1.38)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Tariff"]
+shape = SubResource("TariffReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Tariff"]
+cast_shadow = 0
+mesh = SubResource("TariffPage")
+
+[node name="Certificate" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 3.52, 0.756, 1.12)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Certificate"]
+shape = SubResource("CertificateReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Certificate"]
+cast_shadow = 0
+mesh = SubResource("CertificatePage")
+
+[node name="Worker" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud")]
+script = ExtResource("conversation_gd")
+person = NodePath("../../People/Worker/Person")
+who = "Сотрудник"
+talk = NodePath("Talk")
+player = NodePath("../../Player")
+hud = NodePath("../../../../InteractionUI")
+near = 34
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversations/Worker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.85, -0.08, 1.22)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversations/Worker"]
+near = 0.05
+far = 60.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversations/Worker" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_channel86_talks.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
+[node name="Desk" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.4, 1.15, 1.4)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 0.8
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 2.2
+
+[node name="Screens" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.4, 1.4, 1)
+light_color = Color(0.55, 0.66, 1, 1)
+light_energy = 1
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 2.4
+
+[node name="Room" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.4, 2.3, 2.6)
+light_color = Color(0.8, 0.84, 0.95, 1)
+light_energy = 0.8
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 3.6
+
+[node name="BroadcastUI" parent="." instance=ExtResource("broadcast_ui_tscn")]
+
+[node name="TalkUI" parent="." instance=ExtResource("talk_ui_tscn")]
+
+[node name="Rules" type="Node" parent="." node_paths=PackedStringArray("objects", "conversations", "player", "hud", "ui", "people")]
+script = ExtResource("day_rules_gd")
+file = "res://dialogue/act2_channel86.json"
+objects = NodePath("../Screen/World/Objects")
+conversations = NodePath("../Screen/World/Conversations")
+player = NodePath("../Screen/World/Player")
+hud = NodePath("../InteractionUI")
+ui = NodePath("../BroadcastUI")
+people = NodePath("../Screen/World/People")
+
+

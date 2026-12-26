@@ -1,0 +1,306 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/act2_cable.gd" id="act2_cable_gd"]
+[ext_resource type="PackedScene" path="res://scenes/cable_walk.tscn" id="cable_walk_tscn"]
+[ext_resource type="Script" path="res://scripts/person_place.gd" id="person_place_gd"]
+[ext_resource type="PackedScene" path="res://scenes/technician.tscn" id="technician_tscn"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable_gd"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="paper_png"]
+[ext_resource type="Script" path="res://scripts/conversation.gd" id="conversation_gd"]
+[ext_resource type="Script" path="res://scripts/talk.gd" id="talk_gd"]
+[ext_resource type="Script" path="res://scripts/tv_set.gd" id="tv_set_gd"]
+[ext_resource type="Script" path="res://scripts/tv_program.gd" id="tv_program_gd"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tv_hiss.ogg" id="tv_hiss_ogg"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tv_button.ogg" id="tv_button_ogg"]
+[ext_resource type="PackedScene" path="res://scenes/antenna.tscn" id="antenna_tscn"]
+[ext_resource type="Script" path="res://scripts/tv_tuner.gd" id="tv_tuner_gd"]
+[ext_resource type="AudioStream" path="res://assets/sounds/knob.wav" id="knob_wav"]
+[ext_resource type="PackedScene" path="res://scenes/broadcast_ui.tscn" id="broadcast_ui_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/talk_ui.tscn" id="talk_ui_tscn"]
+[ext_resource type="Script" path="res://scripts/day_rules.gd" id="day_rules_gd"]
+
+[sub_resource type="BoxShape3D" id="TechnicianReach"]
+size = Vector3(0.62, 1.1, 0.62)
+
+[sub_resource type="BoxShape3D" id="TechnicianNightReach"]
+size = Vector3(0.6, 1.7, 0.6)
+
+[sub_resource type="BoxShape3D" id="ScheduleReach"]
+size = Vector3(0.38, 0.12, 0.3)
+
+[sub_resource type="BoxShape3D" id="RecorderReach"]
+size = Vector3(0.4, 0.3, 0.5)
+
+[sub_resource type="BoxShape3D" id="PlacementPaperReach"]
+size = Vector3(0.27, 0.09, 0.337)
+
+[sub_resource type="StandardMaterial3D" id="PlacementPaperPaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.2, 0.194, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="PlacementPaperPage"]
+material = SubResource("PlacementPaperPaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[sub_resource type="BoxShape3D" id="ZonePaperReach"]
+size = Vector3(0.27, 0.09, 0.337)
+
+[sub_resource type="StandardMaterial3D" id="ZonePaperPaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.2, 0.194, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="ZonePaperPage"]
+material = SubResource("ZonePaperPaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[sub_resource type="QuadMesh" id="TvScreen"]
+size = Vector2(0.424, 0.34)
+
+[node name="Act2Cable" instance=ExtResource("cable_walk_tscn")]
+script = ExtResource("act2_cable_gd")
+people_air = Color(0.58, 0.58, 0.55, 1)
+people_air_energy = 0.5
+
+[node name="People" type="Node3D" parent="Screen/World"]
+
+[node name="PeopleLights" type="Node3D" parent="Screen/World"]
+
+[node name="Conversations" type="Node3D" parent="Screen/World"]
+
+[node name="Technician" type="Marker3D" parent="Screen/World/People"]
+transform = Transform3D(-0.88295, 0, -0.46947, 0, 1, 0, 0.46947, 0, -0.88295, 7.05, 0, 5.7)
+script = ExtResource("person_place_gd")
+at_desk = true
+
+[node name="Seat" type="Marker3D" parent="Screen/World/People/Technician"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.032088, 0.5, -0.20945)
+
+[node name="Left" type="Marker3D" parent="Screen/World/People/Technician"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.28491, 0.8, 0.30154)
+
+[node name="Right" type="Marker3D" parent="Screen/World/People/Technician"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.17758, 0.8, 0.41154)
+
+[node name="Person" parent="Screen/World/People/Technician" instance=ExtResource("technician_tscn")]
+
+[node name="TechnicianNight" type="Marker3D" parent="Screen/World/People"]
+transform = Transform3D(0.45399, 0, 0.89101, 0, 1, 0, -0.89101, 0, 0.45399, 5.35, 0, 5.05)
+script = ExtResource("person_place_gd")
+
+[node name="Person" parent="Screen/World/People/TechnicianNight" instance=ExtResource("technician_tscn")]
+
+[node name="Technician" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.12, 1, 5.9)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Поздороваться"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Technician"]
+shape = SubResource("TechnicianReach")
+
+[node name="TechnicianNight" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.35, 1, 5.05)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Поговорить с техником"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/TechnicianNight"]
+shape = SubResource("TechnicianNightReach")
+
+[node name="Schedule" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.5, 0.8, 4.88)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать план воспроизведения"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Schedule"]
+shape = SubResource("ScheduleReach")
+
+[node name="Recorder" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.12, 1.02, 5.55)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Осмотреть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Recorder"]
+shape = SubResource("RecorderReach")
+
+[node name="PlacementPaper" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 7.62, 0.752, 5.24)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/PlacementPaper"]
+shape = SubResource("PlacementPaperReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/PlacementPaper"]
+cast_shadow = 0
+mesh = SubResource("PlacementPaperPage")
+
+[node name="ZonePaper" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 6.86, 0.752, 5.26)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/ZonePaper"]
+shape = SubResource("ZonePaperReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/ZonePaper"]
+cast_shadow = 0
+mesh = SubResource("ZonePaperPage")
+
+[node name="Technician" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud")]
+script = ExtResource("conversation_gd")
+person = NodePath("../../People/Technician/Person")
+who = "Техник"
+talk = NodePath("Talk")
+player = NodePath("../../Player")
+hud = NodePath("../../../../InteractionUI")
+near = 34
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversations/Technician"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.8, -0.08, 4.98)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversations/Technician"]
+near = 0.05
+far = 60.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversations/Technician" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_cable_talks.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
+[node name="TechnicianNight" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud")]
+script = ExtResource("conversation_gd")
+person = NodePath("../../People/TechnicianNight/Person")
+who = "Техник"
+talk = NodePath("Talk")
+player = NodePath("../../Player")
+hud = NodePath("../../../../InteractionUI")
+near = 36
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversations/TechnicianNight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.5, 0, 5.75)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversations/TechnicianNight"]
+near = 0.05
+far = 60.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversations/TechnicianNight" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_cable_talks.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
+[node name="Desk" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.7, 1.15, 5.2)
+light_color = Color(1, 0.76, 0.5, 1)
+light_energy = 0.6
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 2
+
+[node name="Room" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.9, 2.4, 6.1)
+light_color = Color(1, 0.94, 0.8, 1)
+light_energy = 1.2
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 3.6
+
+[node name="Duty" type="Marker3D" parent="Screen/World/Entrances"]
+transform = Transform3D(0.99939, 0, 0.034899, 0, 1, 0, -0.034899, 0, 0.99939, 7.05, 0, 6.45)
+
+[node name="TvSet" type="Node3D" parent="Screen/World"]
+transform = Transform3D(0.99756, 0, -0.069756, 0, 1, 0, 0.069756, 0, 0.99756, 7.101, 1.023, 5.07)
+script = ExtResource("tv_set_gd")
+brightness = 0.35
+
+[node name="Picture" type="SubViewport" parent="Screen/World/TvSet"]
+size = Vector2i(400, 320)
+size_2d_override = Vector2i(200, 160)
+size_2d_override_stretch = true
+render_target_update_mode = 4
+
+[node name="Program" type="Control" parent="Screen/World/TvSet/Picture"]
+script = ExtResource("tv_program_gd")
+text_file = "res://dialogue/act2_cable_tv.json"
+
+[node name="Screen" type="MeshInstance3D" parent="Screen/World/TvSet"]
+cast_shadow = 0
+mesh = SubResource("TvScreen")
+
+[node name="Light" type="OmniLight3D" parent="Screen/World/TvSet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.05, 0.4)
+light_specular = 0.2
+omni_range = 3.5
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="Screen/World/TvSet"]
+volume_db = -10.0
+unit_size = 2.0
+bus = &"Music"
+
+[node name="Hiss" type="AudioStreamPlayer3D" parent="Screen/World/TvSet"]
+stream = ExtResource("tv_hiss_ogg")
+volume_db = -80.0
+unit_size = 3.0
+max_db = -6.0
+bus = &"Music"
+
+[node name="Button" type="AudioStreamPlayer3D" parent="Screen/World/TvSet"]
+stream = ExtResource("tv_button_ogg")
+volume_db = -8.0
+unit_size = 3.0
+
+[node name="Antenna" parent="Screen/World" instance=ExtResource("antenna_tscn")]
+transform = Transform3D(0.99756, 0, -0.069756, 0, 1, 0, 0.069756, 0, 0.99756, 7.1, 1.265, 4.98)
+
+[node name="TvTuner" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("tv", "antenna", "player", "hud")]
+script = ExtResource("tv_tuner_gd")
+directions = {
+3: 30.0,
+17: -24.0,
+86: 12.0
+}
+channel = 3
+tv = NodePath("../TvSet")
+antenna = NodePath("../Antenna")
+player = NodePath("../Player")
+hud = NodePath("../../../InteractionUI")
+keys = "[A] [D] канал      [W] [S] антенна      [E] отойти"
+
+[node name="Camera" type="Camera3D" parent="Screen/World/TvTuner"]
+transform = Transform3D(0.99756, -0.0052, 0.06956, 0, 0.99723, 0.07432, -0.06976, -0.07414, 0.9948, 7.03, 1.15, 6.06)
+fov = 44.0
+near = 0.05
+
+[node name="Joint" type="AudioStreamPlayer" parent="Screen/World/TvTuner"]
+stream = ExtResource("knob_wav")
+volume_db = -20.0
+max_polyphony = 3
+
+[node name="BroadcastUI" parent="." instance=ExtResource("broadcast_ui_tscn")]
+
+[node name="TalkUI" parent="." instance=ExtResource("talk_ui_tscn")]
+
+[node name="Rules" type="Node" parent="." node_paths=PackedStringArray("objects", "conversations", "player", "hud", "ui", "people")]
+script = ExtResource("day_rules_gd")
+file = "res://dialogue/act2_cable.json"
+objects = NodePath("../Screen/World/Objects")
+conversations = NodePath("../Screen/World/Conversations")
+player = NodePath("../Screen/World/Player")
+hud = NodePath("../InteractionUI")
+ui = NodePath("../BroadcastUI")
+people = NodePath("../Screen/World/People")
+
+[connection signal="channel_changed" from="Screen/World/TvTuner" to="." method="_on_channel_changed"]
+[connection signal="caught" from="Screen/World/TvTuner" to="." method="_on_channel_caught"]
