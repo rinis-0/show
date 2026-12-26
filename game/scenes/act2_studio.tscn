@@ -223,7 +223,7 @@ position = Vector3(4.4, 1.05, 2.12)
 [node name="People" type="Node3D" parent="Screen/World"]
 
 [node name="OldPlan" type="Area3D" parent="Screen/World/Objects"]
-transform = Transform3D(0.95106, 0, -0.30902, 0, 1, 0, 0.30902, 0, 0.95106, 2.75, 0.775, -4.86)
+transform = Transform3D(0.9511, 0, -0.309, 0, 1, 0, 0.309, 0, 0.9511, 2.75, 0.915, -7.86)
 monitoring = false
 script = ExtResource("interactable_gd")
 prompt = "Открыть старую папку с планами"
@@ -236,7 +236,7 @@ cast_shadow = 0
 mesh = SubResource("OldPlanPage")
 
 [node name="Early" type="Area3D" parent="Screen/World/Objects"]
-transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, 2.74, 0.775, -4.86)
+transform = Transform3D(0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, 0.9703, 2.74, 0.915, -7.86)
 monitoring = false
 script = ExtResource("interactable_gd")
 prompt = "Прочитать ранний лист"
@@ -249,7 +249,7 @@ cast_shadow = 0
 mesh = SubResource("EarlyPage")
 
 [node name="Support" type="Area3D" parent="Screen/World/Objects"]
-transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 3.72, 0.775, -4.82)
+transform = Transform3D(0.9903, 0, -0.1392, 0, 1, 0, 0.1392, 0, 0.9903, 3.72, 0.915, -7.82)
 monitoring = false
 script = ExtResource("interactable_gd")
 prompt = "Прочитать письма из папки"
@@ -262,7 +262,7 @@ cast_shadow = 0
 mesh = SubResource("SupportPage")
 
 [node name="Late" type="Area3D" parent="Screen/World/Objects"]
-transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 3.98, 0.778, -4.9)
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1, 0, -0.2079, 0, 0.9781, 3.98, 0.918, -7.9)
 monitoring = false
 script = ExtResource("interactable_gd")
 prompt = "Прочитать поздний лист"
@@ -448,7 +448,7 @@ prompt = "Поговорить с продюсером"
 shape = SubResource("ProducerReach")
 
 [node name="Guest" type="Marker3D" parent="Screen/World"]
-transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 4.42, 0, -4.95)
+transform = Transform3D(0.9903, 0, -0.1392, 0, 1, 0, 0.1392, 0, 0.9903, 4.42, 0.14, -7.95)
 script = ExtResource("person_place_gd")
 
 [node name="Seat" type="Marker3D" parent="Screen/World/Guest"]
@@ -457,7 +457,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.034793, 0.5, -0.24757)
 [node name="Person" parent="Screen/World/Guest" instance=ExtResource("sokolov_tscn")]
 
 [node name="GuestChair" parent="Screen/World" instance=ExtResource("office_chair_tscn")]
-transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 4.42, 0, -5.22)
+transform = Transform3D(0.9903, 0, -0.1392, 0, 1, 0, 0.1392, 0, 0.9903, 4.42, 0.14, -8.22)
 
 [node name="Editor" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud")]
 script = ExtResource("conversation_gd")

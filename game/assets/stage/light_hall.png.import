@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bbc8hgyvmbo3w"
-path="res://.godot/imported/stage_floor.png-fce8b2ea00b4112054dadd82fe0cb4f1.ctex"
+uid="uid://11mpd3nxpkl5"
+path="res://.godot/imported/light_hall.png-6ed447acb2f0ce6797871541fb42ed01.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/places/stage_floor.png"
-dest_files=["res://.godot/imported/stage_floor.png-fce8b2ea00b4112054dadd82fe0cb4f1.ctex"]
+source_file="res://assets/stage/light_hall.png"
+dest_files=["res://.godot/imported/light_hall.png-6ed447acb2f0ce6797871541fb42ed01.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
