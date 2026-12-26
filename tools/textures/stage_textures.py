@@ -19,9 +19,9 @@ def lit(height, strength):
 t = paint((106, 18, 17), 8, 5, 512, 512) * (1 + noise(512, 512, 130, 5) * .10 + noise(512, 512, 50, 2) * .07)[..., None]
 save('velvet_red', b.stains(t, (70, 20, 20), .5, 120, 24) * (1 - .10 * spots(9)))
 
-# Boards wrapped in grey cloth against echo, with the marks of hands and moisture.
-t = b.weave((104, 92, 82), 9, 128, 512, 512, .10) * (1 + noise(512, 512, 200, 9) * .045)[..., None]
-save('panel_felt', b.stains(t, (62, 52, 46), .55, 150, 60) * (1 - .10 * spots(16)))
+# Boards wrapped in grey cloth against echo. They are old, but somebody goes over them with a brush.
+t = b.weave((104, 92, 82), 9, 128, 512, 512, .10) * (1 + noise(512, 512, 200, 60) * .02)[..., None]
+save('panel_felt', b.stains(t, (84, 74, 65), .07, 170, 90))
 
 # Walnut veneer under old varnish: the grain lies along the front of the desk.
 t = b.wood((112, 56, 30), 0, rings=7, strength=1.25, knots=.0, gloss=6); t = b.stains(t, (58, 28, 18), .45, 60, 120) + b.scratches(512, 512, 90, 60, .5)[..., None] * 24
@@ -31,16 +31,14 @@ save('walnut', t)
 t = b.wood((74, 54, 42), 5, rings=2.6, strength=.9, knots=.2, gloss=2); t = b.stains(t, (40, 32, 28), .5, 110) + b.scratches(512, 512, 200, 80, .8)[..., None] * 24
 save('stage_dark', t * (1 - .12 * spots(12)))
 
-# Concrete that was polished once: patches, cracks, traces of wheels and of water.
-t = paint((98, 92, 86), 11, 6, 512, 512) * (1 + noise(512, 512, 150) * .07 + noise(512, 512, 40) * .05)[..., None]
-t = b.stains(b.stains(t, (56, 50, 46), .7, 130), (128, 116, 102), .35, 70); t *= 1 - .42 * b.cracks(512, 512, 120, .035)[..., None]
-t = t + b.scratches(512, 512, 130, 200, .25)[..., None] * 18 - b.scratches(512, 512, 50, 300, .15)[..., None] * 22; save('concrete_floor', t * (1 - .13 * spots(7)))
+# A smooth poured floor under old polish: it has lost its shine, but it is whole and clean.
+t = paint((104, 97, 90), 6, 3, 512, 512) * (1 + noise(512, 512, 170) * .03 + noise(512, 512, 50) * .015)[..., None]
+t = b.stains(t, (84, 77, 70), .20, 160) + b.scratches(512, 512, 40, 160, .3)[..., None] * 9 - b.scratches(512, 512, 14, 260, .15)[..., None] * 10; save('concrete_floor', t)
 
-# Big plates of the walls with painted seams and bolts; damp has run down from every seam.
-row, col = y % 256, x % 256; seam = np.exp(-(np.minimum(row, 256 - row) / 2.4) ** 2) + np.exp(-(np.minimum(col, 256 - col) / 2.4) ** 2); own = rng.normal(0, 1, (2, 2))[(y // 256).astype(int), (x // 256).astype(int)]
-bolt = sum(np.exp(-(((row - r) ** 2 + (col - c) ** 2) / 16)) for r in (18, 238) for c in (18, 238)); h = -seam * 3 + bolt * 2.5 + noise(512, 512, 5) * .35 + noise(512, 512, 22) * .5
-t = paint((82, 77, 72), 9, 5, 512, 512) * (1 + own * .06)[..., None] * lit(h, .10) * (1 - .55 * np.clip(seam, 0, 1))[..., None]
-run = np.clip(noise(512, 512, 200, 7) - .3, 0, 2) * np.exp(-row / 120); t *= 1 - .26 * np.clip(run, 0, 1.6)[..., None]; save('wall_plate', b.stains(b.stains(t, (52, 45, 40), .65, 120, 60), (104, 72, 50), .22, 50, 16))
+# Sound boards on the walls, painted over many times with a roller: the joints are filled, one board is a little warmer than the next.
+row, col = y % 256, x % 256; seam = np.exp(-(np.minimum(row, 256 - row) / 1.7) ** 2) * .55 + np.exp(-(np.minimum(col, 256 - col) / 1.7) ** 2); own = rng.normal(0, 1, (2, 2))[(y // 256).astype(int), (x // 256).astype(int)]
+t = paint((116, 97, 74), 3, 1.5, 512, 512) * (1 + own[..., None] * .014) * lit(-seam * .9 + noise(512, 512, 3) * .05 + noise(512, 512, 9) * .03, .10) * (1 - .20 * np.clip(seam, 0, 1))[..., None]
+save('wall_plate', b.stains(t, (98, 82, 62), .14, 190))
 
 # The skin of a flight case: black laminate with a fine pattern and grey scratches.
 t = paint((40, 39, 40), 4, 4) * (1 + .10 * np.sin(np.pi * x / 4) * np.sin(np.pi * y / 4))[:256, :256, None]; save('case_black', t + b.scratches(256, 256, 70, 60, 1.5)[..., None] * 52)
