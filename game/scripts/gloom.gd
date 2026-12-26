@@ -10,6 +10,7 @@ extends Node
 static var stress := 1
 
 const WORST := 4
+const AGE := preload("res://assets/textures/age.png")
 const GRIME := preload("res://assets/textures/grime.png")
 ## Seconds for one level: slow enough not to be a cut.
 const CHANGE_TIME := 0.5
@@ -19,15 +20,22 @@ const STORY_SPEED := 0.015
 const HAZE := [1.0, 1.5, 2.2, 3.0]
 const HAZE_LIGHT := [1.0, 0.95, 0.85, 0.75]
 const OUTSIDE := [1.0, 0.74, 0.5, 0.32]
+## How far the sun is behind the clouds before any stress.
+const OVERCAST := 0.6
 const AIR := [1.0, 0.88, 0.74, 0.62]
 
 @export var environment: WorldEnvironment
 ## The color that is left when all the others are gone.
 @export var tint := Color(0.94, 1.0, 1.0)
+## How old, dirty and gray the place is before any stress: from 0 (as it was painted) to 1.
+@export_range(0.0, 1.0) var mood := 1.0
 @export_group("Light")
 ## A location with baked light, and for each of its groups what is left at the four levels.
 @export var room: BakedRoom
 @export var groups := {}
+## A part of the location that brings its own baked light, like the round stage in the studio.
+@export var stage: BakedRoom
+@export var stage_groups := {}
 ## Usual lamps, and what is left of them.
 @export var lights: Array[Light3D] = []
 @export var lights_left := [1.0, 0.88, 0.74, 0.6]
@@ -50,6 +58,8 @@ func _ready() -> void:
 	# The test slider works while the game is paused.
 	process_mode = PROCESS_MODE_ALWAYS
 	RenderingServer.global_shader_parameter_set("stress_grime", GRIME)
+	RenderingServer.global_shader_parameter_set("age_map", AGE)
+	RenderingServer.global_shader_parameter_set("mood", mood)
 	RenderingServer.global_shader_parameter_set("stress_tint", Vector3(tint.r, tint.g, tint.b))
 	for light in lights:
 		_energy[light] = light.light_energy
@@ -70,6 +80,7 @@ func stay_clean() -> void:
 
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set("stress", 0.0)
+	RenderingServer.global_shader_parameter_set("mood", 1.0)
 
 
 func _process(delta: float) -> void:
@@ -97,16 +108,22 @@ func _show(level: float) -> void:
 	for view: MeshInstance3D in _panes:
 		_dim_pane(view)
 	if evening:
-		evening.gloom = depth
+		evening.gloom = lerpf(OVERCAST * mood, 1.0, depth)
 	else:
 		_air.ambient_light_energy = _usual_air.ambient_light_energy * _at(AIR)
 	for light: Light3D in _energy:
 		light.light_energy = _energy[light] * _at(lights_left)
 	if room:
-		var left := {}
-		for group: String in groups:
-			left[group] = _at(groups[group])
-		room.weaken(left)
+		room.weaken(_left_of(groups))
+	if stage:
+		stage.weaken(_left_of(stage_groups))
+
+
+func _left_of(levels: Dictionary) -> Dictionary:
+	var left := {}
+	for group: String in levels:
+		left[group] = _at(levels[group])
+	return left
 
 
 ## The picture may be changed by the story, for example in the morning.

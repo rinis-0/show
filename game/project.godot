@@ -75,6 +75,14 @@ textures/vram_compression/import_etc2_astc=true
 
 [shader_globals]
 
+age_map={
+"type": "sampler2D",
+"value": "res://assets/textures/age.png"
+}
+mood={
+"type": "float",
+"value": 1.0
+}
 room_open={
 "type": "sampler3D",
 "value": ""

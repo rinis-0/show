@@ -436,7 +436,7 @@ environment = NodePath("../Screen/World/Place/Environment")
 tint = Color(1, 0.98, 0.93, 1)
 room = NodePath("../Screen/World/Place")
 groups = {
-"day": [1.0, 0.8, 0.6, 0.44],
+"day": [0.8, 0.66, 0.52, 0.4],
 "lamps": [1.0, 0.94, 0.86, 0.78],
 "desk": [1.0, 1.0, 1.0, 0.95]
 }
