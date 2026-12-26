@@ -11,7 +11,7 @@ const WHITE := Color(0.94, 0.94, 0.9)
 ## Seconds for one card with words.
 @export var card_time := 3.6
 
-## "off", "snow", "concert", "garden", "ads", "fishing", "chess" or "card".
+## "off", "snow", "concert", "garden", "ads", "fishing", "chess", "card", "no_programs" or "over".
 var program := "off":
 	set(value):
 		program = value
@@ -67,7 +67,7 @@ func _draw() -> void:
 			_draw_fishing()
 		"chess":
 			_draw_chess()
-		"card":
+		"card", "no_programs", "over":
 			_draw_end_card()
 	draw_set_transform(Vector2.ZERO)
 	if noise > 0.0:

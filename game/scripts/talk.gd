@@ -2,6 +2,7 @@ class_name Talk
 extends Node
 ## A talk with answers of the player, from a data file:
 ## {"name of a part": {"lines": ["Who: ..."], "answers": [{"text": "...", "next": "part"}], "next": "part"}}
+## "sets" of a part is remembered in Story. An answer with "when" is offered only if it fits, see Story.fits().
 ## A part without answers goes on to "next". Without "next" the talk is over.
 ## The chosen answer is not repeated: the player has just read it.
 
@@ -41,8 +42,9 @@ func play(part_name: String) -> void:
 		part_started.emit(part_name)
 		for line: String in part.get("lines", []):
 			await _say(line)
+		Story.learn(part.get("sets", []))
 		var next: String = part.get("next", "")
-		var answers: Array = part.get("answers", [])
+		var answers: Array = part.get("answers", []).filter(func(answer: Dictionary) -> bool: return Story.fits(answer.get("when", [])))
 		if not answers.is_empty():
 			ui.hide_line()
 			ui.show_hint(CHOICE_HINT)

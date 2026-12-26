@@ -13,6 +13,9 @@ signal speaker_changed(who: String)
 @export var room_lights: Array[Light3D] = []
 ## Stands where the picture is taken from, so it is hidden while on air.
 @export var behind_camera: Array[Node3D] = []
+## Somebody who has been invited, and the name in the lines.
+@export var guest: Person
+@export var guest_name := ""
 
 const SEAT := Vector3(3.3, Host.STANDING_HEIGHT - 0.37, -5.35)
 const SEAT_VIEW := Vector3(3.2, 1.16, -1.6)
@@ -22,6 +25,8 @@ const VIEWS := {
 	"desk": [20.0, Vector3(-0.3, -0.1, 0.0), 19.0],
 	"close": [12.5, Vector3(-0.06, 0.02, 0.0), 11.6],
 	"wide": [21.0, Vector3(-0.3, -0.06, 0.0), 27.0],
+	"guest": [14.5, Vector3(1.12, -0.08, 0.1), 13.6],
+	"both": [27.0, Vector3(0.45, -0.16, 0.0), 25.5],
 }
 const ZOOM_TIME := 9.0
 ## What is left of the light of the room while on air: the corners are dark, but they are there.
@@ -64,6 +69,8 @@ func show_desk(view := "desk") -> void:
 ## The host says the line, or somebody else if the line begins with a name.
 func say(line: String) -> void:
 	host.talking = speaker_of(line) == "" and not ui.skipping
+	if guest:
+		guest.talking = speaker_of(line) == guest_name and not ui.skipping
 	speaker_changed.emit("-" if ui.skipping else speaker_of(line))
 	await ui.speak(line)
 	_on_line_spoken()
@@ -71,6 +78,8 @@ func say(line: String) -> void:
 
 func _on_line_spoken() -> void:
 	host.talking = false
+	if guest:
+		guest.talking = false
 	speaker_changed.emit("-")
 
 
