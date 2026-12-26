@@ -25,8 +25,8 @@ const VIEWS := {
 	"desk": [20.0, Vector3(-0.3, -0.1, 0.0), 19.0],
 	"close": [12.5, Vector3(-0.06, 0.02, 0.0), 11.6],
 	"wide": [21.0, Vector3(-0.3, -0.06, 0.0), 27.0],
-	"guest": [14.5, Vector3(1.12, -0.08, 0.1), 13.6],
-	"both": [27.0, Vector3(0.45, -0.16, 0.0), 25.5],
+	"guest": [14.5, Vector3(0.96, -0.08, 0.1), 13.6],
+	"both": [24.0, Vector3(0.22, -0.16, 0.0), 22.5],
 }
 const ZOOM_TIME := 9.0
 ## What is left of the light of the room while on air: the corners are dark, but they are there.
