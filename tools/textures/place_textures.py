@@ -310,6 +310,24 @@ put('notice_price', notice('ОБЪЯВЛЕНИЯ', ('Продажа: 40 за с�
 
 
 
+def books(n=22):
+    """Old books, most of them read once."""
+    d = Pen(n * 4, 30, (24, 18, 16), 4); u = 0
+    while u < n * 4 - 2: w = rng.uniform(2.4, 4.8); c = np.array(((92, 46, 38), (60, 66, 52), (52, 54, 78), (116, 92, 58), (70, 56, 46))[rng.integers(5)]) * rng.uniform(.8, 1.15); d.box((u + .15, rng.uniform(.5, 5), u + w - .15, 30), c, c * .55, .3, .5); [d.line((u + .6, v, u + w - .6, v), (186, 156, 96), .35) for v in (9, 11, 24)]; u += w
+    return aged(d, .16, blur=.3)
+
+
+def handwriting(lines, seed):
+    """A sheet of the old man: a fountain pen, the lines go down to the right."""
+    q = np.random.default_rng(seed); d = Pen(42, 60, (218, 208, 180)); f = d.font('Bradley Hand Bold', 4.0); [d.text(4, 5 + i * 5.2 + q.uniform(-.4, .4), line, f, (36, 40, 86)) for i, line in enumerate(lines)]; return aged(d, .3, (150, 112, 70), blur=.2)
+
+
+place('lawyer'); common(); [put(f'binders{i}', binders(colors=((66, 78, 66), (66, 78, 66), (118, 86, 54), (74, 70, 78)), names=('ИСКИ', 'ОТКАЗЫ', 'СРОКИ', 'АРЕНДА', 'ТРУД', 'ОТВЕТЫ', 'РАЗНОЕ', 'ЖДЕМ'))) for i in range(3)]; put('door_lawyer', plate('ЮРИСТ', 50, 'по записи')); put('diploma', form('ДИПЛОМ', 5, True, 5)); put('landscape', landscape()); put('box0', box_label('ЗАКРЫТО')); put('box1', box_label('ЖДЕМ'))
+put('notice_price', notice('КОНСУЛЬТАЦИЯ', ('Вопрос: бесплатно.', 'Ответ: по тарифу.', 'Надежда не входит', 'в стоимость услуг.'), 64, 44)); put('note_lawyer', note(('Срок ответа', '10 дней', '(рабочих!)')))
+place('study'); common(); [put(f'books{i}', books()) for i in range(3)]; put('landscape', landscape()); put('still_life', still_life()); put('thanks', notice('БЛАГОДАРНОСТЬ', ('Городская библиотека', 'И. С. Орлову', 'за читальный зал'), 60, 42, (226, 216, 186))); put('page0', front_page('ГОРОДСКОЙ ЛИСТОК', 'Фонтан открыт', 7))
+put('hand0', handwriting(('В третий раз.', 'Ленточка новая.', '', 'Если пригодится,', 'не обязательно', 'целиком.'), 1)); put('hand1', handwriting(('В среду', 'была среда.', 'В следующую', 'среду не будет', 'среды.'), 2)); put('hand2', handwriting(('Две правды', 'и одна ложь.', '', 'Коллектив', 'единое целое'), 3))
+
+
 def pack(prints, size):
     """Rows of pictures, the tall ones first. Every picture has a border of its own edge color, so nothing leaks in from the neighbour."""
     out = np.zeros((size, size, 3), 'uint8'); where = {}; u = v = row = 0; pad = 4
