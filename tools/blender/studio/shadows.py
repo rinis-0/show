@@ -10,7 +10,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-LOW, STEP, COUNT = np.array((-4.4, 0.05, -7.2)), .1, (186, 30, 97)  # the same numbers are in room_shadows.gd
+LOW, STEP, COUNT = np.array((-4.7, 0.05, -11.2)), .1, (190, 30, 137)  # the same numbers are in room_shadows.gd
 REACH, RAYS, COLUMNS = .75, 96, 6                                  # how far a neighbour still makes a shadow
 
 

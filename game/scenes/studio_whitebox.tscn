@@ -95,7 +95,9 @@ shades = {
 "tube_corridor": ["corridor", 1.6],
 "bulb_window": ["corridor", 1.1],
 "bulb_booth": ["booth", 1.8],
-"prints_quiet": ["", 0.12]
+"prints_quiet": ["", 0.12],
+"prints_screen": ["", 0.9],
+"prints_exit": ["", 0.8]
 }
 lamps = {
 "studio": 1.0,
@@ -235,18 +237,18 @@ light_cull_mask = 1
 light_energy = 0.35
 
 [node name="StudioTubeLight" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 2.62, -3.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 3.5, -2.6)
 light_color = Color(1, 0.96, 0.88, 1)
-light_energy = 0.42
-omni_range = 6
+light_energy = 0.6
+omni_range = 5.5
 shadow_enabled = true
 
 [node name="StudioTubeLight2" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7, 2.62, -1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7, 3.3, -2.0)
 light_color = Color(1, 0.96, 0.88, 1)
 light_cull_mask = 1
-light_energy = 0.42
-omni_range = 6
+light_energy = 0.6
+omni_range = 8
 
 [node name="CorridorTubeLight" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2.32, 1.2)

@@ -5,9 +5,9 @@ extends Node
 
 @export var volume: Texture3D
 ## The middle of the first cell, the size of a cell and their number: the same as in shadows.py.
-@export var low := Vector3(-4.4, 0.05, -7.2)
+@export var low := Vector3(-4.7, 0.05, -11.2)
 @export var cell := 0.1
-@export var cells := Vector3(186, 30, 97)
+@export var cells := Vector3(190, 30, 137)
 
 
 func _enter_tree() -> void:
