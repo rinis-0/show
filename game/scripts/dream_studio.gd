@@ -3,6 +3,8 @@ extends "res://scripts/act1_studio_air.gd"
 
 ## The room as it was years ago.
 @export var is_new := false
+## The room as it will never be: the paint has come off everywhere.
+@export var is_ruined := false
 
 
 func _ready() -> void:
@@ -19,6 +21,7 @@ func _ready() -> void:
 	if is_new:
 		($Gloom as Gloom).stay_clean()
 		$Screen/World/Location/Model/Wear.hide()
+	$Screen/World/Location/Model/Ruin.visible = is_ruined
 	# He stands by the desk already.
 	if entrance == "Desk":
 		_player.stand(_beside_seat)

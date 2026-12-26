@@ -23,6 +23,8 @@ const PLACE_SHINE := {
 @export var groups := {}
 ## Material: the group whose lamp is inside, and how much it glows. An empty group glows always.
 @export var shades := {}
+## Parts of the model that wait until a scene shows them.
+@export var hidden_parts: Array[String] = []
 ## Usual lamps that are only for people and furniture leave this layer out: the light of the walls is counted already.
 @export_flags_3d_render var layers := 1
 
@@ -36,6 +38,8 @@ func _ready() -> void:
 		for surface in part.mesh.get_surface_count():
 			var material_name := part.mesh.surface_get_material(surface).resource_name
 			part.set_surface_override_material(surface, glass if material_name == "glass" else _paint(material_name, {}))
+	for part in hidden_parts:
+		$Model.get_node(part).hide()
 	for group: String in groups:
 		_set_level(lamps.get(group, 0.0), group)
 

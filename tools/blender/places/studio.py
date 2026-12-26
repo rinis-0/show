@@ -1,14 +1,15 @@
 """The studio of the show: a dark hall with a round stage in it, and the common corridor of the house.
 The stage itself is baked on its own, see stage.py. Here it only throws shadows, together with the cameras, the control desk and the sofa, which belong to the game.
 Usage: Blender -b --factory-startup --python-exit-code 1 --python studio.py -- ../../../game/assets studio.blend
-What has gone bad with the years is in the part Wear: the memory of the first year hides it.
+What has gone bad with the years is in the part Wear: the memory of the first year hides it. The hall itself is old but looked after:
+the only water is over the bucket, and it is drawn by the game (leak.gd), because it grows. Peeled paint is in the part Ruin, only a dream shows it.
 """
 import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).parent))
 from stage_parts import *
 
 kit.TILES.update(paint_green=.5, plaster=.5, linoleum=1.0, terrazzo=1.0, plywood=.8, planks=1.0, varnish=.9, rust=1.2, concrete=.6, carpet=1.0, fabric=1.4, metal_dark=2.0)
 kit.TILES.update(duct=1.04)
-STAGE = (3.3, HIGH, -9.0); HALL, LOW = 4.8, 2.7; L, W, D = -4.5, 9.0, 11.0; GRID, TUBES = 3.75, 4.0; X0, X1, Z0, Z1 = -5.0, 14.0, .2, 2.2; DOOR = (7.15, 8.05); LINE = 1.5; PROP = (-2.35, -6.3)
+STAGE = (3.3, HIGH, -9.0); HALL, LOW = 4.8, 2.7; L, W, D = -4.5, 9.0, 11.0; GRID, TUBES = 3.75, 4.0; X0, X1, Z0, Z1 = -5.0, 14.0, .2, 2.2; DOOR = (7.15, 8.05); LINE = 1.5
 HALL_TUBES = ((.6, -3.3, 0, 1), (5.2, -2.9, 0, 1), (7.7, -2.0, 0, 1), (7.4, -5.7, 0, 0), (-2.9, -8.4, 90, 0), (7.4, -9.2, 90, 1), (-2.9, -2.6, 90, 0))        # x, z, turn, on
 DEAD = ((-1.5, 3.3, -4.4, 150, 30), (4.4, 3.34, -3.1, 188, 36))                          # lamps nobody has bought bulbs for: x, y, z, turn, tilt
 wear = lambda: k.named('Wear'); shadow = lambda at, size, color='dark', yaw=0: k.box(at, size, color, 0, yaw=yaw)
@@ -84,7 +85,7 @@ def lights():
         with put(STAGE[0] + x, HIGH + 3.24, STAGE[2] + z, np.degrees(np.arctan2(u - x, w - z)), 62): k.lathe((0, 0, -.10), [(0, 0), (.05, 0), (.06, .04), (.06, .16), (.052, .16), (.05, .06), (0, .05)], 'black+', 14, (0, 90, 0))
         k.tube([(STAGE[0] + x, HIGH + 3.26, STAGE[2] + z), (STAGE[0] + x, GRID, STAGE[2] + z)], .008, 'dark+', 5)
     for a in (118, 95, 72, 45, -12, -40, -68, -95, -118): x, z = on(a, ROUND); k.tube([(STAGE[0] + x, HIGH + TOP + .03, STAGE[2] + z), (STAGE[0] + x, HALL, STAGE[2] + z)], .005, 'steel', 4)
-    k.tube([(-3.6, GRID + .04, -5.0), (-2, 3.62, -5.02), (-.6, GRID + .04, -5.0), (1.4, 3.60, -5.02), (3.2, GRID + .04, -5.0), (5.4, 3.64, -5.05), (6.1, 3.2, -4.5), (6.18, 2.2, -4.3)], .012, 'black', 6, 2); k.tube([(-3.2, 3.84, -7.4), (-1.4, 3.6, -7.4), (.4, 3.82, -7.4), (2.4, 3.62, -7.42), (4.6, 3.84, -7.4), (6.1, 3.3, -7.2), (6.45, 2.2, -6.9)], .010, 'wire_red', 6, 2)
+    k.tube([(-3.6, GRID + .04, -5.0), (-2, 3.62, -5.02), (-.6, GRID + .04, -5.0), (1.4, 3.60, -5.02), (3.2, GRID + .04, -5.0), (5.4, 3.64, -5.05), (6.1, 3.2, -4.5), (6.18, 2.2, -4.3)], .012, 'black', 6, 2)
 
 
 def ducts():
@@ -92,7 +93,7 @@ def ducts():
     for x, y, r, z0 in ((-1.7, 4.22, .27, 0), (4.55, 4.28, .21, 0)):
         k.tube([(x, y, z0), (x, y, -D / 2), (x, y, -D)], r, 'duct', 20); [k.lathe((x, y, z + .03), [(r, 0), (r + .03, 0), (r + .03, .05), (r, .05)], 'steel+', 20, (0, -90, 0)) for z in (-1.2, -3.9, -6.6, -9.3)]; [k.tube([(x + s * (r + .02), y, z), (x + s * (r + .02), HALL, z)], .006, 'dark', 4) for z in (-1.2, -3.9, -6.6, -9.3) for s in (-1, 1)]
         for z in (-2.6, -5.8): k.box((x, y - r - .01, z), (.34, .05, .22), 'grey', .004); [k.box((x, y - r - .037, z - .08 + i * .04), (.30, .006, .012), 'black', 0) for i in range(5)]
-    k.tube([(L, 4.0, -9.55), (0, 4.0, -9.55), (W, 4.0, -9.55)], .13, 'duct', 16); k.tube([(L, 4.42, -1.0), (W, 4.42, -1.0)], .05, 'rust', 10); k.tube([(L, 4.52, -1.14), (W, 4.52, -1.14)], .03, 'wine', 8)
+    k.tube([(L, 4.0, -9.55), (0, 4.0, -9.55), (W, 4.0, -9.55)], .13, 'duct', 16)
 
 
 def flight_case(x, z, yaw, w=.9, h=.6, d=.55, y=0, wheels=True):
@@ -150,7 +151,7 @@ def seats():
     """The chairs of the two people who decide, right in front of the stage."""
     folding_chair(1.45, -2.70, 172, 'chair_director'); folding_chair(4.55, -2.45, 196, 'chair_producer')
     with put(4.55, 0, -2.45, 196): jacket()
-    k.tube([(1.45, .012, -3.2), (2.4, .012, -3.6), (3.6, .012, -3.4), (5.0, .012, -3.9), (6.1, .012, -4.9), (6.5, .012, -5.2)], .010, 'black', 6, 3); k.tube([(3.3, .012, -4.5), (3.0, .012, -3.9), (1.6, .012, -3.9), (.4, .012, -4.4), (-1.0, .012, -4.3), (-2.4, .012, -3.5)], .010, 'dark', 6, 3); k.tube([(5.75, .012, -5.5), (5.9, .012, -5.0), (6.3, .012, -4.6), (6.5, .012, -4.9)], .009, 'black', 6, 2); coil(5.45, 0, -3.95, .15, 'black', 4)
+    k.tube([(3.3, .012, -4.5), (3.7, .012, -3.9), (5.0, .012, -4.0), (6.1, .012, -4.7), (6.5, .012, -5.2)], .010, 'black', 6, 3)
 
 
 def cases():
@@ -384,20 +385,17 @@ def heating():
 def years():
     """Everything that happened to the room since the first show."""
     with wear():
-        x, z = PROP; k.box((x, 2.34, z), (.14, 4.60, .14), 'planks', .006); k.box((x, 4.72, z), (1.2, .12, .24), 'planks', .006, 'x'); k.box((x, .03, z), (.40, .06, .32), 'planks', .005, 'x'); [k.box((x + s * .09, .09, z + .06), (.02, .07, .09), 'planks', .003, roll=s * 18) for s in (-1, 1)]; k.solid((x, 1.5, z), (.18, 3, .18)); [k.tube([(x + s * .45, 4.66, z), (x, 4.1, z)], .035, 'planks', 6) for s in (-1, 1)]
         k.box((3.3, 1.28, .42), (.11, 2.52, .11), 'planks', .006); k.box((3.3, 2.62, .62), (.20, .09, .82), 'planks', .006, 'z'); k.solid((3.3, 1.3, .42), (.12, 2.6, .12))
-        with put(6.7, HALL, -1.6, 0, 90): patch(1.5, 1.1, 'ivory', 21, .003); patch(1.05, .74, 'mustard_dark', 21, .005); patch(.62, .44, 'umber', 21, .007); patch(.24, .18, 'black', 21, .009)          # wet ceiling
         k.lathe((6.7, 0, -1.6), [(0, .006), (.105, 0), (.142, .27), (.150, .27), (.150, .285), (.138, .285), (.104, .014), (0, .012)], 'steel+', 24); k.tube([(-.145 + 6.7, .27, -1.6), (6.60, .36, -1.56), (6.7, .39, -1.55), (6.80, .36, -1.56), (6.845, .27, -1.6)], .005, 'dark+', 6, 1); k.lathe((6.7, .17, -1.6), [(.124, 0), (0, .001)], 'screen_off+', 20); k.solid((6.7, .15, -1.6), (.28, .3, .28))
-        with put(6.80, .0, -1.52, 0, -90): patch(.40, .40, 'umber', 33, .001); patch(.66, .46, 'screen_off+', 31, .002)                                        # and wet floor
+        with put(6.80, .0, -1.52, 0, -90): patch(.34, .30, 'screen_off+', 31, .002)                                        # and wet floor
+        # Tiles have come down from the ceiling of the corridor.
+        for x, z in ((2.7, .82), (3.3, 1.42)): k.box((x, LOW - .002, z), (.58, .006, .58), 'black', 0); k.tube([(x - .29, LOW - .012, z + .1), (x, LOW - .03, z + .05), (x + .29, LOW - .012, z - .05)], .010, 'grey', 6, 1)
+        with put(2.72, 0, .52, 20, 0): k.box((0, .012, 0), (.56, .018, .40), 'ivory', .004)
+    with k.named('Ruin'):
         for x, y, z, yaw, w, h, s in ((W, 2.62, -1.25, -90, 1.2, .72, 41), (W, .62, -1.02, -90, .42, .66, 43), (.75, 3.5, 0, 180, 1.5, 1.1, 47), (-.9, .62, 0, 180, .8, .9, 49), (W, 3.4, -6.6, -90, 1.7, 1.1, 52)):
             with put(x, y, z, yaw): old_wall(w, h, s)
         for x, y, z, yaw, w, h, s in ((13.05, 2.15, Z0, 0, .9, .62, 53), (.2, .62, Z0, 0, .7, .8, 55), (3.25, 1.95, Z1, 180, .62, .8, 57), (-3.9, .75, Z1, 180, .6, .8, 59)):
             with put(x, y, z, yaw): fallen_paint(w, h, s)
-        for x in (1.4, 6.3): k.lathe((x, 2.74, -.24), [(.041, 0), (.043, .03), (.043, .16), (.041, .19)], 'cardboard', 12, (90, 90, 0))                      # rags around the pipe
-        # Tiles have come down from the ceiling of the corridor.
-        for x, z in ((2.7, .82), (3.3, 1.42), (-.3, .82)): k.box((x, LOW - .002, z), (.58, .006, .58), 'black', 0); k.tube([(x - .29, LOW - .012, z + .1), (x, LOW - .03, z + .05), (x + .29, LOW - .012, z - .05)], .010, 'grey', 6, 1)
-        with put(2.72, 0, .52, 20, 0): k.box((0, .012, 0), (.56, .018, .40), 'ivory', .004)
-        k.box((PROP[0], 1.45, PROP[1] + .072), (.12, .17, .003), 'paper', 0, roll=4)
 
 
 def shadows():

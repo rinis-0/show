@@ -79,6 +79,14 @@ age_map={
 "type": "sampler2D",
 "value": "res://assets/textures/age.png"
 }
+damage={
+"type": "float",
+"value": 0.0
+}
+dirt={
+"type": "float",
+"value": 1.0
+}
 mood={
 "type": "float",
 "value": 1.0

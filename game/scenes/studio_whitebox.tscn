@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Shader" path="res://assets/shaders/leak.gdshader" id="leak_shader"]
+[ext_resource type="Script" path="res://scripts/leak.gd" id="leak_script"]
 [ext_resource type="Script" path="res://scripts/wall_clock.gd" id="wall_clock_s"]
 [ext_resource type="Script" path="res://scripts/baked_place.gd" id="baked_place_s"]
 [ext_resource type="PackedScene" path="res://assets/studio/studio.glb" id="studio_model"]
@@ -80,6 +82,15 @@ bottom_radius = 0.071
 height = 0.022
 radial_segments = 20
 
+[sub_resource type="ShaderMaterial" id="LeakWater"]
+shader = ExtResource("leak_shader")
+
+[sub_resource type="QuadMesh" id="LeakOnCeiling"]
+size = Vector2(4.6, 2.2)
+
+[sub_resource type="QuadMesh" id="LeakOnWall"]
+size = Vector2(4.6, 2.02)
+
 [node name="StudioWhitebox" type="Node3D" node_paths=PackedStringArray("glints")]
 script = ExtResource("baked_place_s")
 folder = "res://assets/studio"
@@ -105,6 +116,7 @@ lamps = {
 "corridor": 1.0,
 "booth": 1.0
 }
+hidden_parts = Array[String](["Ruin"])
 layers = 2
 glints = NodePath("Glints")
 glass = SubResource("Glass")
@@ -152,6 +164,22 @@ transform = Transform3D(0.2079, -0.9781, 0, 0.9781, 0.2079, 0, 0, 0, 1, 0, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.046, 0.034)
 cast_shadow = 0
 mesh = SubResource("MinuteHand")
+
+[node name="Leak" type="Node3D" parent="." node_paths=PackedStringArray("wear")]
+script = ExtResource("leak_script")
+wear = NodePath("../Model/Wear")
+
+[node name="OnCeiling" type="MeshInstance3D" parent="Leak"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 6.7, 4.794, -1.1)
+material_override = SubResource("LeakWater")
+cast_shadow = 0
+mesh = SubResource("LeakOnCeiling")
+
+[node name="OnWall" type="MeshInstance3D" parent="Leak"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.7, 3.79, -0.006)
+material_override = SubResource("LeakWater")
+cast_shadow = 0
+mesh = SubResource("LeakOnWall")
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment")

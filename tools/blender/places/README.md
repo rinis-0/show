@@ -21,7 +21,8 @@ The studio is different from the others:
 - The round stage (carpet, desk, armchair, panels with lamps, red curtain) is a place of its own: `stage.py` bakes it to `assets/stage`, and `scenes/curtain_set.tscn` puts it into the studio, the vision and the last dream. Its shapes are in `stage_parts.py`, `studio.py` uses them again to throw shadows. After a change bake both.
 - The camera on a tripod, the control desk and the sofa are models of the game (`tools/blender/studio`). In `studio.py` they are plain boxes in the part `Proxy`, together with the stage: they throw baked shadows and do not go to the game.
 - The hall is 13.5 x 11 m and 4.8 m high. The stage stands at (3.3, 0.14, -9). Everything of the show is measured from it: `OnAir` and `Intro` in `act1_studio_air.tscn` are moved as whole nodes, the numbers in `on_air.gd` stay the same.
-- `Wear` holds everything that has gone bad with the years: props, the bucket, peeled paint. The memory of the first year hides it, so it throws no shadows. `Stands` are the big camera and the two folding chairs, the camera on air does not see them.
+- The hall is old, but somebody looks after it: even painted walls, a clean floor, few pipes and cables. The only water is over the bucket. The game draws it (`scripts/leak.gd`, `assets/shaders/leak.gdshader`), because it grows with the days of the story. Do not add other stains, or this one stops meaning anything.
+- `Wear` holds what has gone bad with the years: the bucket, a prop in the corridor, fallen ceiling tiles. The memory of the first year hides it, so it throws no shadows, and the leak hides with it. `Ruin` is the paint that has come off, only the dream about the old studio shows it (`is_ruined` in `dream_studio.gd`). `Stands` are the big camera and the two folding chairs, the camera on air does not see them.
 - The textures are painted by `tools/textures/stage_textures.py` and `pavilion_textures.py`.
 - People and furniture still get light from the usual lamps of `studio_whitebox.tscn`. On air the baked light of the hall is almost off and only the lamps of the stage are left, see `scripts/on_air.gd`.
 
@@ -37,4 +38,5 @@ Import settings: the `.glb` without LODs and with `Force Disable Compression`, `
 
 Every place is dirty, faded and dark in the corners before any stress. The shader adds it, so the textures themselves stay clean:
 `assets/shaders/stress.gdshaderinc` puts dirt on the walls and floors, `assets/shaders/retro_screen.gdshader` takes the colors away.
-`mood` of the node `Gloom` says how much of it a place gets, from 0 to 1. The studio has 0.5, because its red and its lamps have to stay warm, and a warm `cast` in its screen material.
+The node `Gloom` says how much of it a place gets, from 0 to 1: `mood` takes the colors and the light, `dirt` puts clouds, spots and streaks on the walls and the floor.
+The studio has `mood` 0.5, because its red and its lamps have to stay warm, a warm `cast` in its screen material, and `dirt` 0.2: it is cleaned. Its `story_damage` is 0: the story takes light and colors there, but the only water it brings is the leak.

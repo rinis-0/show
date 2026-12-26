@@ -114,6 +114,7 @@ size = Vector3(0.6, 1.1, 0.6)
 
 [node name="Dream3New" instance=ExtResource("act1_studio_air_tscn")]
 script = ExtResource("dream_studio_gd")
+is_ruined = true
 
 [node name="DreamThings" type="Node3D" parent="Screen/World"]
 
