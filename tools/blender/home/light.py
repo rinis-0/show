@@ -32,7 +32,7 @@ SOFT = .46
 NAME = 'home'
 if 'lights' in bpy.data.texts: q = json.loads(bpy.data.texts['lights'].as_string()); NAME, SIZE, GROUPS, WINDOWS, THIN = q['name'], q['size'], q['groups'], q['windows'], q['thin']
 place = lambda p: Vector((p[0], -p[2], p[1]))
-scene = bpy.context.scene; parts = [bpy.data.objects[n] for n in ('Room', 'Tulle', 'Wear', 'Stands') if n in bpy.data.objects]
+scene = bpy.context.scene; parts = [bpy.data.objects[n] for n in ('Room', 'Tulle', 'Wear', 'Ruin', 'Stands') if n in bpy.data.objects]
 
 
 def export():
@@ -45,7 +45,8 @@ def export():
 def prepare():
     """What light goes through: shades, thin curtains. The glass and the walls for walking are not needed."""
     for name in [o.name for o in bpy.data.objects if 'colonly' in o.name or o.name == 'Glass']: bpy.data.objects.remove(bpy.data.objects[name])
-    if 'Wear' in bpy.data.objects: o = bpy.data.objects['Wear']; o.visible_diffuse = o.visible_shadow = False       # the game can hide it, so it leaves no shadows behind
+    for name in ('Wear', 'Ruin'):                                   # the game can hide them, so they leave no shadows behind
+        if name in bpy.data.objects: o = bpy.data.objects[name]; o.visible_diffuse = o.visible_shadow = False
     for m in bpy.data.materials:
         if not m.use_nodes: continue
         t = m.node_tree; out = next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL'); body = t.nodes['Principled BSDF']; clear = None

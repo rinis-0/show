@@ -19,7 +19,7 @@ HOME = ('cabinet', 'linen', 'leather', 'floor_planks', 'pine_panel', 'carpet_bei
 OURS = dict(vinyl_check=.5, office_wall=.45, ceiling_tiles=1 / 1.2, raised_floor=1 / 1.2, mint_wall=.5, mint_light=.5, hospital_tile=1.25, plaster_warm=.6, laminate=1.1, door_red=.9, carpet_dark=.8, cloth_blue=2.6, cardboard=2.0, blanket_brown=1.6, punched=5.0, whitewash=.5)
 kit.TILES.update(OURS); k = Kit(); rng = k.rng
 # The parts that get baked light. Wear and Stands can be hidden by the game. Proxy only throws shadows: it stands for furniture that belongs to the game.
-LIT = ('Room', 'Tulle', 'Wear', 'Stands')
+LIT = ('Room', 'Tulle', 'Wear', 'Ruin', 'Stands')
 
 
 def floor(x0, z0, x1, z1, material): k.sheet([(x0, 0, z1), (x1, 0, z1), (x1, 0, z0), (x0, 0, z0)], material)
