@@ -68,3 +68,4 @@ func _on_asked(what: String) -> void:
 	elif what == "tv_off":
 		_tv.turn_off()
 		_press_tv()
+		_rules.refresh()
