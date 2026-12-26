@@ -12,7 +12,7 @@ const MISSING_TWICE := "show_missing_twice"
 
 ## From this day on the places look this much worse. Nobody should be able to say on which day it began.
 const LATER_STAGES := [[3, 0.6], [5, 0.7], [7, 0.8], [9, 0.95], [12, 1.1], [13, 1.25], [15, 1.4], [19, 1.5], [22, 1.6],
-	[24, 1.9], [26, 2.1], [28, 2.3], [29, 2.6], [30, 2.8], [40, 1.0]]
+	[24, 1.7], [26, 1.75], [28, 1.8], [29, 1.9], [30, 2.1], [40, 1.0]]
 
 ## 1 is Thursday, the day of show 847.
 static var day := 1
