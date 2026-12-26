@@ -4,6 +4,9 @@ extends SubViewportContainer
 ## The picture is as sharp as the window. Only on very large screens it is drawn smaller
 ## and scaled up softly, so that the game stays fast.
 
+## From this height on, in pixels, half of the edge smoothing is enough.
+const FINE_HEIGHT := 1400
+
 ## The 3D picture never gets lower than this, in pixels.
 @export var least_height := 1000
 
@@ -17,6 +20,11 @@ func _ready() -> void:
 
 func _update_scale() -> void:
 	stretch_shrink = maxi(1, floori(get_viewport_rect().size.y / least_height))
+	# Without smooth edges every seam shimmers when the player moves. Small pixels need less of it.
+	var height := get_viewport_rect().size.y / stretch_shrink
+	for child in get_children():
+		if child is SubViewport:
+			child.msaa_3d = Viewport.MSAA_2X if height >= FINE_HEIGHT else Viewport.MSAA_4X
 
 
 func _input(event: InputEvent) -> void:

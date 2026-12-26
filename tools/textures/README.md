@@ -9,6 +9,7 @@ python episode_textures.py ../../game/assets/textures
 python interface_textures.py ../../game/assets/ui
 python home_textures.py ../../game/assets/home ../blender/home/prints.json
 python place_textures.py ../../game/assets ../blender/places
+python street_textures.py ../../game/assets/street ../blender/street
 python grime.py
 ```
 
