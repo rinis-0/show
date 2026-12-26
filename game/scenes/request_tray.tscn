@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable"]
+[ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="tex_paper"]
+[ext_resource type="Texture2D" path="res://assets/textures/script_page.png" id="tex_page"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="serif"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_sans_bold.ttf" id="bold"]
+
+[sub_resource type="StandardMaterial3D" id="Tin"]
+albedo_color = Color(0.3, 0.34, 0.33, 1)
+roughness = 0.55
+
+[sub_resource type="ShaderMaterial" id="White"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_paper")
+
+[sub_resource type="ShaderMaterial" id="Page"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_page")
+
+[sub_resource type="BoxMesh" id="Back"]
+material = SubResource("Tin")
+size = Vector3(0.27, 0.2, 0.006)
+
+[sub_resource type="BoxMesh" id="Front"]
+material = SubResource("Tin")
+size = Vector3(0.27, 0.12, 0.006)
+
+[sub_resource type="BoxMesh" id="Side"]
+material = SubResource("Tin")
+size = Vector3(0.006, 0.12, 0.066)
+
+[sub_resource type="BoxMesh" id="Floor"]
+material = SubResource("Tin")
+size = Vector3(0.27, 0.006, 0.066)
+
+[sub_resource type="BoxMesh" id="Sheets"]
+material = SubResource("White")
+size = Vector3(0.21, 0.27, 0.012)
+
+[sub_resource type="BoxMesh" id="Sign"]
+material = SubResource("White")
+size = Vector3(0.16, 0.05, 0.002)
+
+[sub_resource type="QuadMesh" id="Sheet"]
+material = SubResource("Page")
+size = Vector2(0.205, 0.265)
+
+[sub_resource type="BoxShape3D" id="Reach"]
+size = Vector3(0.34, 0.34, 0.16)
+
+[node name="RequestTray" type="Area3D"]
+monitoring = false
+script = ExtResource("interactable")
+prompt = "Написать заявку на ведро"
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.05)
+shape = SubResource("Reach")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.004)
+mesh = SubResource("Back")
+
+[node name="Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0.068)
+mesh = SubResource("Front")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.132, -0.04, 0.036)
+mesh = SubResource("Side")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.132, -0.04, 0.036)
+mesh = SubResource("Side")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.097, 0.036)
+mesh = SubResource("Floor")
+
+[node name="Blanks" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.995, 0.0998, 0, -0.0998, 0.995, 0, 0.045, 0.024)
+mesh = SubResource("Sheets")
+
+[node name="Sign" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0.072)
+mesh = SubResource("Sign")
+
+[node name="Words" type="Label3D" parent="Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.002)
+pixel_size = 0.0004
+shaded = true
+double_sided = false
+modulate = Color(0.13, 0.11, 0.1, 1)
+outline_size = 0
+text = "ЗАЯВКИ"
+font = ExtResource("serif")
+font_size = 80
+
+[node name="Mine" type="MeshInstance3D" parent="."]
+visible = false
+transform = Transform3D(0.9986, 0.0523, 0, -0.0521, 0.9936, 0.0998, 0.0052, -0.0997, 0.995, 0.012, 0.062, 0.036)
+mesh = SubResource("Sheet")
+
+[node name="Returned" type="MeshInstance3D" parent="."]
+visible = false
+transform = Transform3D(0.9962, -0.0872, 0, 0.0867, 0.9912, 0.0998, -0.0087, -0.0994, 0.995, -0.012, 0.068, 0.038)
+mesh = SubResource("Sheet")
+
+[node name="Stamp" type="Label3D" parent="Returned"]
+transform = Transform3D(0.9703, -0.2419, 0, 0.2419, 0.9703, 0, 0, 0, 1, 0, 0.06, 0.002)
+pixel_size = 0.0004
+double_sided = false
+modulate = Color(0.55, 0.13, 0.1, 1)
+outline_size = 0
+text = "ВОЗВРАТ"
+font = ExtResource("bold")
+font_size = 88

@@ -36,6 +36,7 @@ func _ready() -> void:
 		(_objects.get_node(thing) as Remark).text_file = REMARKS
 	_corner.second_is_on = false
 	Story.known["came_to_work"] = true
+	($BucketRequest as BucketRequest).begin()
 	# He still has the cassette in his hand.
 	if Story.known.has(SAW_TAPES) and not Story.known.has(REMEMBERED):
 		_player.hand.take(OLD_TITLE, true, true)

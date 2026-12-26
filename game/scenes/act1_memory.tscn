@@ -79,6 +79,9 @@ position = Vector3(6.56, -20, -0.27)
 [node name="RepairLog" parent="Screen/World/Objects"]
 position = Vector3(6.56, -20, 0)
 
+[node name="RequestTray" parent="Screen/World/Objects"]
+position = Vector3(6.56, -20, 0)
+
 [node name="Ledger" parent="Screen/World/Objects"]
 position = Vector3(5.5, -20, -1.17)
 
