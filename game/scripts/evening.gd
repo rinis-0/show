@@ -10,6 +10,8 @@ const AMBIENT := [Color(1.0, 0.8, 0.66), Color(1.0, 0.68, 0.56), Color(0.62, 0.6
 const AMBIENT_ENERGY := [0.42, 0.34, 0.2]
 ## How much brighter the lamps seem.
 const LAMPS := [1.0, 1.5, 2.3]
+## How much of the sun comes back to the houses across the road.
+const STREET_FILL := 0.34
 const AWNING := [0.42, 0.2, 0.03]
 
 ## Lights of the empty places, and the parts of their lamps that glow.
@@ -59,6 +61,7 @@ func _show() -> void:
 	sun.light_color = _between(SUN)
 	sun.light_energy = _between(SUN_ENERGY) * lerpf(1.0, 0.1, gloom)
 	sun.visible = sun.light_energy > 0.01
+	StreetModel.reflect(sun.light_color * sun.light_energy * STREET_FILL)
 	var air := environment.environment
 	air.ambient_light_color = _overcast(_between(AMBIENT))
 	air.ambient_light_energy = _between(AMBIENT_ENERGY) * lerpf(1.0, 0.62, gloom)
@@ -66,6 +69,8 @@ func _show() -> void:
 	sky.sky_top_color = _overcast(_between(SKY_TOP))
 	sky.sky_horizon_color = _overcast(_between(SKY_LOW))
 	sky.ground_horizon_color = _overcast(_between(SKY_LOW))
+	# The far houses melt into the sky.
+	air.fog_light_color = _overcast(_between(SKY_LOW))
 	for lamp: OmniLight3D in _lamp_energy:
 		lamp.light_energy = _lamp_energy[lamp] * _between(LAMPS) * lerpf(1.0, 0.5, gloom)
 		lamp.visible = not (is_empty and String(lamp.name) in EMPTY_LIGHTS)
