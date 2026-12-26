@@ -23,6 +23,8 @@ var channel := 0:
 		_since_channel = 0.0
 ## The clock of the channel.
 var clock := ""
+## How much snow is over the picture, from 0 to 1.
+var noise := 0.0
 
 var _time := 0.0
 var _since_channel := 0.0
@@ -47,6 +49,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	# A badly caught picture leans to the sides, slowly.
+	draw_set_transform(Vector2(sin(_time * 1.7) * 9.0 * noise, 0.0))
 	match program:
 		"off":
 			_fill(Color(0.02, 0.022, 0.03))
@@ -65,6 +69,9 @@ func _draw() -> void:
 			_draw_chess()
 		"card":
 			_draw_end_card()
+	draw_set_transform(Vector2.ZERO)
+	if noise > 0.0:
+		draw_texture_rect(_snow[int(_time * 12.0) % _snow.size()], Rect2(Vector2.ZERO, SIZE), false, Color(0.75, 0.77, 0.8, 0.96 * sqrt(noise)))
 	if _since_channel < 3.5:
 		_write(str(channel), Vector2(162, 50), 22, Color(0.3, 1.0, 0.4))
 

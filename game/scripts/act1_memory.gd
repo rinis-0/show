@@ -25,6 +25,7 @@ func _ready() -> void:
 	for thing: String in ["Palych", "Operator", "Kettle", "Bucket", "Mirror", "Cassettes"]:
 		(_objects.get_node(thing) as Remark).text_file = REMARKS
 	_ui.hide()
+	_ui.put_errands_away()
 	_player.can_move = false
 	_player.sit(_seat)
 	_menu.can_skip = true
@@ -38,6 +39,7 @@ func _ready() -> void:
 ## The room is new: no prop under the ceiling, no bucket, no peeled paint.
 func _take_years_away() -> void:
 	($Gloom as Gloom).stay_clean()
+	_room_sounds.missing = ["Bucket"]
 	var model: Node3D = $Screen/World/Location/Model
 	var wear: Node3D = model.get_node("Wear")
 	_on_air.behind_camera.erase(wear)
@@ -55,6 +57,7 @@ func _on_broadcast_finished(_said: Array[String]) -> void:
 	_player.stand(_beside_seat)
 	_player.look_at_point(_old_man.global_position)
 	_player.look_through_own_eyes()
+	_room_sounds.begin()
 	_old_man.show()
 	_enable("OldMan", true)
 	_enable("Postcard", true)

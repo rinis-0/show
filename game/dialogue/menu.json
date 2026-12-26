@@ -31,6 +31,7 @@
 		]
 	],
 	"settings": "НАСТРОЙКИ",
+	"letters": "ТАК БУДУТ ВЫГЛЯДЕТЬ СУБТИТРЫ",
 	"again": "НАЧАТЬ ЗАНОВО?",
 	"again_note": [
 		"ПРОШЛАЯ ИГРА СОТРЕТСЯ"
@@ -49,5 +50,15 @@
 		[
 			"ПРОДОЛЖЕНИЕ СОГЛАСОВЫВАЕТСЯ"
 		]
+	],
+	"authors": "АВТОРЫ",
+	"authors_lines": [
+		"ИГРУ ДЕЛАЮТ",
+		"stepch1n и rinis-0",
+		"",
+		"ТЕЛА ГЕРОЕВ: Dan Ulrich, Blender Studio",
+		"ДВИЖЕНИЯ: Quaternius",
+		"ШРИФТЫ: ParaType",
+		"ДВИЖОК: Godot Engine"
 	]
 }

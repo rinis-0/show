@@ -21,6 +21,8 @@ var _springs := {}
 @onready var _press: AudioStreamPlayer = $Press
 @onready var _release: AudioStreamPlayer = $Release
 @onready var _tick: AudioStreamPlayer = $Tick
+@onready var _paper: AudioStreamPlayer = $Paper
+@onready var _stamp: AudioStreamPlayer = $Stamp
 
 
 func _process(delta: float) -> void:
@@ -81,6 +83,15 @@ func pop(control: Control) -> void:
 
 func tick() -> void:
 	_play(_tick)
+
+
+## A sheet is taken or put away.
+func rustle() -> void:
+	_play(_paper)
+
+
+func stamp() -> void:
+	_play(_stamp)
 
 
 func _aim(control: Control, target: float) -> void:

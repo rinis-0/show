@@ -18,7 +18,8 @@ func _ready() -> void:
 func _draw() -> void:
 	var step_width := size.x / blocks
 	var top := (size.y - block_height) / 2.0
-	var full := roundi(remap(value, min_value, max_value, 0.0, blocks)) if min_value == 0.0 else roundi(value - min_value + 1.0)
+	# From zero nothing is lit. Otherwise the smallest value is the first block.
+	var full := roundi(remap(value, min_value, max_value, 0.0 if min_value == 0.0 else 1.0, blocks))
 	for i in blocks:
 		draw_rect(Rect2(i * step_width, top, step_width - gap, block_height), lit if i < full else dark)
 	if has_focus():

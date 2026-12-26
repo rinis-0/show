@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/remark.gd" id="remark"]
+[ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
+[ext_resource type="Texture2D" path="res://assets/textures/dark_wood.png" id="tex_wood"]
+[ext_resource type="Texture2D" path="res://assets/photos/crew_photo.png" id="tex_photo"]
+
+[sub_resource type="ShaderMaterial" id="Wood"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_wood")
+
+[sub_resource type="ShaderMaterial" id="Photo"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_photo")
+
+[sub_resource type="BoxMesh" id="Frame"]
+material = SubResource("Wood")
+size = Vector3(0.4, 0.28, 0.018)
+
+[sub_resource type="QuadMesh" id="Picture"]
+material = SubResource("Photo")
+size = Vector2(0.36, 0.24)
+
+[sub_resource type="BoxShape3D" id="Reach"]
+size = Vector3(0.44, 0.34, 0.12)
+
+[node name="CrewPhoto" type="Area3D"]
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_studio_remarks.json"
+key = "crew_photo"
+prompt = "Посмотреть на фотографию"
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
+shape = SubResource("Reach")
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.009)
+mesh = SubResource("Frame")
+
+[node name="Picture" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0186)
+mesh = SubResource("Picture")
+

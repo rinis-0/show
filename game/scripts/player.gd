@@ -17,21 +17,43 @@ signal stand_requested
 @export var sway_height := 0.012
 @export var sway_step_length := 1.5
 @export var sitting_eye_height := 1.24
+## The sound of a step, if the floor is not made of tiles.
+@export var floor_steps: AudioStream
+
+## Whoever hurries through the last line presses the button once more. That press must not begin
+## the same talk again, so the same object does not hear it for so many milliseconds.
+const REST := 350
 
 ## Turn off during dialogues and broadcasts.
-var can_move := true
+var can_move := true:
+	set(value):
+		if value and not can_move:
+			_rests_until = Time.get_ticks_msec() + REST
+		elif can_move and not value:
+			_busy_with = _target
+		can_move = value
 
+var _rests_until := 0
+## What the player was looking at when they were stopped.
+var _busy_with: Interactable
 var _sitting := false
 var _target: Interactable
 var _walked := 0.0
 var _sway := 0.0
+## How many times a foot has come down.
+var _steps_made := 0
 
+## What the player carries.
+@onready var hand: InHand = $Head/Camera/InHand
 @onready var _head: Node3D = $Head
+@onready var _steps: AudioStreamPlayer = $Steps
 @onready var _reach: RayCast3D = $Head/Reach
 @onready var _head_height := _head.position.y
 
 
 func _ready() -> void:
+	if floor_steps:
+		_steps.stream = floor_steps
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -42,6 +64,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and can_move:
 		_look(event.screen_relative)
+	elif event.is_action_pressed("interact") and _target != null and _target == _busy_with and Time.get_ticks_msec() < _rests_until:
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact") and can_move and _target != null:
 		get_viewport().set_input_as_handled()
 		_target.interact()
@@ -100,6 +124,11 @@ func set_can_move(value: bool) -> void:
 	can_move = value
 
 
+## The object in front of the player has a new prompt.
+func look_again() -> void:
+	target_changed.emit(_target)
+
+
 func _update_target() -> void:
 	var target := _reach.get_collider() as Interactable
 	if target != _target:
@@ -108,8 +137,8 @@ func _update_target() -> void:
 
 
 func _look(motion: Vector2) -> void:
-	rotate_y(deg_to_rad(-motion.x * mouse_sensitivity))
-	var pitch := _head.rotation_degrees.x - motion.y * mouse_sensitivity
+	rotate_y(deg_to_rad(-motion.x * mouse_sensitivity * Settings.mouse))
+	var pitch := _head.rotation_degrees.x - motion.y * mouse_sensitivity * Settings.mouse
 	_head.rotation_degrees.x = clampf(pitch, -max_look_angle, max_look_angle)
 
 
@@ -118,3 +147,8 @@ func _update_sway(delta: float) -> void:
 	_walked += speed * delta
 	_sway = move_toward(_sway, speed / walk_speed, delta * 3.0)
 	_head.position.y = _head_height + sin(_walked * TAU / sway_step_length) * sway_height * _sway
+	# The foot comes down when the eyes are at the lowest point.
+	var made := floori(_walked / sway_step_length + 0.25)
+	if made != _steps_made:
+		_steps_made = made
+		_steps.play()

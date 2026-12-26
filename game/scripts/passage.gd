@@ -4,6 +4,8 @@ extends Interactable
 
 ## Where the player has come in. Empty means that the scene begins from the beginning.
 static var entrance := ""
+## The door behind the player still has to close.
+static var came_through_door := false
 ## The locations the player has been to stay in memory: coming back is quick.
 static var _known := {}
 
@@ -22,6 +24,8 @@ func interact() -> void:
 		return
 	_leaving = true
 	super()
+	ui.open_door()
+	came_through_door = true
 	await ui.fade(true, FADE)
 	go(get_tree(), leads_to, arrive_at)
 

@@ -4,6 +4,8 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/ui_press.wav" id="press"]
 [ext_resource type="AudioStream" path="res://assets/sounds/ui_release.wav" id="release"]
 [ext_resource type="AudioStream" path="res://assets/sounds/ui_tick.wav" id="tick"]
+[ext_resource type="AudioStream" path="res://assets/sounds/paper.wav" id="paper"]
+[ext_resource type="AudioStream" path="res://assets/sounds/stamp.wav" id="stamp"]
 
 [node name="SoftPress" type="Node"]
 script = ExtResource("script")
@@ -22,3 +24,11 @@ max_polyphony = 3
 stream = ExtResource("tick")
 volume_db = -6.0
 max_polyphony = 3
+
+[node name="Paper" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("paper")
+volume_db = -10.0
+
+[node name="Stamp" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("stamp")
+volume_db = -8.0

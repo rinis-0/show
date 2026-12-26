@@ -34,10 +34,13 @@ func _ready() -> void:
 	_broadcast_ui.show_hint("")
 	_broadcast_ui.fade(false, 0.7)
 	_objects.get_node("Napkin/Reach").disabled = true
+	Story.known["went_out"] = true
 	if Passage.entrance == AFTER:
 		_date.skip()
 		_end_date()
 		return
+	if Story.known.has("table"):
+		(_objects.get_node("Counter") as Remark).key = "counter_" + Story.known["table"]
 	_menu.can_skip = true
 	_date.look_at_player(_player.get_node("Head"))
 
@@ -68,6 +71,7 @@ func _on_date_finished(looking_at: Vector3) -> void:
 	_player.look_through_own_eyes()
 	_player.can_move = true
 	_ui.show()
+	Story.arrive(scene_file_path, AFTER)
 	_end_date()
 	_offer_to_stand()
 
@@ -75,6 +79,7 @@ func _on_date_finished(looking_at: Vector3) -> void:
 ## What people and things say changes after the date.
 func _end_date() -> void:
 	_date_is_over = true
+	Story.known["date_over"] = true
 	_menu.can_skip = false
 	(_objects.get_node("Counter") as Remark).key = "counter_after"
 	(_objects.get_node("Tv") as Remark).key = "tv_after" if _date.tv_is_on() else "tv_off"

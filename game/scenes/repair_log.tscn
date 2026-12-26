@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/paper.gd" id="paper"]
+[ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
+[ext_resource type="Texture2D" path="res://assets/textures/cardboard.png" id="tex_cardboard"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="tex_paper"]
+[ext_resource type="Texture2D" path="res://assets/textures/script_page.png" id="tex_page"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="serif"]
+
+[sub_resource type="ShaderMaterial" id="Cardboard"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_cardboard")
+shader_parameter/world_tiles = 1.6
+
+[sub_resource type="ShaderMaterial" id="PaperSide"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_paper")
+
+[sub_resource type="ShaderMaterial" id="Page"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_page")
+
+[sub_resource type="StandardMaterial3D" id="Metal"]
+albedo_color = Color(0.42, 0.42, 0.42, 1)
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="Board"]
+material = SubResource("Cardboard")
+size = Vector3(0.24, 0.33, 0.008)
+
+[sub_resource type="BoxMesh" id="Sheets"]
+material = SubResource("PaperSide")
+size = Vector3(0.21, 0.285, 0.008)
+
+[sub_resource type="BoxMesh" id="Clip"]
+material = SubResource("Metal")
+size = Vector3(0.09, 0.025, 0.018)
+
+[sub_resource type="QuadMesh" id="Top"]
+material = SubResource("Page")
+size = Vector2(0.21, 0.24)
+
+[sub_resource type="BoxShape3D" id="Reach"]
+size = Vector3(0.28, 0.38, 0.1)
+
+[node name="RepairLog" type="Area3D"]
+monitoring = false
+script = ExtResource("paper")
+paper = "repair_log"
+prompt = "Прочитать журнал заявок"
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
+shape = SubResource("Reach")
+
+[node name="Board" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+mesh = SubResource("Board")
+
+[node name="Sheets" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.012, 0.014)
+mesh = SubResource("Sheets")
+
+[node name="Page" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.034, 0.0185)
+mesh = SubResource("Top")
+
+[node name="Clip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.145, 0.018)
+mesh = SubResource("Clip")
+
+[node name="Words" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.108, 0.019)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.16, 0.13, 0.12, 1)
+outline_size = 0
+text = "ЖУРНАЛ ЗАЯВОК"
+font = ExtResource("serif")
+font_size = 40

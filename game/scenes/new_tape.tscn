@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/remark.gd" id="remark"]
+[ext_resource type="PackedScene" path="res://scenes/cassette.tscn" id="cassette"]
+
+[sub_resource type="BoxShape3D" id="Reach"]
+size = Vector3(0.3, 0.16, 0.24)
+
+[node name="NewTape" type="Area3D"]
+monitoring = false
+script = ExtResource("remark")
+text_file = "res://dialogue/act1_studio_remarks.json"
+key = "new_tape"
+prompt = "Осмотреть кассету"
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+shape = SubResource("Reach")
+
+[node name="Cassette" parent="." instance=ExtResource("cassette")]
+title = "Новостное рагу
+№ 847
+Телесервис"

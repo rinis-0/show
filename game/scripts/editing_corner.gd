@@ -10,6 +10,12 @@ extends Node3D
 		if is_node_ready():
 			$MonitorRight/Screen.visible = value
 
+## How much of the old tape is under noise, from 0 to 1.
+var noise := 0.0:
+	set(value):
+		noise = value
+		(($MonitorRight/Screen as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("noise", value)
+
 ## Seconds until he turns back to his work.
 var _listens := 0.0
 
@@ -18,6 +24,7 @@ var _listens := 0.0
 
 func _ready() -> void:
 	second_is_on = second_is_on
+	noise = 0.0
 	var seat: Vector3 = $Seat.global_position
 	editor.global_position = Vector3(seat.x + 0.1, editor.standing_height, seat.z)
 	editor.turn_to(editor.position + global_basis.z)

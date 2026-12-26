@@ -3,6 +3,27 @@
 [ext_resource type="Script" path="res://scripts/interaction_ui.gd" id="1_ui"]
 [ext_resource type="PackedScene" path="res://scenes/soft_press.tscn" id="soft_press"]
 [ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="serif"]
+[ext_resource type="Script" path="res://scripts/murmur.gd" id="murmur"]
+[ext_resource type="AudioStream" path="res://assets/sounds/voice.wav" id="voice"]
+[ext_resource type="AudioStream" path="res://assets/sounds/door_open.wav" id="door_open"]
+[ext_resource type="AudioStream" path="res://assets/sounds/door_close.wav" id="door_close"]
+[ext_resource type="PackedScene" path="res://scenes/errand_slip.tscn" id="errand_slip"]
+
+[sub_resource type="StyleBoxFlat" id="Stamp"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.2, 0.42, 0.75)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="Paper"]
 bg_color = Color(0.87, 0.84, 0.75, 1)
@@ -21,6 +42,12 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
 [sub_resource type="LabelSettings" id="HudText"]
+font_size = 22
+font_color = Color(0.95, 0.92, 0.84, 1)
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.8)
+
+[sub_resource type="LabelSettings" id="RemarkText"]
 font_size = 22
 font_color = Color(0.95, 0.92, 0.84, 1)
 outline_size = 6
@@ -76,8 +103,44 @@ offset_bottom = -50.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/normal = SubResource("TextBack")
-label_settings = SubResource("HudText")
+label_settings = SubResource("RemarkText")
 horizontal_alignment = 1
+
+[node name="Keys" type="Label" parent="Hud"]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -40.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("TextBack")
+text = "[W] [A] [S] [D] ходить      Мышь: осмотреться      [E] взять, прочитать, поговорить      [Tab] дела      [Esc] меню"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Hud"]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -40.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("TextBack")
+horizontal_alignment = 1
+
+[node name="ErrandSlip" parent="Hud" instance=ExtResource("errand_slip")]
+layout_mode = 3
 
 [node name="RemarkTimer" type="Timer" parent="."]
 one_shot = true
@@ -140,6 +203,28 @@ theme_override_font_sizes/font_size = 14
 text = "[E] Положить на место"
 horizontal_alignment = 1
 
+[node name="Over" type="Control" parent="Reader/Center/Sheet"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Stamp" type="Label" parent="Reader/Center/Sheet/Over"]
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -206.0
+offset_top = -92.0
+offset_right = -30.0
+offset_bottom = -60.0
+rotation = -0.12
+theme_override_colors/font_color = Color(0.32, 0.2, 0.42, 0.8)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("Stamp")
+text = "КОПИЯ ВЫДАНА"
+horizontal_alignment = 1
+
 [node name="Fade" type="ColorRect" parent="."]
 visible = false
 offset_right = 1152.0
@@ -148,3 +233,17 @@ mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="SoftPress" parent="." instance=ExtResource("soft_press")]
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("voice")
+volume_db = -14.0
+max_polyphony = 2
+script = ExtResource("murmur")
+
+[node name="DoorOpen" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("door_open")
+volume_db = -10.0
+
+[node name="DoorClose" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("door_close")
+volume_db = -10.0

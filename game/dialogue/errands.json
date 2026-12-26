@@ -1,0 +1,134 @@
+[
+	{
+		"day": 1,
+		"title": "Четверг. С 9 до 18",
+		"errands": [
+			{
+				"text": "Провести эфир № 847",
+				"done": "show_847"
+			},
+			{
+				"text": "Забрать кассету у Палыча",
+				"done": "has_tape",
+				"after": "show_847"
+			},
+			{
+				"text": "Отдать кассету монтажеру",
+				"done": "tape_to_editor",
+				"after": "has_tape"
+			},
+			{
+				"text": "Записать кассету в журнал",
+				"done": "signed_journal",
+				"after": "tape_to_editor"
+			},
+			{
+				"text": "Взять готовую, она на мониторе",
+				"done": "has_ready_tape",
+				"after": "signed_journal"
+			},
+			{
+				"text": "Сдать № 847 в ящик у выхода",
+				"done": "sent_847",
+				"after": "has_ready_tape"
+			},
+			{
+				"text": "Заказать столик, телефон в коридоре",
+				"done": "table",
+				"after": "show_847",
+				"side": true
+			},
+			{
+				"text": "К шести в «Рябинку»",
+				"done": "went_out",
+				"after": "sent_847"
+			}
+		],
+		"foot": "С прошлой недели: отдохнуть"
+	},
+	{
+		"day": 1,
+		"after": "went_out",
+		"title": "Четверг. После 18",
+		"errands": [
+			{
+				"text": "Свидание с Ниной",
+				"done": "date_over"
+			},
+			{
+				"text": "Пойти домой",
+				"done": "came_home",
+				"after": "date_over"
+			},
+			{
+				"text": "Лечь спать, завтра к 9",
+				"done": "slept",
+				"after": "came_home"
+			}
+		],
+		"foot": "Отдохнуть: сегодня уже поздно"
+	},
+	{
+		"day": 2,
+		"title": "Пятница. С 9 до 18",
+		"errands": [
+			{
+				"text": "Быть на работе в 9",
+				"done": "came_to_work"
+			},
+			{
+				"text": "Спросить монтажера про вчерашнее",
+				"done": "asked_editor",
+				"after": "came_to_work"
+			},
+			{
+				"text": "Подождать. Глянуть его кассеты",
+				"done": "saw_tapes",
+				"after": "asked_editor"
+			},
+			{
+				"text": "Включить № 127, правый монитор",
+				"done": "remembered",
+				"after": "saw_tapes"
+			},
+			{
+				"text": "Вернуть монитор монтажеру",
+				"done": "talked_after_tape",
+				"after": "remembered"
+			},
+			{
+				"text": "Записать выпуск № 848",
+				"done": "recorded_848",
+				"after": "talked_after_tape"
+			},
+			{
+				"text": "Пойти домой",
+				"done": "home_on_friday",
+				"after": "recorded_848"
+			}
+		],
+		"foot": "С прошлой недели: отдохнуть"
+	},
+	{
+		"day": 2,
+		"after": "home_on_friday",
+		"title": "Пятница. После 18",
+		"errands": [
+			{
+				"text": "Поймать 86 канал до семи",
+				"done": "found_86"
+			},
+			{
+				"text": "Поискать себя на других каналах",
+				"done": "looked_everywhere",
+				"after": "not_there"
+			},
+			{
+				"text": "Лечь спать. Спросить в понедельник",
+				"done": "slept_friday",
+				"after": "looked_everywhere"
+			}
+		],
+		"foot": "Отдохнуть: есть два дня"
+	}
+]

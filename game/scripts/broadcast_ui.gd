@@ -13,13 +13,22 @@ signal line_spoken
 ## Letters on the dark bar.
 @export var bar_settings: LabelSettings
 
+## The height of the letters: off air and on the bar.
+const FLOATING_SIZE := 23
+const BAR_SIZE := 27
+## The bar has room for two lines of the usual size, or for three of a bigger one.
+const TWO_LINES := 72.0
+const LINE_HEIGHT := 1.18
+
 ## Lines are passed over at once while this is on.
 var skipping := false
 
 var _speaking := false
 var _next := false
+var _is_on_air := false
 
 @onready var _feel: SoftPress = $SoftPress
+@onready var _voice: Murmur = $Voice
 @onready var viewfinder: Control = $Viewfinder
 @onready var _photo: Control = $Pictures/Photo
 @onready var _title: TitleCard = $Title
@@ -45,16 +54,33 @@ func speak(line: String) -> void:
 		return
 	_speaking = true
 	_next = false
-	_line.text = line
+	_fit(line)
 	_line.visible_characters = 0
 	_line.show()
+	_voice.begin(line)
 	var shown := 0.0
 	while shown < line.length() and not _next and not skipping:
-		shown += letters_per_second * await _next_frame()
+		var passed := await _next_frame()
+		shown += letters_per_second * passed
+		_voice.reach(int(shown), passed)
 		_line.visible_characters = int(shown)
 	_line.visible_characters = -1
+	_voice.hush()
 	line_spoken.emit()
 	await wait(line_pause + line.length() * 0.02)
+
+
+func _fit(line: String) -> void:
+	if not _is_on_air:
+		Settings.fit_subtitle(_line, line, FLOATING_SIZE)
+		return
+	bar_settings.font_size = roundi(BAR_SIZE * Settings.text_size)
+	var more := maxf(bar_settings.font_size * LINE_HEIGHT * 3.0 - TWO_LINES, 0.0) if Settings.text_size > 1.0 else 0.0
+	_line.offset_top = -116.0 - more
+	_caption.offset_top = -142.0 - more
+	_caption.offset_bottom = -116.0 - more
+	(_bar.get_node("Back") as Control).offset_top = -150.0 - more
+	_line.text = line
 
 
 ## A pause. E makes it shorter.
@@ -130,6 +156,7 @@ func warm_up() -> void:
 
 ## On air: the picture of a TV set and the dark bar. Off air: what the host sees.
 func show_on_air(on: bool, recorded := false) -> void:
+	_is_on_air = on
 	viewfinder.visible = on
 	viewfinder.recorded = recorded
 	_bar.visible = on
@@ -149,3 +176,4 @@ func show_on_air(on: bool, recorded := false) -> void:
 	_line.offset_bottom = -44.0 if on else -70.0
 	_hint.offset_top = -38.0 if on else -58.0
 	_hint.offset_bottom = -8.0 if on else -24.0
+	_fit("")

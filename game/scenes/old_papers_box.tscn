@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/paper.gd" id="paper"]
+[ext_resource type="Shader" path="res://assets/shaders/retro_surface.gdshader" id="surface"]
+[ext_resource type="Texture2D" path="res://assets/textures/cardboard.png" id="tex_cardboard"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="tex_paper"]
+[ext_resource type="Texture2D" path="res://assets/textures/script_page.png" id="tex_page"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="serif"]
+
+[sub_resource type="ShaderMaterial" id="Cardboard"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_cardboard")
+shader_parameter/world_tiles = 1.6
+
+[sub_resource type="ShaderMaterial" id="PaperSide"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_paper")
+
+[sub_resource type="ShaderMaterial" id="Page"]
+shader = ExtResource("surface")
+shader_parameter/albedo_tex = ExtResource("tex_page")
+
+[sub_resource type="BoxMesh" id="Side"]
+material = SubResource("Cardboard")
+size = Vector3(0.008, 0.3, 0.34)
+
+[sub_resource type="BoxMesh" id="Front"]
+material = SubResource("Cardboard")
+size = Vector3(0.46, 0.3, 0.008)
+
+[sub_resource type="BoxMesh" id="Bottom"]
+material = SubResource("Cardboard")
+size = Vector3(0.46, 0.008, 0.34)
+
+[sub_resource type="BoxMesh" id="FlapSide"]
+material = SubResource("Cardboard")
+size = Vector3(0.13, 0.005, 0.32)
+
+[sub_resource type="BoxMesh" id="Pile"]
+material = SubResource("PaperSide")
+size = Vector3(0.23, 0.19, 0.3)
+
+[sub_resource type="BoxMesh" id="Pile2"]
+material = SubResource("PaperSide")
+size = Vector3(0.18, 0.15, 0.29)
+
+[sub_resource type="BoxMesh" id="Label"]
+material = SubResource("PaperSide")
+size = Vector3(0.3, 0.15, 0.002)
+
+[sub_resource type="PlaneMesh" id="Top"]
+material = SubResource("Page")
+size = Vector2(0.21, 0.29)
+
+[sub_resource type="BoxShape3D" id="Reach"]
+size = Vector3(0.6, 0.42, 0.46)
+
+[sub_resource type="BoxShape3D" id="Solid"]
+size = Vector3(0.46, 0.3, 0.34)
+
+[node name="OldPapersBox" type="Area3D"]
+monitoring = false
+script = ExtResource("paper")
+paper = "appendix"
+prompt = "Порыться в старых бумагах"
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+shape = SubResource("Reach")
+
+[node name="Solid" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("Solid")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.23, 0.15, 0)
+mesh = SubResource("Side")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23, 0.15, 0)
+mesh = SubResource("Side")
+
+[node name="Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0.17)
+mesh = SubResource("Front")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -0.17)
+mesh = SubResource("Front")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 0)
+mesh = SubResource("Bottom")
+
+[node name="FlapLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8829, -0.4695, 0, 0.4695, 0.8829, 0, 0, 0, 1, -0.28500000000000003, 0.27, 0)
+mesh = SubResource("FlapSide")
+
+[node name="FlapRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8829, 0.4695, 0, -0.4695, 0.8829, 0, 0, 0, 1, 0.28500000000000003, 0.27, 0)
+mesh = SubResource("FlapSide")
+
+[node name="Pile" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9986, 0, 0.0523, 0, 1, 0, -0.0523, 0, 0.9986, -0.09, 0.105, 0)
+mesh = SubResource("Pile")
+
+[node name="Pile2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9976, 0, -0.0698, 0, 1, 0, 0.0698, 0, 0.9976, 0.125, 0.085, 0.005)
+mesh = SubResource("Pile2")
+
+[node name="Page" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9877, 0, 0.1564, 0, 1, 0, -0.1564, 0, 0.9877, -0.085, 0.2015, 0.0)
+mesh = SubResource("Top")
+
+[node name="Page2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9781, 0, -0.2079, 0, 1, 0, 0.2079, 0, 0.9781, 0.105, 0.1615, 0.01)
+mesh = SubResource("Top")
+
+[node name="Label" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.155, 0.17500000000000002)
+mesh = SubResource("Label")
+
+[node name="Words" type="Label3D" parent="Label"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0025)
+pixel_size = 0.00041
+shaded = true
+double_sided = false
+modulate = Color(0.16, 0.13, 0.12, 1)
+outline_size = 0
+text = "ДОКУМЕНТЫ
+ЗА ПРОШЛЫЕ ГОДЫ
+Разобрать на следующей неделе"
+font = ExtResource("serif")
+font_size = 40
+line_spacing = 6.0

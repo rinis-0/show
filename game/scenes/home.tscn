@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/baked_room.gd" id="baked_room_s"]
 [ext_resource type="PackedScene" path="res://assets/home/home.glb" id="home_p"]
 [ext_resource type="Script" path="res://scripts/wall_clock.gd" id="wall_clock_s"]
+[ext_resource type="PackedScene" path="res://scenes/antenna.tscn" id="antenna_p"]
 [ext_resource type="FontFile" path="res://assets/fonts/pt_sans_bold.ttf" id="pt_sans_bold_f"]
 [ext_resource type="AudioStream" path="res://assets/sounds/fridge.ogg" id="fridge_a"]
 [ext_resource type="AudioStream" path="res://assets/sounds/clock.ogg" id="clock_a"]
@@ -62,6 +63,9 @@ glints = NodePath("Glints")
 glass = SubResource("Glass")
 
 [node name="Model" parent="." instance=ExtResource("home_p")]
+
+[node name="Antenna" parent="." instance=ExtResource("antenna_p")]
+transform = Transform3D(0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, 0.64279, 0.76869, 1.19, 0.72873)
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Air")

@@ -116,6 +116,7 @@ func skip() -> void:
 	_show_leftovers()
 	radio.stop()
 	tv.show_program(CHANNEL, "fishing")
+	Story.known[Story.MISSING_ONCE] = true
 
 
 func tv_is_on() -> bool:
@@ -189,6 +190,7 @@ func _see_fishing() -> void:
 	clock.show_time(19, 0)
 	await _wait(1.8)
 	tv.show_program(CHANNEL, "fishing")
+	Story.known[Story.MISSING_ONCE] = true
 	await _wait(4.2)
 	_nina.take(LEFT, $Hands/Fringe, 0.6)
 	_look(_nina, CLOSE, 0.0)
@@ -368,7 +370,7 @@ func _wait(seconds: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if _free and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_turned = (_turned - event.screen_relative * MOUSE).clamp(-HEAD_LIMIT, HEAD_LIMIT)
+		_turned = (_turned - event.screen_relative * MOUSE * Settings.mouse).clamp(-HEAD_LIMIT, HEAD_LIMIT)
 
 
 func _process(delta: float) -> void:

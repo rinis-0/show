@@ -7,6 +7,13 @@
 [ext_resource type="Script" path="res://scripts/retro_viewport.gd" id="retro_viewport_s"]
 [ext_resource type="PackedScene" path="res://scenes/home.tscn" id="home_p"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player_p"]
+[ext_resource type="Script" path="res://scripts/phone.gd" id="phone_s"]
+[ext_resource type="Script" path="res://scripts/talk.gd" id="talk_s"]
+[ext_resource type="AudioStream" path="res://assets/sounds/phone_ring.ogg" id="phone_ring"]
+[ext_resource type="AudioStream" path="res://assets/sounds/phone_put.wav" id="phone_put"]
+[ext_resource type="PackedScene" path="res://scenes/broadcast_ui.tscn" id="broadcast_ui_p"]
+[ext_resource type="PackedScene" path="res://scenes/talk_ui.tscn" id="talk_ui_p"]
+[ext_resource type="AudioStream" path="res://assets/sounds/steps_soft.tres" id="steps_soft"]
 [ext_resource type="Script" path="res://scripts/tv_set.gd" id="tv_set_s"]
 [ext_resource type="AudioStream" path="res://assets/music/tv_notes.ogg" id="tv_notes_a"]
 [ext_resource type="Script" path="res://scripts/tv_program.gd" id="tv_program_s"]
@@ -22,8 +29,12 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/home.ogg" id="home_a"]
 [ext_resource type="AudioStream" path="res://assets/sounds/bed.ogg" id="bed_a"]
 [ext_resource type="PackedScene" path="res://scenes/interaction_ui.tscn" id="interaction_ui_p"]
+[ext_resource type="PackedScene" path="res://scenes/folder_view.tscn" id="folder_view_p"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause_menu_p"]
 [ext_resource type="Script" path="res://scripts/gloom.gd" id="gloom"]
+[ext_resource type="Script" path="res://scripts/tv_tuner.gd" id="tv_tuner_s"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tv_hiss.ogg" id="tv_hiss_a"]
+[ext_resource type="AudioStream" path="res://assets/sounds/knob.wav" id="knob_a"]
 
 [sub_resource type="ShaderMaterial" id="ScreenMaterial"]
 shader = ExtResource("retro_screen_s")
@@ -147,6 +158,7 @@ lamps = {
 
 [node name="Player" parent="Screen/World" instance=ExtResource("player_p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 6.35)
+floor_steps = ExtResource("steps_soft")
 
 [node name="WakeUp" type="Marker3D" parent="Screen/World"]
 transform = Transform3D(0.25882, 0, -0.96593, 0, 1, 0, 0.96593, 0, 0.25882, 6.75, 0, 3.95)
@@ -184,10 +196,35 @@ unit_size = 3.0
 max_db = 0.0
 bus = &"Music"
 
+[node name="Hiss" type="AudioStreamPlayer3D" parent="Screen/World/TvSet"]
+stream = ExtResource("tv_hiss_a")
+volume_db = -80.0
+unit_size = 3.0
+max_db = -6.0
+bus = &"Music"
+
 [node name="Button" type="AudioStreamPlayer3D" parent="Screen/World/TvSet"]
 stream = ExtResource("tv_button_a")
 volume_db = -8.0
 unit_size = 3.0
+
+[node name="TvTuner" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("tv", "antenna", "player", "hud")]
+script = ExtResource("tv_tuner_s")
+tv = NodePath("../TvSet")
+antenna = NodePath("../Home/Antenna")
+player = NodePath("../Player")
+hud = NodePath("../../../InteractionUI")
+keys = "[A] [D] канал      [W] [S] антенна      [E] отойти"
+
+[node name="Camera" type="Camera3D" parent="Screen/World/TvTuner"]
+transform = Transform3D(0.64279, -0.023203, 0.76569, 0, 0.99954, 0.030289, -0.76604, -0.01947, 0.6425, 1.8598, 1.055, 1.7486)
+fov = 44.0
+near = 0.05
+
+[node name="Joint" type="AudioStreamPlayer" parent="Screen/World/TvTuner"]
+stream = ExtResource("knob_a")
+volume_db = -20.0
+max_polyphony = 3
 
 [node name="Click" type="AudioStreamPlayer3D" parent="Screen/World"]
 stream = ExtResource("switch_a")
@@ -400,10 +437,8 @@ shape = SubResource("TapesReach")
 [node name="Folder" type="Area3D" parent="Screen/World/Objects"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.6, 0.99, 4.62)
 monitoring = false
-script = ExtResource("remark_s")
-text_file = "res://dialogue/act1_home_remarks.json"
-key = "folder"
-prompt = "Осмотреть"
+script = ExtResource("interactable_s")
+prompt = "Открыть папку"
 
 [node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Folder"]
 shape = SubResource("FolderReach")
@@ -411,13 +446,29 @@ shape = SubResource("FolderReach")
 [node name="Phone" type="Area3D" parent="Screen/World/Objects"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.72, 0.76, 4.76)
 monitoring = false
-script = ExtResource("remark_s")
+script = ExtResource("phone_s")
 text_file = "res://dialogue/act1_home_remarks.json"
 key = "phone"
 prompt = "Проверить автоответчик"
 
 [node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Phone"]
 shape = SubResource("PhoneReach")
+
+[node name="Ring" type="AudioStreamPlayer3D" parent="Screen/World/Objects/Phone"]
+stream = ExtResource("phone_ring")
+volume_db = -4.0
+unit_size = 3.0
+
+[node name="Put" type="AudioStreamPlayer3D" parent="Screen/World/Objects/Phone"]
+stream = ExtResource("phone_put")
+volume_db = -6.0
+unit_size = 2.0
+
+[node name="Talk" type="Node" parent="Screen/World/Objects/Phone" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_s")
+talk_file = "res://dialogue/act1_home_call.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
 
 [node name="Jacket" type="Area3D" parent="Screen/World/Objects"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.6, 0.78, 4.64)
@@ -547,6 +598,11 @@ autoplay = true
 stream = ExtResource("bed_a")
 volume_db = -12.0
 
+[node name="BroadcastUI" parent="." instance=ExtResource("broadcast_ui_p")]
+
+[node name="TalkUI" parent="." instance=ExtResource("talk_ui_p")]
+visible = false
+
 [node name="InteractionUI" parent="." instance=ExtResource("interaction_ui_p")]
 
 [node name="Gloom" type="Node" parent="." node_paths=PackedStringArray("environment", "room", "outside")]
@@ -565,6 +621,8 @@ groups = {
 }
 outside = NodePath("../Screen/World/Home/Yard")
 
+[node name="FolderView" parent="." instance=ExtResource("folder_view_p")]
+
 [node name="PauseMenu" parent="." instance=ExtResource("pause_menu_p")]
 
 [connection signal="remark_requested" from="Screen/World/Objects/DoorEvening" to="InteractionUI" method="show_remark"]
@@ -575,7 +633,14 @@ outside = NodePath("../Screen/World/Home/Yard")
 [connection signal="remark_requested" from="Screen/World/Objects/Calendar" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Board" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Tapes" to="InteractionUI" method="show_remark"]
-[connection signal="remark_requested" from="Screen/World/Objects/Folder" to="InteractionUI" method="show_remark"]
+[connection signal="interacted" from="Screen/World/Objects/Folder" to="FolderView" method="open"]
+[connection signal="opened" from="FolderView" to="Screen/World/Player" method="set_can_move" binds= [false]]
+[connection signal="opened" from="FolderView" to="InteractionUI" method="hide"]
+[connection signal="opened" from="FolderView" to="Screen" method="set_process_input" binds= [false]]
+[connection signal="closed" from="FolderView" to="Screen" method="set_process_input" binds= [true]]
+[connection signal="closed" from="FolderView" to="Screen/World/Player" method="set_can_move" binds= [true]]
+[connection signal="closed" from="FolderView" to="." method="_on_folder_closed"]
+[connection signal="picked_up" from="Screen/World/Objects/Phone" to="." method="_on_phone_picked_up"]
 [connection signal="remark_requested" from="Screen/World/Objects/Phone" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Jacket" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Fridge" to="InteractionUI" method="show_remark"]
@@ -584,6 +649,8 @@ outside = NodePath("../Screen/World/Home/Yard")
 [connection signal="remark_requested" from="Screen/World/Objects/Bulb" to="InteractionUI" method="show_remark"]
 [connection signal="read_requested" from="Screen/World/Objects/Paper" to="InteractionUI" method="open_text"]
 [connection signal="remark_requested" from="Screen/World/Objects/Thoughts" to="InteractionUI" method="show_remark"]
+[connection signal="channel_changed" from="Screen/World/TvTuner" to="." method="_on_channel_changed"]
+[connection signal="caught" from="Screen/World/TvTuner" to="." method="_on_channel_caught"]
 [connection signal="interacted" from="Screen/World/Objects/Remote" to="." method="_on_remote_used"]
 [connection signal="interacted" from="Screen/World/Objects/Tv" to="." method="_on_tv_used"]
 [connection signal="interacted" from="Screen/World/Objects/Stereo" to="." method="_on_stereo_used"]

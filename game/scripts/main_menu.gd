@@ -49,7 +49,7 @@ func _show_first() -> void:
 	var rows := []
 	if Story.can_go_on():
 		rows.append(["go_on", "ПРОДОЛЖИТЬ"])
-	rows.append_array([["new", "НОВАЯ ИГРА"], ["settings", "НАСТРОЙКИ"], ["quit", "ВЫЙТИ ИЗ ИГРЫ"]])
+	rows.append_array([["new", "НОВАЯ ИГРА"], ["settings", "НАСТРОЙКИ"], ["authors", "АВТОРЫ"], ["quit", "ВЫЙТИ ИЗ ИГРЫ"]])
 	_menu.show_rows(_menu.words["title"], _menu.words["first_notes"], rows)
 
 
@@ -63,6 +63,8 @@ func _on_chosen(row: String) -> void:
 			_menu.show_rows(_menu.words["again"], [_menu.words["again_note"]], [["back", "НЕТ, НАЗАД"], ["again", "ДА, ЗАНОВО"]])
 		"new", "again":
 			_leave(_begin)
+		"authors":
+			_menu.show_text(_menu.words["authors"], _menu.words["authors_lines"])
 		"back":
 			_show_first()
 		"quit":

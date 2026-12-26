@@ -67,7 +67,7 @@ offset_left = 65.0
 offset_top = 146.0
 offset_right = 575.0
 offset_bottom = 440.0
-theme_override_constants/separation = 14
+theme_override_constants/separation = 2
 
 [node name="Music" type="HBoxContainer" parent="Card/Settings"]
 layout_mode = 2
@@ -79,7 +79,7 @@ layout_mode = 2
 text = "МУЗЫКА"
 
 [node name="Slider" type="HSlider" parent="Card/Settings/Music"]
-custom_minimum_size = Vector2(300, 46)
+custom_minimum_size = Vector2(300, 36)
 layout_mode = 2
 max_value = 1.0
 step = 0.05
@@ -96,12 +96,63 @@ layout_mode = 2
 text = "ВЕСЬ ЗВУК"
 
 [node name="Slider" type="HSlider" parent="Card/Settings/Master"]
-custom_minimum_size = Vector2(300, 46)
+custom_minimum_size = Vector2(300, 36)
 layout_mode = 2
 max_value = 1.0
 step = 0.05
 value = 1.0
 script = ExtResource("block_slider")
+
+[node name="Mouse" type="HBoxContainer" parent="Card/Settings"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Name" type="Label" parent="Card/Settings/Mouse"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "МЫШЬ"
+
+[node name="Slider" type="HSlider" parent="Card/Settings/Mouse"]
+custom_minimum_size = Vector2(300, 36)
+layout_mode = 2
+min_value = 0.2
+max_value = 2.0
+step = 0.1
+value = 1.0
+script = ExtResource("block_slider")
+blocks = 19
+
+[node name="Letters" type="HBoxContainer" parent="Card/Settings"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Name" type="Label" parent="Card/Settings/Letters"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "СУБТИТРЫ"
+
+[node name="Slider" type="HSlider" parent="Card/Settings/Letters"]
+custom_minimum_size = Vector2(300, 36)
+layout_mode = 2
+min_value = 1.0
+max_value = 3.0
+value = 1.0
+script = ExtResource("block_slider")
+blocks = 3
+
+[node name="Window" type="HBoxContainer" parent="Card/Settings"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Name" type="Label" parent="Card/Settings/Window"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "ВО ВЕСЬ ЭКРАН"
+
+[node name="Switch" type="Button" parent="Card/Settings/Window"]
+custom_minimum_size = Vector2(110, 36)
+layout_mode = 2
+text = "НЕТ"
 
 [node name="Stress" type="HBoxContainer" parent="Card/Settings"]
 layout_mode = 2
@@ -113,7 +164,7 @@ layout_mode = 2
 text = "СТРЕСС (ТЕСТ)"
 
 [node name="Slider" type="HSlider" parent="Card/Settings/Stress"]
-custom_minimum_size = Vector2(300, 46)
+custom_minimum_size = Vector2(300, 36)
 layout_mode = 2
 min_value = 1.0
 max_value = 4.0
@@ -122,7 +173,7 @@ script = ExtResource("block_slider")
 blocks = 4
 
 [node name="Back" type="Button" parent="Card/Settings"]
-custom_minimum_size = Vector2(240, 46)
+custom_minimum_size = Vector2(240, 36)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "НАЗАД"
