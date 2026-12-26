@@ -452,5 +452,366 @@
 			}
 		],
 		"foot": "В понедельник: Орлов"
+	},
+	{
+		"day": 17,
+		"title": "Суббота. У Нины в газете",
+		"errands": [
+			{
+				"text": "Спросить Нину про Орлова",
+				"done": "asked_orlov"
+			},
+			{
+				"text": "Указатель имен, у окна в архиве",
+				"done": "read_index",
+				"after": "asked_orlov",
+				"side": true
+			},
+			{
+				"text": "Найти Орлова в подшивках, два места",
+				"done": "read_c21",
+				"after": "asked_orlov"
+			},
+			{
+				"text": "Показать Нине",
+				"done": "knew_face",
+				"after": "read_c21"
+			},
+			{
+				"text": "Попрощаться",
+				"done": "left_17",
+				"after": "knew_face"
+			}
+		],
+		"foot": "Поесть что-нибудь без рыбы"
+	},
+	{
+		"day": 19,
+		"title": "Понедельник. С 9 до 18",
+		"errands": [
+			{
+				"text": "Спросить монтажера про папку",
+				"done": "asked_sheets"
+			},
+			{
+				"text": "Прочитать листы на своем столе, три",
+				"done": "read_late",
+				"after": "asked_sheets"
+			},
+			{
+				"text": "Договорить с монтажером",
+				"done": "compared",
+				"after": "read_late"
+			},
+			{
+				"text": "Записать выпуск № 859",
+				"done": "recorded_859",
+				"after": "compared"
+			},
+			{
+				"text": "Пойти домой",
+				"done": "home_day_19",
+				"after": "recorded_859"
+			},
+			{
+				"text": "Лечь спать",
+				"done": "slept_day_19",
+				"after": "home_day_19"
+			}
+		],
+		"foot": "Неделя: проверить четверг"
+	},
+	{
+		"day": 20,
+		"title": "Вторник. Наверху",
+		"errands": [
+			{
+				"text": "Продюсер: кто платит?",
+				"done": "asked_who_pays"
+			},
+			{
+				"text": "Лист на стене у бухгалтерии",
+				"done": "read_list",
+				"after": "asked_who_pays"
+			},
+			{
+				"text": "Секретарь: запросить свои бумаги",
+				"done": "requested_archive",
+				"after": "read_list"
+			},
+			{
+				"text": "Вернуться в студию",
+				"done": "came_day_21",
+				"after": "requested_archive"
+			}
+		],
+		"foot": "Талон не терять"
+	},
+	{
+		"day": 21,
+		"title": "Среда. С 9 до 18",
+		"errands": [
+			{
+				"text": "Позвонить Нине, телефон в коридоре",
+				"done": "called_nina_21"
+			},
+			{
+				"text": "Записать выпуск № 861",
+				"done": "recorded_861"
+			},
+			{
+				"text": "Закончить день",
+				"done": "came_day_22",
+				"after": "recorded_861"
+			}
+		],
+		"foot": "Письма: ответить хоть раз"
+	},
+	{
+		"day": 22,
+		"title": "Четверг. После записи",
+		"errands": [
+			{
+				"text": "Завхоз: можно ли наверх",
+				"done": "talked_caretaker"
+			},
+			{
+				"text": "Секретарь: что с запросом",
+				"done": "knows_friday",
+				"after": "talked_caretaker"
+			},
+			{
+				"text": "Нина ждет у стойки",
+				"done": "agreed_friday",
+				"after": "knows_friday"
+			},
+			{
+				"text": "Вернуться завтра, после записи",
+				"done": "came_day_23",
+				"after": "agreed_friday"
+			}
+		],
+		"foot": "№ 862: снято, сдано"
+	},
+	{
+		"day": 23,
+		"title": "Пятница. После записи",
+		"errands": [
+			{
+				"text": "Забрать личное дело, стол секретаря",
+				"done": "took_personal"
+			},
+			{
+				"text": "Посмотреть бумаги на столах, с Ниной",
+				"done": "understood",
+				"after": "took_personal"
+			},
+			{
+				"text": "Погасить свет и уйти",
+				"done": "beam_fell",
+				"after": "understood"
+			}
+		],
+		"foot": "Оригиналы не уносить"
+	},
+	{
+		"day": 24,
+		"title": "Суббота. Больница",
+		"errands": [
+			{
+				"text": "Поговорить с врачом",
+				"done": "asked_doctor"
+			},
+			{
+				"text": "Нина",
+				"done": "hospital_talk_seen",
+				"after": "asked_doctor"
+			},
+			{
+				"text": "Пойти домой",
+				"done": "home_day_25",
+				"after": "hospital_talk_seen"
+			}
+		],
+		"foot": ""
+	},
+	{
+		"day": 25,
+		"title": "Воскресенье. Дома",
+		"errands": [
+			{
+				"text": "Прочитать договор, папка на полке",
+				"done": "contract_read"
+			},
+			{
+				"text": "Позвонить продюсеру",
+				"done": "told_producer",
+				"after": "contract_read"
+			},
+			{
+				"text": "Найти юриста, справочник у телефона",
+				"done": "called_lawyer",
+				"after": "told_producer"
+			},
+			{
+				"text": "Лечь спать",
+				"done": "slept_day_25",
+				"after": "called_lawyer"
+			}
+		],
+		"foot": "Поесть"
+	},
+	{
+		"day": 26,
+		"title": "Понедельник. С 9 до 18",
+		"errands": [
+			{
+				"text": "Сказать Палычу",
+				"done": "told_palych"
+			},
+			{
+				"text": "Записать выпуск № 864",
+				"done": "recorded_864",
+				"after": "told_palych"
+			},
+			{
+				"text": "К юристу, во вторник",
+				"done": "met_lawyer",
+				"after": "recorded_864"
+			}
+		],
+		"foot": "Улыбка: 2 секунды"
+	},
+	{
+		"day": 27,
+		"title": "Вторник. После работы",
+		"errands": [
+			{
+				"text": "Юрист",
+				"done": "met_lawyer"
+			},
+			{
+				"text": "Телефон у юриста, запросы",
+				"done": "requested_cable",
+				"after": "met_lawyer",
+				"side": true
+			},
+			{
+				"text": "Навестить Нину",
+				"done": "act_talked",
+				"after": "met_lawyer"
+			},
+			{
+				"text": "Пойти домой",
+				"done": "came_day_28",
+				"after": "act_talked"
+			}
+		],
+		"foot": "Газету. Не нашу"
+	},
+	{
+		"day": 28,
+		"title": "Среда. С 9 до 18",
+		"errands": [
+			{
+				"text": "Поговорить с завхозом",
+				"done": "asked_statement"
+			},
+			{
+				"text": "Записать выпуск № 866",
+				"done": "recorded_866",
+				"after": "asked_statement"
+			},
+			{
+				"text": "Закончить день",
+				"done": "came_day_29",
+				"after": "recorded_866"
+			}
+		],
+		"foot": "Среда: пока есть"
+	},
+	{
+		"day": 29,
+		"title": "Четверг. После 18",
+		"errands": [
+			{
+				"text": "Продюсер, на диване",
+				"done": "got_form"
+			},
+			{
+				"text": "Юрист, до закрытия",
+				"done": "lawyer_last",
+				"after": "got_form"
+			},
+			{
+				"text": "Пойти домой",
+				"done": "home_day_29",
+				"after": "lawyer_last"
+			},
+			{
+				"text": "Телефон",
+				"done": "answered_nina_29",
+				"after": "home_day_29"
+			},
+			{
+				"text": "Лечь спать",
+				"done": "slept_day_29",
+				"after": "answered_nina_29"
+			}
+		],
+		"foot": "№ 867: снято, сдано"
+	},
+	{
+		"day": 30,
+		"title": "Пятница. С 9 до 18",
+		"errands": [
+			{
+				"text": "Прочитать последний лист",
+				"done": "read_sheet_868"
+			},
+			{
+				"text": "Записать выпуск № 868",
+				"done": "recorded_868",
+				"after": "read_sheet_868"
+			},
+			{
+				"text": "Ответить продюсеру",
+				"done": "decided",
+				"after": "recorded_868"
+			}
+		],
+		"foot": "Кружку: забрать?"
+	},
+	{
+		"day": 33,
+		"title": "Понедельник. С 9 до 18",
+		"errands": [
+			{
+				"text": "Кофе",
+				"done": "met_monday"
+			},
+			{
+				"text": "Записать выпуск № 869",
+				"done": "recorded_869",
+				"after": "met_monday"
+			}
+		],
+		"foot": "Как обычно"
+	},
+	{
+		"day": 120,
+		"title": "Дома",
+		"errands": [
+			{
+				"text": "Письмо на столе",
+				"done": "letter_read"
+			},
+			{
+				"text": "Выключить телевизор",
+				"done": "tv_quiet",
+				"after": "letter_read"
+			}
+		],
+		"foot": "Больше ничего"
 	}
 ]

@@ -1,0 +1,284 @@
+{
+	"begin": [
+		{
+			"when": [
+				"day=27",
+				"!met_lawyer"
+			],
+			"think": "Одна комната, один юрист, один стул для меня. Наконец все по размеру.",
+			"sets": [
+				"came_day_27"
+			]
+		},
+		{
+			"when": [
+				"day=29",
+				"!lawyer_last"
+			],
+			"think": "Без двадцати пять. Здесь закрываются вовремя, и это тоже пугает.",
+			"sets": [
+				"came_day_29_law"
+			]
+		}
+	],
+	"things": {
+		"Lawyer": [
+			{
+				"when": [
+					"day=27",
+					"!met_lawyer"
+				],
+				"prompt": "Поговорить с юристом",
+				"talk": [
+					"Lawyer",
+					"first"
+				],
+				"sets": [
+					"met_lawyer"
+				]
+			},
+			{
+				"when": [
+					"day=27"
+				],
+				"prompt": "Поговорить с юристом",
+				"talk": [
+					"Lawyer",
+					"missing"
+				]
+			},
+			{
+				"when": [
+					"day=29",
+					"!lawyer_last"
+				],
+				"prompt": "Показать юристу папку",
+				"talk": [
+					"Lawyer",
+					"last"
+				],
+				"sets": [
+					"lawyer_last"
+				]
+			},
+			{
+				"when": [
+					"day=29"
+				],
+				"prompt": "Поговорить с юристом",
+				"talk": [
+					"Lawyer",
+					"last_again"
+				]
+			}
+		],
+		"Phone": [
+			{
+				"when": [
+					"day=27",
+					"!met_lawyer"
+				],
+				"prompt": "Снять трубку",
+				"think": "Чужой телефон. Сначала поздороваться."
+			},
+			{
+				"when": [
+					"!paper:certificate_86",
+					"!requested_86"
+				],
+				"prompt": "Запросить справку на 86-м канале",
+				"call": "channel86",
+				"sets": [
+					"requested_86"
+				]
+			},
+			{
+				"when": [
+					"!requested_cable",
+					"!paper:placement_17"
+				],
+				"prompt": "Запросить бумаги в Телесервисе",
+				"call": "cable",
+				"sets": [
+					"requested_cable"
+				]
+			},
+			{
+				"when": [
+					"!requested_cable",
+					"!paper:zone_17"
+				],
+				"prompt": "Запросить бумаги в Телесервисе",
+				"call": "cable",
+				"sets": [
+					"requested_cable"
+				]
+			},
+			{
+				"when": [
+					"day=29",
+					"!nina_consent"
+				],
+				"prompt": "Позвонить Нине в больницу",
+				"call": "nina_consent"
+			},
+			{
+				"prompt": "Снять трубку",
+				"think": "Все, кому надо, предупреждены. Дальше почта и чужая добросовестность."
+			}
+		],
+		"Certificate": [
+			{
+				"when": [
+					"day=29",
+					"requested_86"
+				],
+				"prompt": "Прочитать справку 86-го канала",
+				"paper": "certificate_86"
+			}
+		],
+		"Placement": [
+			{
+				"when": [
+					"day=29",
+					"requested_cable"
+				],
+				"prompt": "Прочитать справку Телесервиса",
+				"paper": "placement_17"
+			}
+		],
+		"Zone": [
+			{
+				"when": [
+					"day=29",
+					"requested_cable"
+				],
+				"prompt": "Прочитать схему зоны",
+				"paper": "zone_17"
+			}
+		],
+		"Act": [
+			{
+				"when": [
+					"day=29",
+					"nina_consent"
+				],
+				"prompt": "Прочитать акт",
+				"paper": "act"
+			}
+		],
+		"Diploma": [
+			{
+				"prompt": "Осмотреть",
+				"think": "Диплом. Настоящий, с тройкой по логике. Честный человек."
+			}
+		],
+		"Price": [
+			{
+				"prompt": "Прочитать",
+				"think": "«Консультация. Составление бумаг. Обещания не оказываются». Понравилось."
+			}
+		],
+		"Binders": [
+			{
+				"prompt": "Осмотреть",
+				"think": "Чужие споры, по алфавиту. На букву «А» пока свободно."
+			}
+		],
+		"Closed": [
+			{
+				"prompt": "Осмотреть",
+				"think": "Коробка «Закрыто». Тонкая. Коробка «Идет» занимает стену."
+			}
+		],
+		"Window": [
+			{
+				"when": [
+					"day=27"
+				],
+				"prompt": "Посмотреть в окно",
+				"think": "Внизу люди идут с работы. С обычной, наверное. С девяти до шести."
+			},
+			{
+				"prompt": "Посмотреть в окно",
+				"think": "Темнеет. В витрине телевизоры, на всех рыбалка."
+			}
+		],
+		"Exit": [
+			{
+				"when": [
+					"day=27",
+					"!met_lawyer"
+				],
+				"prompt": "Выйти",
+				"think": "Записался, пришел, сижу. Осталось спросить."
+			},
+			{
+				"when": [
+					"day=27"
+				],
+				"prompt": "Поехать к Нине",
+				"go": {
+					"scene": "act2_hospital",
+					"entrance": "Door",
+					"day": 27,
+					"card": "Больница. Тот же день"
+				}
+			},
+			{
+				"when": [
+					"day=29",
+					"!lawyer_last"
+				],
+				"prompt": "Выйти",
+				"think": "Сначала покажу папку. Для этого и нес."
+			},
+			{
+				"when": [
+					"day=29"
+				],
+				"prompt": "Пойти домой",
+				"go": {
+					"scene": "act2_home",
+					"entrance": "",
+					"day": 29
+				}
+			}
+		]
+	},
+	"people": {
+		"Lawyer": [
+			[]
+		]
+	},
+	"shows": {
+		"Certificate": [
+			[
+				"day=29",
+				"requested_86",
+				"!paper:certificate_86"
+			]
+		],
+		"Placement": [
+			[
+				"day=29",
+				"requested_cable",
+				"!paper:placement_17"
+			]
+		],
+		"Zone": [
+			[
+				"day=29",
+				"requested_cable",
+				"!paper:zone_17"
+			]
+		],
+		"Act": [
+			[
+				"day=29",
+				"nina_consent",
+				"!paper:act"
+			]
+		]
+	}
+}

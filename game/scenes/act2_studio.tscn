@@ -4,7 +4,10 @@
 [ext_resource type="PackedScene" path="res://scenes/act1_friday.tscn" id="act1_friday_tscn"]
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable_gd"]
 [ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="paper_png"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_sans_bold.ttf" id="pt_sans_bold_ttf"]
 [ext_resource type="Script" path="res://scripts/person_place.gd" id="person_place_gd"]
+[ext_resource type="PackedScene" path="res://scenes/caretaker.tscn" id="caretaker_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/producer.tscn" id="producer_tscn"]
 [ext_resource type="PackedScene" path="res://scenes/sokolov.tscn" id="sokolov_tscn"]
 [ext_resource type="PackedScene" path="res://scenes/office_chair.tscn" id="office_chair_tscn"]
 [ext_resource type="Script" path="res://scripts/conversation.gd" id="conversation_gd"]
@@ -27,6 +30,182 @@ roughness = 0.9
 material = SubResource("OldPlanPaper")
 size = Vector3(0.24, 0.002, 0.32)
 
+[sub_resource type="BoxShape3D" id="EarlyReach"]
+size = Vector3(0.27, 0.09, 0.337)
+
+[sub_resource type="StandardMaterial3D" id="EarlyPaper"]
+albedo_color = Color(0.95, 0.88, 0.7, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.12, 0.1164, 0.108, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="EarlyPage"]
+material = SubResource("EarlyPaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[sub_resource type="BoxShape3D" id="SupportReach"]
+size = Vector3(0.27, 0.09, 0.337)
+
+[sub_resource type="StandardMaterial3D" id="SupportPaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.15, 0.1455, 0.135, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="SupportPage"]
+material = SubResource("SupportPaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[sub_resource type="BoxShape3D" id="LateReach"]
+size = Vector3(0.27, 0.09, 0.337)
+
+[sub_resource type="StandardMaterial3D" id="LatePaper"]
+albedo_color = Color(0.97, 0.93, 0.82, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.13, 0.1261, 0.117, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="LatePage"]
+material = SubResource("LatePaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[sub_resource type="BoxShape3D" id="WarnSignReach"]
+size = Vector3(0.36, 0.48, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="WarnSignPaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.1, 0.1, 0.09, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="WarnSignPage"]
+material = SubResource("WarnSignPaper")
+size = Vector3(0.3, 0.42, 0.004)
+
+[sub_resource type="BoxShape3D" id="NoticesReach"]
+size = Vector3(0.27, 0.36, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="NoticesPaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.1, 0.1, 0.09, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="NoticesPage"]
+material = SubResource("NoticesPaper")
+size = Vector3(0.21, 0.3, 0.004)
+
+[sub_resource type="BoxShape3D" id="StatementReach"]
+size = Vector3(0.27, 0.09, 0.337)
+
+[sub_resource type="StandardMaterial3D" id="StatementPaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.3, 0.291, 0.27, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="StatementPage"]
+material = SubResource("StatementPaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[sub_resource type="BoxShape3D" id="FormReach"]
+size = Vector3(0.27, 0.09, 0.337)
+
+[sub_resource type="StandardMaterial3D" id="FormPaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.25, 0.2425, 0.225, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="FormPage"]
+material = SubResource("FormPaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[sub_resource type="StandardMaterial3D" id="FTape1"]
+albedo_color = Color(0.62, 0.1, 0.08, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="FTape2"]
+albedo_color = Color(0.86, 0.84, 0.78, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="Tape00Mesh"]
+material = SubResource("FTape2")
+size = Vector3(0.14, 0.07, 0.006)
+
+[sub_resource type="BoxMesh" id="Tape01Mesh"]
+material = SubResource("FTape1")
+size = Vector3(0.14, 0.07, 0.006)
+
+[sub_resource type="BoxMesh" id="Tape02Mesh"]
+material = SubResource("FTape2")
+size = Vector3(0.14, 0.07, 0.006)
+
+[sub_resource type="BoxMesh" id="Tape03Mesh"]
+material = SubResource("FTape1")
+size = Vector3(0.14, 0.07, 0.006)
+
+[sub_resource type="BoxMesh" id="Tape04Mesh"]
+material = SubResource("FTape2")
+size = Vector3(0.14, 0.07, 0.006)
+
+[sub_resource type="BoxMesh" id="Tape05Mesh"]
+material = SubResource("FTape1")
+size = Vector3(0.14, 0.07, 0.006)
+
+[sub_resource type="BoxMesh" id="Tape06Mesh"]
+material = SubResource("FTape2")
+size = Vector3(0.14, 0.07, 0.006)
+
+[sub_resource type="BoxMesh" id="Tape07Mesh"]
+material = SubResource("FTape1")
+size = Vector3(0.14, 0.07, 0.006)
+
+[sub_resource type="BoxMesh" id="Tape10Mesh"]
+material = SubResource("FTape2")
+size = Vector3(0.14, 0.07, 0.006)
+
+[sub_resource type="BoxMesh" id="Tape11Mesh"]
+material = SubResource("FTape1")
+size = Vector3(0.14, 0.07, 0.006)
+
+[sub_resource type="BoxMesh" id="Tape12Mesh"]
+material = SubResource("FTape2")
+size = Vector3(0.14, 0.07, 0.006)
+
+[sub_resource type="BoxMesh" id="Tape13Mesh"]
+material = SubResource("FTape1")
+size = Vector3(0.14, 0.07, 0.006)
+
+[sub_resource type="BoxMesh" id="Tape14Mesh"]
+material = SubResource("FTape2")
+size = Vector3(0.14, 0.07, 0.006)
+
+[sub_resource type="BoxMesh" id="Tape15Mesh"]
+material = SubResource("FTape1")
+size = Vector3(0.14, 0.07, 0.006)
+
+[sub_resource type="BoxMesh" id="Tape16Mesh"]
+material = SubResource("FTape2")
+size = Vector3(0.14, 0.07, 0.006)
+
+[sub_resource type="BoxMesh" id="Tape17Mesh"]
+material = SubResource("FTape1")
+size = Vector3(0.14, 0.07, 0.006)
+
+[sub_resource type="BoxShape3D" id="CaretakerReach"]
+size = Vector3(0.55, 1.8, 0.55)
+
+[sub_resource type="BoxShape3D" id="ProducerReach"]
+size = Vector3(0.7, 1.2, 0.8)
+
 [node name="Act2Studio" instance=ExtResource("act1_friday_tscn")]
 script = ExtResource("act2_studio_gd")
 
@@ -41,6 +220,8 @@ position = Vector3(4.4, 1.05, 2.12)
 
 [node name="Conversations" type="Node3D" parent="Screen/World"]
 
+[node name="People" type="Node3D" parent="Screen/World"]
+
 [node name="OldPlan" type="Area3D" parent="Screen/World/Objects"]
 transform = Transform3D(0.95106, 0, -0.30902, 0, 1, 0, 0.30902, 0, 0.95106, 2.75, 0.775, -4.86)
 monitoring = false
@@ -53,6 +234,218 @@ shape = SubResource("OldPlanReach")
 [node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/OldPlan"]
 cast_shadow = 0
 mesh = SubResource("OldPlanPage")
+
+[node name="Early" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, 2.74, 0.775, -4.86)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать ранний лист"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Early"]
+shape = SubResource("EarlyReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Early"]
+cast_shadow = 0
+mesh = SubResource("EarlyPage")
+
+[node name="Support" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 3.72, 0.775, -4.82)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать письма из папки"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Support"]
+shape = SubResource("SupportReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Support"]
+cast_shadow = 0
+mesh = SubResource("SupportPage")
+
+[node name="Late" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 3.98, 0.778, -4.9)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать поздний лист"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Late"]
+shape = SubResource("LateReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Late"]
+cast_shadow = 0
+mesh = SubResource("LatePage")
+
+[node name="WarnSign" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 5.02, 1.55, 2)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/WarnSign"]
+shape = SubResource("WarnSignReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/WarnSign"]
+cast_shadow = 0
+mesh = SubResource("WarnSignPage")
+
+[node name="Words" type="Label3D" parent="Screen/World/Objects/WarnSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0.004)
+pixel_size = 0.00085
+shaded = true
+double_sided = false
+modulate = Color(0.13, 0.11, 0.1, 1)
+outline_size = 0
+text = "ПРОХОД\nК АРХИВУ\nвременно\nограничен\n\nобход через\nприемную"
+font = ExtResource("pt_sans_bold_ttf")
+font_size = 40
+
+[node name="Notices" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.98, 1.4, 0.165)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Notices"]
+shape = SubResource("NoticesReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Notices"]
+cast_shadow = 0
+mesh = SubResource("NoticesPage")
+
+[node name="Words" type="Label3D" parent="Screen/World/Objects/Notices"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0.004)
+pixel_size = 0.0007
+shaded = true
+double_sided = false
+modulate = Color(0.13, 0.11, 0.1, 1)
+outline_size = 0
+text = "УВЕДОМЛЕНИЕ\nо допуске"
+font = ExtResource("pt_sans_bold_ttf")
+font_size = 40
+
+[node name="Statement" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(-0.99756, 0, 0.069756, 0, 1, 0, -0.069756, 0, -0.99756, 12.52, 1.062, 1.88)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Взять заявление"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Statement"]
+shape = SubResource("StatementReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Statement"]
+cast_shadow = 0
+mesh = SubResource("StatementPage")
+
+[node name="Form" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.10453, 0, -0.99452, 0, 1, 0, 0.99452, 0, 0.10453, 8.7, 0.712, -3.42)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать бланк"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Form"]
+shape = SubResource("FormReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Form"]
+cast_shadow = 0
+mesh = SubResource("FormPage")
+
+[node name="Closed" type="Node3D" parent="Screen/World/Objects"]
+
+[node name="Tape00" type="MeshInstance3D" parent="Screen/World/Objects/Closed"]
+transform = Transform3D(0.99863, -0.052336, 0, 0.052336, 0.99863, 0, -0, 0, 1, 3.93, 0.878, 1.97)
+mesh = SubResource("Tape00Mesh")
+
+[node name="Tape01" type="MeshInstance3D" parent="Screen/World/Objects/Closed"]
+transform = Transform3D(0.99863, -0.052336, 0, 0.052336, 0.99863, 0, -0, 0, 1, 4.064, 0.87, 1.97)
+mesh = SubResource("Tape01Mesh")
+
+[node name="Tape02" type="MeshInstance3D" parent="Screen/World/Objects/Closed"]
+transform = Transform3D(0.99863, -0.052336, 0, 0.052336, 0.99863, 0, -0, 0, 1, 4.198, 0.862, 1.97)
+mesh = SubResource("Tape02Mesh")
+
+[node name="Tape03" type="MeshInstance3D" parent="Screen/World/Objects/Closed"]
+transform = Transform3D(0.99863, -0.052336, 0, 0.052336, 0.99863, 0, -0, 0, 1, 4.332, 0.854, 1.97)
+mesh = SubResource("Tape03Mesh")
+
+[node name="Tape04" type="MeshInstance3D" parent="Screen/World/Objects/Closed"]
+transform = Transform3D(0.99863, -0.052336, 0, 0.052336, 0.99863, 0, -0, 0, 1, 4.466, 0.846, 1.97)
+mesh = SubResource("Tape04Mesh")
+
+[node name="Tape05" type="MeshInstance3D" parent="Screen/World/Objects/Closed"]
+transform = Transform3D(0.99863, -0.052336, 0, 0.052336, 0.99863, 0, -0, 0, 1, 4.6, 0.838, 1.97)
+mesh = SubResource("Tape05Mesh")
+
+[node name="Tape06" type="MeshInstance3D" parent="Screen/World/Objects/Closed"]
+transform = Transform3D(0.99863, -0.052336, 0, 0.052336, 0.99863, 0, -0, 0, 1, 4.734, 0.83, 1.97)
+mesh = SubResource("Tape06Mesh")
+
+[node name="Tape07" type="MeshInstance3D" parent="Screen/World/Objects/Closed"]
+transform = Transform3D(0.99863, -0.052336, 0, 0.052336, 0.99863, 0, -0, 0, 1, 4.868, 0.822, 1.97)
+mesh = SubResource("Tape07Mesh")
+
+[node name="Tape10" type="MeshInstance3D" parent="Screen/World/Objects/Closed"]
+transform = Transform3D(0.99863, 0.052336, 0, -0.052336, 0.99863, 0, -0, -0, 1, 3.93, 1.222, 1.97)
+mesh = SubResource("Tape10Mesh")
+
+[node name="Tape11" type="MeshInstance3D" parent="Screen/World/Objects/Closed"]
+transform = Transform3D(0.99863, 0.052336, 0, -0.052336, 0.99863, 0, -0, -0, 1, 4.064, 1.23, 1.97)
+mesh = SubResource("Tape11Mesh")
+
+[node name="Tape12" type="MeshInstance3D" parent="Screen/World/Objects/Closed"]
+transform = Transform3D(0.99863, 0.052336, 0, -0.052336, 0.99863, 0, -0, -0, 1, 4.198, 1.238, 1.97)
+mesh = SubResource("Tape12Mesh")
+
+[node name="Tape13" type="MeshInstance3D" parent="Screen/World/Objects/Closed"]
+transform = Transform3D(0.99863, 0.052336, 0, -0.052336, 0.99863, 0, -0, -0, 1, 4.332, 1.246, 1.97)
+mesh = SubResource("Tape13Mesh")
+
+[node name="Tape14" type="MeshInstance3D" parent="Screen/World/Objects/Closed"]
+transform = Transform3D(0.99863, 0.052336, 0, -0.052336, 0.99863, 0, -0, -0, 1, 4.466, 1.254, 1.97)
+mesh = SubResource("Tape14Mesh")
+
+[node name="Tape15" type="MeshInstance3D" parent="Screen/World/Objects/Closed"]
+transform = Transform3D(0.99863, 0.052336, 0, -0.052336, 0.99863, 0, -0, -0, 1, 4.6, 1.262, 1.97)
+mesh = SubResource("Tape15Mesh")
+
+[node name="Tape16" type="MeshInstance3D" parent="Screen/World/Objects/Closed"]
+transform = Transform3D(0.99863, 0.052336, 0, -0.052336, 0.99863, 0, -0, -0, 1, 4.734, 1.27, 1.97)
+mesh = SubResource("Tape16Mesh")
+
+[node name="Tape17" type="MeshInstance3D" parent="Screen/World/Objects/Closed"]
+transform = Transform3D(0.99863, 0.052336, 0, -0.052336, 0.99863, 0, -0, -0, 1, 4.868, 1.278, 1.97)
+mesh = SubResource("Tape17Mesh")
+
+[node name="Caretaker" type="Marker3D" parent="Screen/World/People"]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 5.75, 0, 1.45)
+script = ExtResource("person_place_gd")
+
+[node name="Person" parent="Screen/World/People/Caretaker" instance=ExtResource("caretaker_tscn")]
+
+[node name="Producer" type="Marker3D" parent="Screen/World/People"]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 8.3, 0, -2.6)
+script = ExtResource("person_place_gd")
+
+[node name="Seat" type="Marker3D" parent="Screen/World/People/Producer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.02, 0.47, -0.12)
+
+[node name="Person" parent="Screen/World/People/Producer" instance=ExtResource("producer_tscn")]
+
+[node name="Caretaker" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.75, 1, 1.45)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Поговорить с завхозом"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Caretaker"]
+shape = SubResource("CaretakerReach")
+
+[node name="Producer" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.36, 0.95, -2.62)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Поговорить с продюсером"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Producer"]
+shape = SubResource("ProducerReach")
 
 [node name="Guest" type="Marker3D" parent="Screen/World"]
 transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 4.42, 0, -4.95)
@@ -110,8 +503,70 @@ talk_file = "res://dialogue/act2_studio_talks.json"
 ui = NodePath("../../../../../BroadcastUI")
 answers_ui = NodePath("../../../../../TalkUI")
 
+[node name="Caretaker" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud")]
+script = ExtResource("conversation_gd")
+person = NodePath("../../People/Caretaker/Person")
+who = "Завхоз"
+talk = NodePath("Talk")
+player = NodePath("../../Location/Player")
+hud = NodePath("../../../../InteractionUI")
+near = 36
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversations/Caretaker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.75, 0, 1)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversations/Caretaker"]
+near = 0.05
+far = 60.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversations/Caretaker" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_studio_talks.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
+[node name="Producer" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud")]
+script = ExtResource("conversation_gd")
+person = NodePath("../../People/Producer/Person")
+who = "Продюсер"
+talk = NodePath("Talk")
+player = NodePath("../../Location/Player")
+hud = NodePath("../../../../InteractionUI")
+near = 36
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversations/Producer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.25, -0.3, -2.5)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversations/Producer"]
+near = 0.05
+far = 60.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversations/Producer" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_studio_talks.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
 [node name="OnAir" parent="Screen/World"]
 guest_name = "Соколов"
+
+[node name="PeopleLights" type="Node3D" parent="Screen/World"]
+
+[node name="Corridor" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.3, 2.1, 0.95)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 0.9
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 2.4
+
+[node name="Sofa" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.4, 1.7, -2.3)
+light_color = Color(1, 0.9, 0.76, 1)
+light_energy = 0.6
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 2.2
 
 [node name="PhoneTalk" type="Node" parent="." node_paths=PackedStringArray("ui", "answers_ui")]
 script = ExtResource("talk_gd")
@@ -127,7 +582,7 @@ volume_db = -10.0
 stream = ExtResource("phone_put_wav")
 volume_db = -10.0
 
-[node name="Rules" type="Node" parent="." node_paths=PackedStringArray("objects", "conversations", "player", "hud", "ui", "phone_talk", "music")]
+[node name="Rules" type="Node" parent="." node_paths=PackedStringArray("objects", "conversations", "player", "hud", "ui", "people", "phone_talk", "music")]
 script = ExtResource("day_rules_gd")
 file = "res://dialogue/act2_studio.json"
 objects = NodePath("../Screen/World/Objects")
@@ -135,6 +590,7 @@ conversations = NodePath("../Screen/World/Conversations")
 player = NodePath("../Screen/World/Location/Player")
 hud = NodePath("../InteractionUI")
 ui = NodePath("../BroadcastUI")
+people = NodePath("../Screen/World/People")
 phone_talk = NodePath("../PhoneTalk")
 music = NodePath("../Music")
 

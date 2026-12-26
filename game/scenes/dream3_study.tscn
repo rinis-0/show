@@ -1,0 +1,264 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dream_study.gd" id="dream_study_gd"]
+[ext_resource type="Shader" path="res://assets/shaders/retro_screen.gdshader" id="retro_screen_gdshader"]
+[ext_resource type="Script" path="res://scripts/retro_viewport.gd" id="retro_viewport_gd"]
+[ext_resource type="PackedScene" path="res://scenes/study.tscn" id="study_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player_tscn"]
+[ext_resource type="AudioStream" path="res://assets/sounds/switch.ogg" id="switch_ogg"]
+[ext_resource type="AudioStream" path="res://assets/sounds/dream.ogg" id="dream_ogg"]
+[ext_resource type="Script" path="res://scripts/person_place.gd" id="person_place_gd"]
+[ext_resource type="PackedScene" path="res://scenes/old_man.tscn" id="old_man_tscn"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable_gd"]
+[ext_resource type="Script" path="res://scripts/conversation.gd" id="conversation_gd"]
+[ext_resource type="Script" path="res://scripts/talk.gd" id="talk_gd"]
+[ext_resource type="Script" path="res://scripts/tv_set.gd" id="tv_set_gd"]
+[ext_resource type="Script" path="res://scripts/tv_program.gd" id="tv_program_gd"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tv_hiss.ogg" id="tv_hiss_ogg"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tv_button.ogg" id="tv_button_ogg"]
+[ext_resource type="PackedScene" path="res://scenes/broadcast_ui.tscn" id="broadcast_ui_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/talk_ui.tscn" id="talk_ui_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/interaction_ui.tscn" id="interaction_ui_tscn"]
+[ext_resource type="Script" path="res://scripts/day_rules.gd" id="day_rules_gd"]
+[ext_resource type="Script" path="res://scripts/gloom.gd" id="gloom_gd"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause_menu_tscn"]
+
+[sub_resource type="ShaderMaterial" id="ScreenMaterial"]
+shader = ExtResource("retro_screen_gdshader")
+
+[sub_resource type="BoxShape3D" id="OldManReach"]
+size = Vector3(0.8, 1.2, 0.8)
+
+[sub_resource type="BoxShape3D" id="TvReach"]
+size = Vector3(0.7, 0.6, 0.5)
+
+[sub_resource type="BoxShape3D" id="PapersReach"]
+size = Vector3(0.7, 0.3, 1.2)
+
+[sub_resource type="BoxShape3D" id="DoorReach"]
+size = Vector3(0.9, 2.1, 0.16)
+
+[sub_resource type="QuadMesh" id="TvScreen"]
+size = Vector2(0.4, 0.32)
+
+[node name="Dream3Study" type="Node"]
+script = ExtResource("dream_study_gd")
+time = Vector2i(3, 40)
+people_air = Color(0.42, 0.4, 0.48, 1)
+people_air_energy = 0.6
+program = "card"
+channel = 86
+
+[node name="Screen" type="SubViewportContainer" parent="."]
+texture_filter = 2
+material = SubResource("ScreenMaterial")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+stretch = true
+script = ExtResource("retro_viewport_gd")
+
+[node name="World" type="SubViewport" parent="Screen"]
+handle_input_locally = false
+audio_listener_enable_3d = true
+positional_shadow_atlas_size = 2048
+render_target_update_mode = 4
+
+[node name="Place" parent="Screen/World" instance=ExtResource("study_tscn")]
+
+[node name="Player" parent="Screen/World" instance=ExtResource("player_tscn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.55, 0, 4.75)
+
+[node name="Click" type="AudioStreamPlayer3D" parent="Screen/World"]
+stream = ExtResource("switch_ogg")
+volume_db = -6.0
+unit_size = 2.0
+
+[node name="Entrances" type="Node3D" parent="Screen/World"]
+
+[node name="Seats" type="Node3D" parent="Screen/World"]
+
+[node name="Switches" type="Node3D" parent="Screen/World"]
+
+[node name="Objects" type="Node3D" parent="Screen/World"]
+
+[node name="People" type="Node3D" parent="Screen/World"]
+
+[node name="PeopleLights" type="Node3D" parent="Screen/World"]
+
+[node name="Conversations" type="Node3D" parent="Screen/World"]
+
+[node name="Air" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("dream_ogg")
+volume_db = -16
+autoplay = true
+
+[node name="Door" type="Marker3D" parent="Screen/World/Entrances"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.55, 0, 4.75)
+
+[node name="OldMan" type="Marker3D" parent="Screen/World/People"]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 2.35, 0, 2.4)
+script = ExtResource("person_place_gd")
+
+[node name="Seat" type="Marker3D" parent="Screen/World/People/OldMan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.9594e-17, 0.47, -0.16)
+
+[node name="Left" type="Marker3D" parent="Screen/World/People/OldMan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.33, 0.66, 0.08)
+
+[node name="Right" type="Marker3D" parent="Screen/World/People/OldMan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.33, 0.66, 0.08)
+
+[node name="Person" parent="Screen/World/People/OldMan" instance=ExtResource("old_man_tscn")]
+
+[node name="OldMan" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.35, 1, 2.6)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Подойти"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/OldMan"]
+shape = SubResource("OldManReach")
+
+[node name="OldMan" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud", "stands_up_at")]
+script = ExtResource("conversation_gd")
+person = NodePath("../../People/OldMan/Person")
+who = "Старик"
+talk = NodePath("Talk")
+player = NodePath("../../Player")
+hud = NodePath("../../../../InteractionUI")
+near = 34
+stands_up_at = NodePath("Up")
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversations/OldMan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.25, -0.3, 1.45)
+
+[node name="Up" type="Marker3D" parent="Screen/World/Conversations/OldMan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.45, 0, 2.6)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversations/OldMan"]
+near = 0.05
+far = 60.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversations/OldMan" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/dream3_study_talks.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
+[node name="Tv" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.35, 0.95, 0.55)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Посмотреть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Tv"]
+shape = SubResource("TvReach")
+
+[node name="Papers" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.62, 0.85, 2.55)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать верхний лист"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Papers"]
+shape = SubResource("PapersReach")
+
+[node name="Door" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.55, 1.05, 5.14)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Выйти"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Door"]
+shape = SubResource("DoorReach")
+
+[node name="TvSet" type="Node3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.35, 0.95, 0.722)
+script = ExtResource("tv_set_gd")
+brightness = 0.5
+
+[node name="Picture" type="SubViewport" parent="Screen/World/TvSet"]
+size = Vector2i(400, 320)
+size_2d_override = Vector2i(200, 160)
+size_2d_override_stretch = true
+render_target_update_mode = 4
+
+[node name="Program" type="Control" parent="Screen/World/TvSet/Picture"]
+script = ExtResource("tv_program_gd")
+text_file = "res://dialogue/act2_study_tv.json"
+
+[node name="Screen" type="MeshInstance3D" parent="Screen/World/TvSet"]
+cast_shadow = 0
+mesh = SubResource("TvScreen")
+
+[node name="Light" type="OmniLight3D" parent="Screen/World/TvSet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.05, 0.4)
+light_specular = 0.2
+omni_range = 3.5
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="Screen/World/TvSet"]
+volume_db = -10.0
+unit_size = 2.0
+bus = &"Music"
+
+[node name="Hiss" type="AudioStreamPlayer3D" parent="Screen/World/TvSet"]
+stream = ExtResource("tv_hiss_ogg")
+volume_db = -80.0
+unit_size = 3.0
+max_db = -6.0
+bus = &"Music"
+
+[node name="Button" type="AudioStreamPlayer3D" parent="Screen/World/TvSet"]
+stream = ExtResource("tv_button_ogg")
+volume_db = -8.0
+unit_size = 3.0
+
+[node name="Tube" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.35, 1.1, 1.1)
+light_color = Color(0.6, 0.7, 1, 1)
+light_energy = 0.8
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 2.6
+
+[node name="Lamp" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.3, 1.6, 1.8)
+light_color = Color(1, 0.74, 0.44, 1)
+light_energy = 0.7
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 2.6
+
+[node name="BroadcastUI" parent="." instance=ExtResource("broadcast_ui_tscn")]
+
+[node name="TalkUI" parent="." instance=ExtResource("talk_ui_tscn")]
+
+[node name="InteractionUI" parent="." instance=ExtResource("interaction_ui_tscn")]
+
+[node name="Rules" type="Node" parent="." node_paths=PackedStringArray("objects", "conversations", "player", "hud", "ui", "people")]
+script = ExtResource("day_rules_gd")
+file = "res://dialogue/dream3_study.json"
+objects = NodePath("../Screen/World/Objects")
+conversations = NodePath("../Screen/World/Conversations")
+player = NodePath("../Screen/World/Player")
+hud = NodePath("../InteractionUI")
+ui = NodePath("../BroadcastUI")
+people = NodePath("../Screen/World/People")
+
+[node name="Gloom" type="Node" parent="." node_paths=PackedStringArray("environment", "room", "outside")]
+script = ExtResource("gloom_gd")
+environment = NodePath("../Screen/World/Place/Environment")
+tint = Color(0.92, 0.92, 1, 1)
+room = NodePath("../Screen/World/Place")
+groups = {
+"lamp": [1.0, 1.0, 0.95, 0.9]
+}
+outside = NodePath("../Screen/World/Place/Outside")
+
+[node name="PauseMenu" parent="." instance=ExtResource("pause_menu_tscn")]
+
+[connection signal="stand_requested" from="Screen/World/Player" to="." method="_on_player_stand_requested"]
+[connection signal="target_changed" from="Screen/World/Player" to="InteractionUI" method="show_prompt"]
+[connection signal="reading_started" from="InteractionUI" to="Screen/World/Player" method="set_can_move" binds= [false]]
+[connection signal="reading_finished" from="InteractionUI" to="Screen/World/Player" method="set_can_move" binds= [true]]

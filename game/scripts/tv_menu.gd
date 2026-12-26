@@ -89,7 +89,8 @@ func show_rows(title: String, notes: Array, rows: Array) -> void:
 		button.pressed.connect(_choose.bind(row[0]))
 		_list.add_child(button)
 	_write()
-	(_list.get_child(0) as Button).grab_focus()
+	if not rows.is_empty():
+		(_list.get_child(0) as Button).grab_focus()
 
 
 ## A page to read, with one button. Its name is "back".

@@ -17,7 +17,8 @@ extends Node
 ## With "off": true nothing can be done with the thing.
 ## The rules in "begin" are looked through when the player comes in, all that fit.
 ## "shows": {"Thing": [when, ...]} is for things that are not always here.
-## "times": [{"when", "time": [hours, minutes], "lamps": {group: strength}}]: the first that fits is what the place looks like.
+## "times": [{"when", "time": [hours, minutes], "lamps": {group: strength}, "outside": what is left of the view}]: the first
+## that fits is what the place looks like.
 
 ## The rule wants something that only the scene can do.
 signal asked(what: String)

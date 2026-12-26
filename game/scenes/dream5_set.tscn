@@ -1,0 +1,199 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/void_stage.gd" id="void_stage_gd"]
+[ext_resource type="Shader" path="res://assets/shaders/retro_screen.gdshader" id="retro_screen_gdshader"]
+[ext_resource type="Script" path="res://scripts/retro_viewport.gd" id="retro_viewport_gd"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player_tscn"]
+[ext_resource type="Texture2D" path="res://assets/textures/planks.png" id="planks_png"]
+[ext_resource type="PackedScene" path="res://scenes/curtain_set.tscn" id="curtain_set_tscn"]
+[ext_resource type="AudioStream" path="res://assets/sounds/dream.ogg" id="dream_ogg"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable_gd"]
+[ext_resource type="FontFile" path="res://assets/fonts/pt_sans_bold.ttf" id="pt_sans_bold_ttf"]
+[ext_resource type="PackedScene" path="res://scenes/interaction_ui.tscn" id="interaction_ui_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause_menu_tscn"]
+
+[sub_resource type="ShaderMaterial" id="ScreenMaterial"]
+shader = ExtResource("retro_screen_gdshader")
+
+[sub_resource type="Environment" id="Void"]
+background_mode = 1
+background_color = Color(0.012, 0.014, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.48, 0.7, 1)
+ambient_light_energy = 0.35
+fog_enabled = true
+fog_light_color = Color(0.02, 0.025, 0.06, 1)
+fog_density = 0.07
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(40, 0.1, 40)
+
+[sub_resource type="StandardMaterial3D" id="FloorPaint"]
+albedo_color = Color(0.34, 0.32, 0.34, 1)
+albedo_texture = ExtResource("planks_png")
+uv1_scale = Vector3(16, 16, 1)
+roughness = 0.75
+
+[sub_resource type="PlaneMesh" id="FloorMesh"]
+material = SubResource("FloorPaint")
+size = Vector2(40, 40)
+
+[sub_resource type="BoxShape3D" id="DoorReach"]
+size = Vector3(1, 2.1, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="FDoor"]
+albedo_color = Color(0.36, 0.22, 0.14, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="FFrame"]
+albedo_color = Color(0.22, 0.13, 0.08, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="LeafMesh"]
+material = SubResource("FDoor")
+size = Vector3(0.88, 2.05, 0.05)
+
+[sub_resource type="BoxMesh" id="PostLMesh"]
+material = SubResource("FFrame")
+size = Vector3(0.09, 2.16, 0.12)
+
+[sub_resource type="BoxMesh" id="PostRMesh"]
+material = SubResource("FFrame")
+size = Vector3(0.09, 2.16, 0.12)
+
+[sub_resource type="BoxMesh" id="LintelMesh"]
+material = SubResource("FFrame")
+size = Vector3(1.09, 0.09, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="FBrass"]
+albedo_color = Color(0.7, 0.55, 0.3, 1)
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="KnobMesh"]
+material = SubResource("FBrass")
+size = Vector3(0.04, 0.04, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="BluePaint"]
+shading_mode = 0
+albedo_color = Color(0.04, 0.07, 0.4, 1)
+
+[sub_resource type="QuadMesh" id="BlueMesh"]
+material = SubResource("BluePaint")
+size = Vector2(3.2, 1.5)
+
+[node name="Dream5Set" type="Node"]
+script = ExtResource("void_stage_gd")
+file = "res://dialogue/vision.json"
+room = "question"
+
+[node name="Screen" type="SubViewportContainer" parent="."]
+texture_filter = 2
+material = SubResource("ScreenMaterial")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+stretch = true
+script = ExtResource("retro_viewport_gd")
+
+[node name="World" type="SubViewport" parent="Screen"]
+handle_input_locally = false
+audio_listener_enable_3d = true
+positional_shadow_atlas_size = 2048
+render_target_update_mode = 4
+
+[node name="Air" type="WorldEnvironment" parent="Screen/World"]
+environment = SubResource("Void")
+
+[node name="Player" parent="Screen/World" instance=ExtResource("player_tscn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 6.2)
+
+[node name="Objects" type="Node3D" parent="Screen/World"]
+
+[node name="Floor" type="StaticBody3D" parent="Screen/World"]
+
+[node name="Shape" type="CollisionShape3D" parent="Screen/World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.05, 0)
+shape = SubResource("FloorShape")
+
+[node name="Look" type="MeshInstance3D" parent="Screen/World/Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Set" parent="Screen/World" instance=ExtResource("curtain_set_tscn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -2.2)
+
+[node name="Key" type="SpotLight3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 0.34202, 0.93969, 0, -0.93969, 0.34202, 0, 5.6, -1.2)
+light_color = Color(1, 0.84, 0.62, 1)
+light_energy = 8.0
+shadow_enabled = true
+spot_range = 11.0
+spot_angle = 38.0
+
+[node name="Light11" type="OmniLight3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.6, 2, 0.6)
+light_color = Color(1, 0.5, 0.3, 1)
+light_energy = 1.2
+light_cull_mask = 1
+omni_range = 5
+
+[node name="Light12" type="OmniLight3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.8, 2.2, 2.6)
+light_color = Color(0.5, 0.6, 1, 1)
+light_energy = 1
+light_cull_mask = 1
+omni_range = 6
+
+[node name="Tune" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("dream_ogg")
+volume_db = -16.0
+autoplay = true
+
+[node name="Door" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.05, -0.2)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Осмотреть"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Door"]
+shape = SubResource("DoorReach")
+
+[node name="Leaf" type="MeshInstance3D" parent="Screen/World/Objects/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+mesh = SubResource("LeafMesh")
+
+[node name="PostL" type="MeshInstance3D" parent="Screen/World/Objects/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.5, 0.02, 0)
+mesh = SubResource("PostLMesh")
+
+[node name="PostR" type="MeshInstance3D" parent="Screen/World/Objects/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.5, 0.02, 0)
+mesh = SubResource("PostRMesh")
+
+[node name="Lintel" type="MeshInstance3D" parent="Screen/World/Objects/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.08, 0)
+mesh = SubResource("LintelMesh")
+
+[node name="Knob" type="MeshInstance3D" parent="Screen/World/Objects/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.34, 0, 0.05)
+mesh = SubResource("KnobMesh")
+
+[node name="Blue" type="Node3D" parent="Screen/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.1, -1.2)
+
+[node name="Pane" type="MeshInstance3D" parent="Screen/World/Blue"]
+mesh = SubResource("BlueMesh")
+
+[node name="Question" type="Label3D" parent="Screen/World/Blue"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0.02)
+pixel_size = 0.0052
+modulate = Color(0.95, 0.92, 0.66, 1)
+outline_size = 0
+text = "СТОИТ ЛИ ЭТО\nТВОИХ УСИЛИЙ?"
+font = ExtResource("pt_sans_bold_ttf")
+font_size = 64
+
+[node name="InteractionUI" parent="." instance=ExtResource("interaction_ui_tscn")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("pause_menu_tscn")]
+
+[connection signal="target_changed" from="Screen/World/Player" to="InteractionUI" method="show_prompt"]

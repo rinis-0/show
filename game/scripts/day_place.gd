@@ -16,6 +16,19 @@ const FOR_PLACE := 2
 ## Before the place paints its walls and Gloom takes its air.
 func _enter_tree() -> void:
 	light_people($Screen/World/Place, people_air, people_air_energy)
+	var now := DayRules.find_time($Rules.file)
+	if now.has("lamps"):
+		($Screen/World/Place as BakedPlace).lamps = now["lamps"]
+	if now.has("outside"):
+		darken_view($Screen/World/Place, now["outside"])
+
+
+## The night behind the windows.
+static func darken_view(place: BakedPlace, left: float) -> void:
+	for view: MeshInstance3D in place.get_node("Outside").get_children():
+		var pane: StandardMaterial3D = view.get_active_material(0).duplicate()
+		pane.albedo_color *= Color(left * 0.8, left * 0.9, left * 1.3)
+		view.material_override = pane
 
 
 static func light_people(place: BakedPlace, color: Color, energy: float) -> void:
@@ -32,8 +45,6 @@ func _ready() -> void:
 	var now := DayRules.find_time($Rules.file)
 	if now.has("time"):
 		time = Vector2i(now["time"][0], now["time"][1])
-	if now.has("lamps"):
-		($Screen/World/Place as BakedPlace).lamps = now["lamps"]
 	super()
 	# Only the lines of a talk are shown by it here.
 	_broadcast_ui.show_on_air(false)

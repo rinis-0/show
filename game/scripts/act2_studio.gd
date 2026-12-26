@@ -3,13 +3,20 @@ extends "res://scripts/act1_friday.gd"
 ## What can be done on which day is in the rules, only the shows are played from here.
 
 ## Day: the number of the show that is recorded on it.
-const SHOWS := {5: 849, 7: 851, 9: 853, 13: 855, 14: 856, 16: 858}
+const SHOWS := {5: 849, 7: 851, 9: 853, 13: 855, 14: 856, 16: 858, 19: 859, 21: 861, 26: 864, 28: 866, 30: 868, LAST_MONDAY: 869}
 const SCRIPT := "res://dialogue/act2_show_%d.json"
 ## The box with old papers is taken away on the evening of this day.
 const LAST_DAY_OF_BOX := 9
 const GUEST_DAY := 7
-## In the evening of this day only the editor is still here.
-const EMPTY_DAY := 12
+## Who is not at work: in the evening of the twelfth day only the editor is still here.
+const ABSENT := {12: ["Palych", "Operator", "Lera"], 29: ["Lera"]}
+const PEOPLE := {"Palych": "Palych", "Operator": "Operator", "Lera": "Visit/Lera"}
+## After the show of this day he does not come back to the desk at once.
+const VISION_DAY := 30
+const VISION := "res://scenes/act2_vision.tscn"
+## The first of the endings: he has stayed.
+const LAST_MONDAY := 33
+const ENDING := "res://scenes/ending.tscn"
 ## The show that the host will watch himself at night: what he said in it.
 const FOR_NIGHT := 855
 const ANSWERS := "answers_855"
@@ -40,11 +47,15 @@ func _ready() -> void:
 func _show_day() -> void:
 	if Story.day > LAST_DAY_OF_BOX:
 		_put_away("OldPapersBox")
-	if Story.day == EMPTY_DAY:
-		for somebody: Node3D in [$Screen/World/Palych, $Screen/World/Operator, $Screen/World/Visit/Lera]:
-			somebody.hide()
-		for thing: String in ["Palych", "Operator", "Lera"]:
-			_put_away(thing)
+	var absent: Array = ABSENT.get(Story.day, [])
+	# On the last Friday somebody else sits on her place after the show.
+	if Story.day == VISION_DAY and Story.known.has(_recorded()):
+		absent = ["Lera"]
+	for somebody: String in absent:
+		($Screen/World.get_node(PEOPLE[somebody]) as Node3D).hide()
+		_put_away(somebody)
+	if absent.has("Lera"):
+		$Screen/World/TeaBreak.hide()
 	_guest.visible = Story.day == GUEST_DAY and not Story.known.has(_recorded())
 
 
@@ -75,6 +86,11 @@ func _on_broadcast_finished(_said: Array[String]) -> void:
 	_menu.can_skip = false
 	_room_sounds.begin()
 	_finish_show()
+	if _after_show() != scene_file_path:
+		_ui.show()
+		await _ui.fade(true, 1.4)
+		Passage.go(get_tree(), _after_show(), "")
+		return
 	Story.arrive(scene_file_path, "Desk")
 	_player.can_move = true
 	_player.look_through_own_eyes()
@@ -89,7 +105,12 @@ func _on_broadcast_finished(_said: Array[String]) -> void:
 
 func _on_pause_menu_skip_requested() -> void:
 	_finish_show()
-	Passage.go(get_tree(), scene_file_path, "Desk")
+	Passage.go(get_tree(), _after_show(), "Desk")
+
+
+## Where the host finds himself when the lamps of the set are off.
+func _after_show() -> String:
+	return {VISION_DAY: VISION, LAST_MONDAY: ENDING}.get(Story.day, scene_file_path)
 
 
 func _finish_show() -> void:

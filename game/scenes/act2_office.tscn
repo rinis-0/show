@@ -1,36 +1,282 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/day_place.gd" id="day_place_gd"]
+[ext_resource type="Script" path="res://scripts/act2_office.gd" id="act2_office_gd"]
 [ext_resource type="PackedScene" path="res://scenes/office_walk.tscn" id="office_walk_tscn"]
 [ext_resource type="Script" path="res://scripts/person_place.gd" id="person_place_gd"]
 [ext_resource type="PackedScene" path="res://scenes/producer.tscn" id="producer_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/secretary.tscn" id="secretary_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/nina.tscn" id="nina_tscn"]
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="interactable_gd"]
 [ext_resource type="Texture2D" path="res://assets/textures/paper.png" id="paper_png"]
 [ext_resource type="Script" path="res://scripts/conversation.gd" id="conversation_gd"]
 [ext_resource type="Script" path="res://scripts/talk.gd" id="talk_gd"]
+[ext_resource type="Texture2D" path="res://assets/textures/planks.png" id="planks_png"]
+[ext_resource type="AudioStream" path="res://assets/sounds/beam_creak.wav" id="beam_creak_wav"]
+[ext_resource type="AudioStream" path="res://assets/sounds/beam_fall.wav" id="beam_fall_wav"]
 [ext_resource type="PackedScene" path="res://scenes/broadcast_ui.tscn" id="broadcast_ui_tscn"]
 [ext_resource type="PackedScene" path="res://scenes/talk_ui.tscn" id="talk_ui_tscn"]
+[ext_resource type="AudioStream" path="res://assets/sounds/phone_dial.wav" id="phone_dial_wav"]
+[ext_resource type="AudioStream" path="res://assets/sounds/phone_put.wav" id="phone_put_wav"]
 [ext_resource type="Script" path="res://scripts/day_rules.gd" id="day_rules_gd"]
 
 [sub_resource type="BoxShape3D" id="ProducerReach"]
 size = Vector3(0.7, 1.1, 0.6)
 
+[sub_resource type="BoxShape3D" id="SecretaryReach"]
+size = Vector3(0.7, 1.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="NinaReach"]
+size = Vector3(0.55, 1.7, 0.55)
+
+[sub_resource type="BoxShape3D" id="NinaNightReach"]
+size = Vector3(0.55, 1.7, 0.55)
+
+[sub_resource type="BoxShape3D" id="NinaHurtReach"]
+size = Vector3(0.8, 1.2, 0.8)
+
 [sub_resource type="BoxShape3D" id="ReplyReach"]
-size = Vector3(0.3, 0.1, 0.34)
+size = Vector3(0.27, 0.09, 0.337)
 
 [sub_resource type="StandardMaterial3D" id="ReplyPaper"]
 albedo_color = Color(1, 0.98, 0.94, 1)
 albedo_texture = ExtResource("paper_png")
 emission_enabled = true
-emission = Color(0.35, 0.34, 0.31, 1)
+emission = Color(0.35, 0.3395, 0.315, 1)
 roughness = 0.9
 
 [sub_resource type="BoxMesh" id="ReplyPage"]
 material = SubResource("ReplyPaper")
 size = Vector3(0.21, 0.002, 0.297)
 
+[sub_resource type="BoxShape3D" id="WillReach"]
+size = Vector3(0.27, 0.09, 0.337)
+
+[sub_resource type="StandardMaterial3D" id="WillPaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.55, 0.5335, 0.495, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="WillPage"]
+material = SubResource("WillPaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[sub_resource type="BoxShape3D" id="ReportReach"]
+size = Vector3(0.27, 0.09, 0.337)
+
+[sub_resource type="StandardMaterial3D" id="ReportPaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.55, 0.5335, 0.495, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="ReportPage"]
+material = SubResource("ReportPaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[sub_resource type="BoxShape3D" id="StacksReach"]
+size = Vector3(0.27, 0.09, 0.337)
+
+[sub_resource type="StandardMaterial3D" id="StacksPaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.55, 0.5335, 0.495, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="StacksPage"]
+material = SubResource("StacksPaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[sub_resource type="BoxShape3D" id="OfferReach"]
+size = Vector3(0.27, 0.09, 0.337)
+
+[sub_resource type="StandardMaterial3D" id="OfferPaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.55, 0.5335, 0.495, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="OfferPage"]
+material = SubResource("OfferPaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[sub_resource type="BoxShape3D" id="NoteReach"]
+size = Vector3(0.27, 0.09, 0.337)
+
+[sub_resource type="StandardMaterial3D" id="NotePaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.55, 0.5335, 0.495, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="NotePage"]
+material = SubResource("NotePaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[sub_resource type="BoxShape3D" id="ResolutionReach"]
+size = Vector3(0.27, 0.09, 0.337)
+
+[sub_resource type="StandardMaterial3D" id="ResolutionPaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.55, 0.5335, 0.495, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="ResolutionPage"]
+material = SubResource("ResolutionPaper")
+size = Vector3(0.21, 0.002, 0.297)
+
+[sub_resource type="BoxShape3D" id="SurveyReach"]
+size = Vector3(0.26, 0.09, 0.32)
+
+[sub_resource type="StandardMaterial3D" id="SurveyPaper"]
+albedo_color = Color(1, 0.98, 0.94, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.55, 0.5335, 0.495, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="SurveyPage"]
+material = SubResource("SurveyPaper")
+size = Vector3(0.2, 0.002, 0.28)
+
+[sub_resource type="BoxShape3D" id="PersonalReach"]
+size = Vector3(0.3, 0.09, 0.36)
+
+[sub_resource type="StandardMaterial3D" id="PersonalPaper"]
+albedo_color = Color(0.8, 0.66, 0.46, 1)
+albedo_texture = ExtResource("paper_png")
+emission_enabled = true
+emission = Color(0.1, 0.097, 0.09, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="PersonalPage"]
+material = SubResource("PersonalPaper")
+size = Vector3(0.24, 0.002, 0.32)
+
+[sub_resource type="StandardMaterial3D" id="BeamWood"]
+albedo_color = Color(0.42, 0.32, 0.24, 1)
+albedo_texture = ExtResource("planks_png")
+roughness = 0.9
+uv1_scale = Vector3(2, 0.4, 1)
+
+[sub_resource type="StandardMaterial3D" id="FGypsum"]
+albedo_color = Color(0.74, 0.72, 0.67, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="FTile"]
+albedo_color = Color(0.8, 0.79, 0.74, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="FHole"]
+albedo_color = Color(0.03, 0.028, 0.026, 1)
+roughness = 1
+
+[sub_resource type="BoxMesh" id="WoodMesh"]
+material = SubResource("BeamWood")
+size = Vector3(2.7, 0.18, 0.22)
+
+[sub_resource type="BoxMesh" id="Wood2Mesh"]
+material = SubResource("BeamWood")
+size = Vector3(1.5, 0.05, 0.12)
+
+[sub_resource type="BoxMesh" id="HoleMesh"]
+material = SubResource("FHole")
+size = Vector3(1.15, 0.012, 0.8)
+
+[sub_resource type="BoxMesh" id="Chunk0Mesh"]
+material = SubResource("FTile")
+size = Vector3(0.10941, 0.020424, 0.058343)
+
+[sub_resource type="BoxMesh" id="Chunk1Mesh"]
+material = SubResource("FGypsum")
+size = Vector3(0.083289, 0.033784, 0.053167)
+
+[sub_resource type="BoxMesh" id="Chunk2Mesh"]
+material = SubResource("FGypsum")
+size = Vector3(0.17434, 0.043233, 0.15694)
+
+[sub_resource type="BoxMesh" id="Chunk3Mesh"]
+material = SubResource("FTile")
+size = Vector3(0.1782, 0.045802, 0.096825)
+
+[sub_resource type="BoxMesh" id="Chunk4Mesh"]
+material = SubResource("FGypsum")
+size = Vector3(0.12104, 0.018127, 0.11708)
+
+[sub_resource type="BoxMesh" id="Chunk5Mesh"]
+material = SubResource("FGypsum")
+size = Vector3(0.13586, 0.045881, 0.12553)
+
+[sub_resource type="BoxMesh" id="Chunk6Mesh"]
+material = SubResource("FTile")
+size = Vector3(0.074198, 0.025679, 0.067245)
+
+[sub_resource type="BoxMesh" id="Chunk7Mesh"]
+material = SubResource("FGypsum")
+size = Vector3(0.13019, 0.031493, 0.087415)
+
+[sub_resource type="BoxMesh" id="Chunk8Mesh"]
+material = SubResource("FGypsum")
+size = Vector3(0.1449, 0.024671, 0.09823)
+
+[sub_resource type="BoxMesh" id="Chunk9Mesh"]
+material = SubResource("FTile")
+size = Vector3(0.065147, 0.017156, 0.040029)
+
+[sub_resource type="BoxMesh" id="Chunk10Mesh"]
+material = SubResource("FGypsum")
+size = Vector3(0.076631, 0.031066, 0.039956)
+
+[sub_resource type="BoxMesh" id="Chunk11Mesh"]
+material = SubResource("FGypsum")
+size = Vector3(0.19398, 0.015637, 0.12502)
+
+[sub_resource type="BoxMesh" id="Chunk12Mesh"]
+material = SubResource("FTile")
+size = Vector3(0.14308, 0.043627, 0.092528)
+
+[sub_resource type="BoxMesh" id="Chunk13Mesh"]
+material = SubResource("FGypsum")
+size = Vector3(0.19427, 0.026596, 0.098049)
+
+[sub_resource type="BoxMesh" id="Chunk14Mesh"]
+material = SubResource("FGypsum")
+size = Vector3(0.09355, 0.018399, 0.092696)
+
+[sub_resource type="BoxMesh" id="Chunk15Mesh"]
+material = SubResource("FTile")
+size = Vector3(0.075301, 0.038689, 0.043284)
+
+[sub_resource type="BoxMesh" id="Board1Mesh"]
+material = SubResource("FTile")
+size = Vector3(0.58, 0.018, 0.58)
+
+[sub_resource type="BoxMesh" id="Board2Mesh"]
+material = SubResource("FTile")
+size = Vector3(0.58, 0.018, 0.4)
+
+[sub_resource type="BoxShape3D" id="BeamSolid"]
+size = Vector3(2.7, 1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="DustPaint"]
+transparency = 1
+shading_mode = 0
+billboard_mode = 3
+albedo_color = Color(0.85, 0.8, 0.7, 0.22)
+
+[sub_resource type="QuadMesh" id="DustMote"]
+material = SubResource("DustPaint")
+size = Vector2(0.006, 0.006)
+
 [node name="Act2Office" instance=ExtResource("office_walk_tscn")]
-script = ExtResource("day_place_gd")
+script = ExtResource("act2_office_gd")
 time = Vector2i(9, 25)
 
 [node name="People" type="Node3D" parent="Screen/World"]
@@ -55,6 +301,43 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.23, 0.8, 0.14)
 
 [node name="Person" parent="Screen/World/People/Producer" instance=ExtResource("producer_tscn")]
 
+[node name="Secretary" type="Marker3D" parent="Screen/World/People"]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 5.15, 0, 6.4)
+script = ExtResource("person_place_gd")
+at_desk = true
+
+[node name="Seat" type="Marker3D" parent="Screen/World/People/Secretary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.6942e-17, 0.49, -0.22)
+
+[node name="Left" type="Marker3D" parent="Screen/World/People/Secretary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.25, 0.8, 0.32)
+
+[node name="Right" type="Marker3D" parent="Screen/World/People/Secretary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.23, 0.8, 0.32)
+
+[node name="Person" parent="Screen/World/People/Secretary" instance=ExtResource("secretary_tscn")]
+
+[node name="Nina" type="Marker3D" parent="Screen/World/People"]
+transform = Transform3D(-0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, -0.17365, 9.75, 0, 6.05)
+script = ExtResource("person_place_gd")
+
+[node name="Person" parent="Screen/World/People/Nina" instance=ExtResource("nina_tscn")]
+
+[node name="NinaNight" type="Marker3D" parent="Screen/World/People"]
+transform = Transform3D(-0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, -0.96593, 4.35, 0, 2.45)
+script = ExtResource("person_place_gd")
+
+[node name="Person" parent="Screen/World/People/NinaNight" instance=ExtResource("nina_tscn")]
+
+[node name="NinaHurt" type="Marker3D" parent="Screen/World/People"]
+transform = Transform3D(-0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, -0.99452, 9.62, 0, 7.05)
+script = ExtResource("person_place_gd")
+
+[node name="Seat" type="Marker3D" parent="Screen/World/People/NinaHurt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.049128, 0.13, -0.46743)
+
+[node name="Person" parent="Screen/World/People/NinaHurt" instance=ExtResource("nina_tscn")]
+
 [node name="Producer" type="Area3D" parent="Screen/World/Objects"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.95, 1.05, 0.8)
 monitoring = false
@@ -64,8 +347,44 @@ prompt = "Поговорить с продюсером"
 [node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Producer"]
 shape = SubResource("ProducerReach")
 
+[node name="Secretary" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.15, 1.05, 6.55)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Поговорить с секретарем"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Secretary"]
+shape = SubResource("SecretaryReach")
+
+[node name="Nina" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.75, 1, 6.05)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Поговорить с Ниной"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Nina"]
+shape = SubResource("NinaReach")
+
+[node name="NinaNight" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.35, 1, 2.45)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Поговорить с Ниной"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/NinaNight"]
+shape = SubResource("NinaNightReach")
+
+[node name="NinaHurt" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.62, 0.6, 7.35)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Подойти к Нине"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/NinaHurt"]
+shape = SubResource("NinaHurtReach")
+
 [node name="Reply" type="Area3D" parent="Screen/World/Objects"]
-transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, 8.37, 1.053, 5.27)
+transform = Transform3D(-0.13917, 0, 0.99027, 0, 1, 0, -0.99027, 0, -0.13917, 8.37, 1.053, 5.27)
 monitoring = false
 script = ExtResource("interactable_gd")
 prompt = "Взять ответ на запрос"
@@ -74,9 +393,112 @@ prompt = "Взять ответ на запрос"
 shape = SubResource("ReplyReach")
 
 [node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Reply"]
-transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 0, 0, 0)
 cast_shadow = 0
 mesh = SubResource("ReplyPage")
+
+[node name="Will" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 4.86, 0.762, 1.72)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать распоряжение"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Will"]
+shape = SubResource("WillReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Will"]
+cast_shadow = 0
+mesh = SubResource("WillPage")
+
+[node name="Report" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 5.22, 0.785, 1.55)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать отчет фонда"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Report"]
+shape = SubResource("ReportReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Report"]
+cast_shadow = 0
+mesh = SubResource("ReportPage")
+
+[node name="Stacks" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 5.57, 0.905, 1.6)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать опись пачек"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Stacks"]
+shape = SubResource("StacksReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Stacks"]
+cast_shadow = 0
+mesh = SubResource("StacksPage")
+
+[node name="Offer" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(-0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, -0.98481, 2.8, 0.757, 4.58)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать письмо о договоре"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Offer"]
+shape = SubResource("OfferReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Offer"]
+cast_shadow = 0
+mesh = SubResource("OfferPage")
+
+[node name="Note" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(-0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, -0.99027, 3.14, 0.775, 4.7)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать внутреннюю записку"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Note"]
+shape = SubResource("NoteReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Note"]
+cast_shadow = 0
+mesh = SubResource("NotePage")
+
+[node name="Resolution" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(0.10453, 0, -0.99452, 0, 1, 0, 0.99452, 0, 0.10453, 7.59, 0.889, 2)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Открыть папку «Эксплуатация»"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Resolution"]
+shape = SubResource("ResolutionReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Resolution"]
+cast_shadow = 0
+mesh = SubResource("ResolutionPage")
+
+[node name="Survey" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(-0.10453, 0, -0.99452, 0, 1, 0, 0.99452, 0, -0.10453, 7.6, 0.83, 2.47)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Прочитать акт обследования"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Survey"]
+shape = SubResource("SurveyReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Survey"]
+cast_shadow = 0
+mesh = SubResource("SurveyPage")
+
+[node name="Personal" type="Area3D" parent="Screen/World/Objects"]
+transform = Transform3D(-0.99756, 0, -0.069756, 0, 1, 0, 0.069756, 0, -0.99756, 4.62, 0.757, 5.95)
+monitoring = false
+script = ExtResource("interactable_gd")
+prompt = "Взять личное дело"
+
+[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Personal"]
+shape = SubResource("PersonalReach")
+
+[node name="Page" type="MeshInstance3D" parent="Screen/World/Objects/Personal"]
+cast_shadow = 0
+mesh = SubResource("PersonalPage")
 
 [node name="Producer" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud", "stands_up_at")]
 script = ExtResource("conversation_gd")
@@ -104,6 +526,101 @@ talk_file = "res://dialogue/act2_office_talks.json"
 ui = NodePath("../../../../../BroadcastUI")
 answers_ui = NodePath("../../../../../TalkUI")
 
+[node name="Secretary" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud")]
+script = ExtResource("conversation_gd")
+person = NodePath("../../People/Secretary/Person")
+who = "Секретарь"
+talk = NodePath("Talk")
+player = NodePath("../../Player")
+hud = NodePath("../../../../InteractionUI")
+near = 32
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversations/Secretary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 0, 4.72)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversations/Secretary"]
+near = 0.05
+far = 60.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversations/Secretary" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_office_talks.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
+[node name="Nina" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud")]
+script = ExtResource("conversation_gd")
+person = NodePath("../../People/Nina/Person")
+who = "Нина"
+talk = NodePath("Talk")
+player = NodePath("../../Player")
+hud = NodePath("../../../../InteractionUI")
+near = 36
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversations/Nina"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.7, 0, 5.85)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversations/Nina"]
+near = 0.05
+far = 60.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversations/Nina" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_office_talks.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
+[node name="NinaNight" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud")]
+script = ExtResource("conversation_gd")
+person = NodePath("../../People/NinaNight/Person")
+who = "Нина"
+talk = NodePath("Talk")
+player = NodePath("../../Player")
+hud = NodePath("../../../../InteractionUI")
+near = 36
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversations/NinaNight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.35, 0, 1.75)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversations/NinaNight"]
+near = 0.05
+far = 60.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversations/NinaNight" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_office_talks.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
+[node name="NinaHurt" type="Node3D" parent="Screen/World/Conversations" node_paths=PackedStringArray("person", "talk", "player", "hud", "stands_up_at")]
+script = ExtResource("conversation_gd")
+person = NodePath("../../People/NinaHurt/Person")
+who = "Нина"
+talk = NodePath("Talk")
+player = NodePath("../../Player")
+hud = NodePath("../../../../InteractionUI")
+near = 36
+stands_up_at = NodePath("Up")
+
+[node name="Place" type="Marker3D" parent="Screen/World/Conversations/NinaHurt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.25, -0.75, 6.15)
+
+[node name="Up" type="Marker3D" parent="Screen/World/Conversations/NinaHurt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.1, 0, 5.7)
+
+[node name="Camera" type="Camera3D" parent="Screen/World/Conversations/NinaHurt"]
+near = 0.05
+far = 60.0
+
+[node name="Talk" type="Node" parent="Screen/World/Conversations/NinaHurt" node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_office_talks.json"
+ui = NodePath("../../../../../BroadcastUI")
+answers_ui = NodePath("../../../../../TalkUI")
+
+[node name="Fallen" type="Marker3D" parent="Screen/World/Entrances"]
+transform = Transform3D(-0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, -0.99027, 9, 0, 5.15)
+
 [node name="Desk" type="OmniLight3D" parent="Screen/World/PeopleLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.5, 1.2, 1.5)
 light_color = Color(1, 0.76, 0.5, 1)
@@ -128,11 +645,167 @@ light_specular = 0.2
 light_cull_mask = 1
 omni_range = 3.6
 
+[node name="Front" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.9, 1.7, 5.4)
+light_color = Color(1, 0.9, 0.76, 1)
+light_energy = 0.8
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 2.4
+
+[node name="Reception" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.7, 2.2, 5.6)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 0.9
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 3
+
+[node name="Open" type="OmniLight3D" parent="Screen/World/PeopleLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.2, 2.2, 2)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 0.8
+light_specular = 0.2
+light_cull_mask = 1
+omni_range = 3
+
+[node name="Beam" type="Node3D" parent="Screen/World"]
+visible = false
+
+[node name="Wood" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(0.83171, -0.49974, 0.24192, 0.51504, 0.85717, 0, -0.20737, 0.1246, 0.9703, 10.05, 0.78, 6.55)
+mesh = SubResource("WoodMesh")
+
+[node name="Wood2" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(0.91007, -0.079621, -0.40674, 0.087156, 0.99619, 0, 0.40519, -0.035449, 0.91355, 9.55, 0.1, 6.25)
+mesh = SubResource("Wood2Mesh")
+
+[node name="Hole" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 10.2, 2.995, 6.6)
+mesh = SubResource("HoleMesh")
+
+[node name="Chunk0" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(0.30219, -0.035431, 0.95259, 0.11645, 0.9932, 0, -0.94611, 0.11093, 0.30426, 9.2665, 0.02, 5.7893)
+mesh = SubResource("Chunk0Mesh")
+
+[node name="Chunk1" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(0.85128, 0.093998, 0.51623, -0.10975, 0.99396, 0, -0.51311, -0.056658, 0.85645, 10.621, 0.02, 6.683)
+mesh = SubResource("Chunk1Mesh")
+
+[node name="Chunk2" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(0.81981, 0.043573, 0.57098, -0.053075, 0.99859, 0, -0.57017, -0.030305, 0.82097, 9.2146, 0.02, 6.9021)
+mesh = SubResource("Chunk2Mesh")
+
+[node name="Chunk3" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(-0.32607, 0.015647, 0.94522, 0.04793, 0.99885, 0, -0.94413, 0.045304, -0.32645, 10.205, 0.02, 6.6381)
+mesh = SubResource("Chunk3Mesh")
+
+[node name="Chunk4" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(-0.91195, 0.012133, 0.41013, 0.013303, 0.99991, 0, -0.41009, 0.0054559, -0.91203, 9.9143, 0.02, 5.89)
+mesh = SubResource("Chunk4Mesh")
+
+[node name="Chunk5" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(-0.026292, -0.00063194, 0.99965, -0.024028, 0.99971, 0, -0.99937, -0.02402, -0.0263, 9.4206, 0.02, 6.877)
+mesh = SubResource("Chunk5Mesh")
+
+[node name="Chunk6" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(0.98285, 0.12519, 0.13542, -0.12635, 0.99199, 0, -0.13433, -0.017111, 0.99079, 10.137, 0.02, 6.2319)
+mesh = SubResource("Chunk6Mesh")
+
+[node name="Chunk7" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(-0.99635, -0.084906, 0.0085486, -0.08491, 0.99639, 0, -0.0085177, -0.00072585, -0.99996, 10.203, 0.02, 6.0286)
+mesh = SubResource("Chunk7Mesh")
+
+[node name="Chunk8" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(-0.6994, -0.035055, 0.71387, -0.050058, 0.99875, 0, -0.71297, -0.035735, -0.70028, 9.6907, 0.02, 5.9236)
+mesh = SubResource("Chunk8Mesh")
+
+[node name="Chunk9" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(-0.73959, 0.023849, 0.67264, 0.032229, 0.99948, 0, -0.67229, 0.021678, -0.73997, 10.04, 0.02, 6.8708)
+mesh = SubResource("Chunk9Mesh")
+
+[node name="Chunk10" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(-0.57733, 0.064094, 0.81399, 0.11034, 0.99389, 0, -0.80902, 0.089814, -0.58088, 9.2698, 0.02, 6.0969)
+mesh = SubResource("Chunk10Mesh")
+
+[node name="Chunk11" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(-0.99137, 0.076348, 0.10659, 0.076786, 0.99705, 0, -0.10628, 0.0081846, -0.9943, 10.991, 0.02, 6.6421)
+mesh = SubResource("Chunk11Mesh")
+
+[node name="Chunk12" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(0.82447, 0.012862, 0.56576, -0.015598, 0.99988, 0, -0.56569, -0.0088245, 0.82457, 9.685, 0.02, 6.9235)
+mesh = SubResource("Chunk12Mesh")
+
+[node name="Chunk13" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(0.9859, 0.091232, 0.14027, -0.092143, 0.99575, 0, -0.13967, -0.012925, 0.99011, 9.0275, 0.02, 6.1652)
+mesh = SubResource("Chunk13Mesh")
+
+[node name="Chunk14" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(0.23586, 0.01928, 0.9716, -0.081475, 0.99668, 0, -0.96837, -0.07916, 0.23664, 10.581, 0.02, 6.1397)
+mesh = SubResource("Chunk14Mesh")
+
+[node name="Chunk15" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(0.99176, 0.0025846, 0.12811, -0.0026061, 1, 0, -0.12811, -0.00033388, 0.99176, 8.8424, 0.02, 5.7246)
+mesh = SubResource("Chunk15Mesh")
+
+[node name="Board1" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(0.79115, -0.35224, 0.5, 0.40674, 0.91355, 0, -0.45677, 0.20337, 0.86603, 10.55, 0.16, 6.35)
+mesh = SubResource("Board1Mesh")
+
+[node name="Board2" type="MeshInstance3D" parent="Screen/World/Beam"]
+transform = Transform3D(0.9646, -0.050553, -0.25882, 0.052336, 0.99863, 0, 0.25846, -0.013546, 0.96593, 9, 0.03, 6.5)
+mesh = SubResource("Board2Mesh")
+
+[node name="Solid" type="StaticBody3D" parent="Screen/World/Beam"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, 10.05, 0.4, 6.55)
+
+[node name="Shape" type="CollisionShape3D" parent="Screen/World/Beam/Solid"]
+disabled = true
+shape = SubResource("BeamSolid")
+
+[node name="Dust" type="CPUParticles3D" parent="Screen/World/Beam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, 1.3, 6.4)
+amount = 90
+lifetime = 9.0
+preprocess = 6.0
+emission_shape = 3
+emission_box_extents = Vector3(1.2, 1.2, 0.9)
+gravity = Vector3(0, -0.03, 0)
+direction = Vector3(1, 0, 0)
+spread = 180.0
+initial_velocity_min = 0.01
+initial_velocity_max = 0.05
+scale_amount_min = 0.5
+scale_amount_max = 1.0
+mesh = SubResource("DustMote")
+
+[node name="Creak" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("beam_creak_wav")
+volume_db = -9.0
+
+[node name="Thud" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("beam_fall_wav")
+volume_db = -7.0
+
 [node name="BroadcastUI" parent="." instance=ExtResource("broadcast_ui_tscn")]
 
 [node name="TalkUI" parent="." instance=ExtResource("talk_ui_tscn")]
 
-[node name="Rules" type="Node" parent="." node_paths=PackedStringArray("objects", "conversations", "player", "hud", "ui", "people")]
+[node name="PhoneTalk" type="Node" parent="." node_paths=PackedStringArray("ui", "answers_ui")]
+script = ExtResource("talk_gd")
+talk_file = "res://dialogue/act2_office_phone.json"
+ui = NodePath("../BroadcastUI")
+answers_ui = NodePath("../TalkUI")
+
+[node name="Dialing" type="AudioStreamPlayer" parent="PhoneTalk"]
+stream = ExtResource("phone_dial_wav")
+volume_db = -10.0
+
+[node name="Put" type="AudioStreamPlayer" parent="PhoneTalk"]
+stream = ExtResource("phone_put_wav")
+volume_db = -10.0
+
+[node name="Rules" type="Node" parent="." node_paths=PackedStringArray("objects", "conversations", "player", "hud", "ui", "people", "phone_talk")]
 script = ExtResource("day_rules_gd")
 file = "res://dialogue/act2_office.json"
 objects = NodePath("../Screen/World/Objects")
@@ -141,5 +814,6 @@ player = NodePath("../Screen/World/Player")
 hud = NodePath("../InteractionUI")
 ui = NodePath("../BroadcastUI")
 people = NodePath("../Screen/World/People")
+phone_talk = NodePath("../PhoneTalk")
 
 
