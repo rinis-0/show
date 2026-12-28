@@ -23,10 +23,12 @@
 [ext_resource type="Texture2D" path="res://assets/textures/leaf.png" id="tex_leaf"]
 [ext_resource type="Texture2D" path="res://assets/textures/newspaper.png" id="tex_newspaper"]
 
-[sub_resource type="ShaderMaterial" id="hand"]
-shader = ExtResource("surface")
-shader_parameter/wear = 0.0
-shader_parameter/albedo_tex = ExtResource("tex_hand")
+[sub_resource type="StandardMaterial3D" id="hand"]
+albedo_texture = ExtResource("tex_hand")
+albedo_color = Color(0.53, 0.46, 0.43, 1)
+roughness = 0.94
+metallic_specular = 0.12
+cull_mode = 2
 
 [sub_resource type="ShaderMaterial" id="zucchini"]
 shader = ExtResource("surface")
@@ -51,8 +53,8 @@ stance = 0.085
 head_material = "reporter_head"
 mouth_open = ExtResource("tex_open")
 mouth_wide = ExtResource("tex_wide")
-turn = 19.0
-tilt = -10.2
+turn = 3.5
+tilt = -4.0
 textures = {
 "skin": ExtResource("tex_hand"),
 "tights": ExtResource("tex_seam"),
