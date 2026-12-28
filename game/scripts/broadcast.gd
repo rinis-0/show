@@ -6,6 +6,7 @@ extends Node3D
 
 ## How the host dealt with the doubtful texts, in order: "read", "joke" or "snap".
 signal finished(said: Array[String])
+signal beat_requested(beat: String)
 signal music_requested(part: AudioStream)
 ## 0 is as usual, less is quieter.
 signal music_level_requested(db: float)
@@ -81,7 +82,7 @@ static func put_answers(answers_: Array) -> void:
 
 func play() -> void:
 	_answers.clear()
-	on_air.show_desk()
+	_frame_host("desk")
 	ui.show_hint(SPEECH_HINT)
 	await _play_steps(_script.get("show", []))
 	await _open_eyes()
@@ -96,10 +97,25 @@ func play() -> void:
 func play_recording() -> void:
 	_recorded = true
 	_replayed = 0
-	on_air.show_desk()
+	_frame_host("desk")
 	await _play_steps(_script.get("show", []))
 	on_air.host.look_up(false)
 	_recorded = false
+
+
+## Keep room for the prompter on the left. Only the first show uses these lenses.
+func _frame_host(view: String) -> void:
+	on_air.show_desk(view)
+	var camera := on_air.camera
+	match view:
+		"desk":
+			camera.cut(OnAir.SEAT_VIEW, OnAir.SEAT + Vector3(-0.25, 0.028, 0), 11.6)
+			camera.zoom(11.0, OnAir.SEAT + Vector3(-0.24, 0.035, 0), 8.0)
+		"close":
+			camera.cut(OnAir.SEAT_VIEW, OnAir.SEAT + Vector3(-0.01, 0.079, 0), 7.8)
+		"wide":
+			camera.cut(OnAir.SEAT_VIEW, OnAir.SEAT + Vector3(0, -0.07, 0), 14.8)
+			camera.zoom(18.0, OnAir.SEAT + Vector3(0, -0.12, 0), 5.0)
 
 
 func _play_steps(steps: Array) -> void:
@@ -115,8 +131,9 @@ func _play_step(step: Dictionary) -> void:
 	if step.has("silence"):
 		music_level_requested.emit(NO_MUSIC if step["silence"] else 0.0)
 	ui.show_title(step.get("title", ""))
+	beat_requested.emit(step.get("beat", "news"))
 	if step.has("view"):
-		on_air.show_desk(step["view"])
+		_frame_host(step["view"])
 	if step.has("photo"):
 		var photo: String = step["photo"]
 		ui.show_photo(load(PHOTOS % photo) if photo != "" else null, step.get("place", ""))
@@ -138,7 +155,7 @@ func _play_step(step: Dictionary) -> void:
 		if _recorded:
 			await _show_report(step["report"] + step.get("report_rest", []))
 			on_air.start(true)
-			on_air.show_desk()
+			_frame_host("desk")
 		else:
 			await _run_report(step["report"], step["backstage"])
 	if step.has("credits"):
@@ -161,7 +178,7 @@ func _ask(choice: Dictionary) -> void:
 	var answer: Dictionary = choice["answers"][index]
 	if COPING.has(answer["kind"]):
 		_said.append(answer["kind"])
-	await on_air.say_chosen(answer["text"])
+	await _deliver(answer)
 	await _play_steps(answer.get("then", []))
 
 
@@ -177,9 +194,14 @@ func _repeat_answer(choice: Dictionary) -> void:
 		await _play_steps(choice.get("late", []))
 		return
 	var answer: Dictionary = choice["answers"][index]
+	await _deliver(answer)
+	await _play_steps(answer.get("then", []))
+
+
+func _deliver(answer: Dictionary) -> void:
+	beat_requested.emit(answer.get("beat", "news"))
 	await on_air.say(answer.get("aired", answer["text"]))
 	ui.hide_line()
-	await _play_steps(answer.get("then", []))
 
 
 func _show_report(lines: Array) -> void:
@@ -210,7 +232,7 @@ func _run_report(lines: Array, backstage: Array) -> void:
 			await ui.wait(step["seconds"])
 	# The professional smile is back at once.
 	on_air.start()
-	on_air.show_desk()
+	_frame_host("desk")
 	tally.show()
 	await ui.wait(0.8)
 

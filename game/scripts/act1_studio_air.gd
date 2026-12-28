@@ -27,6 +27,7 @@ const SHOW_OVER := "show_847"
 
 func _ready() -> void:
 	Passage.remember(scene_file_path)
+	_broadcast.beat_requested.connect(_intro.perform)
 	# The way to the other places is only for those who make the game.
 	$Screen/World/Objects/ToOffice/Reach.disabled = not OS.is_debug_build()
 	_phone.waiting = not Story.known.has(TABLE)

@@ -13,6 +13,9 @@ const WRIST := Vector3(-0.106, -0.144, -0.01)
 ## The hands at the edges of the newspaper, in its space.
 const PAPER_EDGES: Array[Vector3] = [Vector3(-0.2, -0.13, -0.05), Vector3(0.2, -0.13, -0.05)]
 
+const LERA_MODEL = preload("res://scripts/lera_model.gd")
+var _lera: LERA_MODEL
+
 var holding := Thing.NOTHING:
 	set(value):
 		holding = value
@@ -32,11 +35,19 @@ var reading := false:
 
 func _ready() -> void:
 	super()
+	$Model.hide()
+	_lera = LERA_MODEL.new(self, _skeleton)
 	_grip.position = HAND_DOWN
 	# The collar is almost flat on the coat: its shadow would be a black spot.
 	_parts["collar"].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holding = Thing.NOTHING
 	reading = false
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if is_visible_in_tree():
+		_lera.update(_time, talking, holding != Thing.NOTHING, reading)
 
 
 func _group_of(part: MeshInstance3D) -> String:
