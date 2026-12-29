@@ -46,7 +46,8 @@ func _tick() -> void:
 		_choice_ui = choosing
 		_choice_frames = 0
 	_choice_frames += 1
-	if _choice_frames != 36:
+	# Give the viewer time to read, and retry if the first input was not accepted.
+	if _choice_frames != 30 and (_choice_frames < 90 or (_choice_frames - 90) % 30 != 0):
 		return
 	var cards: Array = choosing.get("_cards")
 	var cursor: Control = choosing.get("_cursor")
@@ -55,10 +56,12 @@ func _tick() -> void:
 			continue
 		# Use the game's own hit-testing and input handler.
 		choosing.call("_move_cursor", card.get_global_rect().get_center() - cursor.position)
-		if not _first_choice_saved and choosing.name == "PrompterUI" and _scene_is("act1_studio_air"):
-			_first_choice_saved = true
-			_capture("first-show-choice")
-		_press("interact")
+		if _choice_frames == 30:
+			if not _first_choice_saved and choosing.name == "PrompterUI" and _scene_is("act1_studio_air"):
+				_first_choice_saved = true
+				_capture("first-show-choice")
+		else:
+			_press("interact")
 		break
 
 
