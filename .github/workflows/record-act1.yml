@@ -1,0 +1,135 @@
+name: Record first act
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: "Recording scope"
+        type: choice
+        default: act1
+        options:
+          - act1
+          - show
+  pull_request:
+    paths:
+      - ".github/workflows/record-act1.yml"
+      - "tools/ci/record_act1.gd"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: act1-recording-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: "4.7.1"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      SHOW_RECORD_SCOPE: ${{ inputs.scope || 'act1' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+
+      - name: Install recording dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth ffmpeg libgl1-mesa-dri libgl1 libx11-6 libxcursor1 libxinerama1 libxrandr2 libxi6 libasound2t64 libpulse0 unzip
+          mkdir -p "$RUNNER_TEMP/show-bin" "$RUNNER_TEMP/show-user" "$GITHUB_WORKSPACE/recording"
+          echo "SHOW_RECORD_DIR=$GITHUB_WORKSPACE/recording" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/show-user" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/show-bin" >> "$GITHUB_PATH"
+          archive="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/$archive" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/show-bin"
+          mv "$RUNNER_TEMP/show-bin/Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$RUNNER_TEMP/show-bin/godot"
+          chmod +x "$RUNNER_TEMP/show-bin/godot"
+          godot --version | tee recording/godot-version.txt
+          grep -q '^4\.7\.1\.stable' recording/godot-version.txt
+          git rev-parse HEAD > recording/commit.txt
+
+      - name: Import the real game
+        shell: bash
+        run: |
+          cp tools/ci/record_act1.gd game/ci_record_act1.gd
+          godot --headless --path game --editor --import --quit 2>&1 | tee recording/import.log
+          if grep -Eq 'SCRIPT ERROR: Parse Error|Failed to load script.*Parse error' recording/import.log; then
+            exit 1
+          fi
+
+      - name: Record actual gameplay and sound
+        shell: bash
+        run: |
+          set +e
+          timeout --signal=TERM --kill-after=30s 30m xvfb-run -a -s '-screen 0 1280x720x24' \
+            godot --path game --display-driver x11 --rendering-method gl_compatibility \
+            --resolution 1152x648 --position 0,0 --fixed-fps 30 --disable-vsync \
+            --write-movie "$RUNNER_TEMP/act1.ogv" --script res://ci_record_act1.gd \
+            2>&1 | tee recording/playthrough.log
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "$code" > recording/exit-code.txt
+          if [ "$code" -ne 0 ]; then
+            echo "PARTIAL OR FAILED: driver exit $code" > recording/status.txt
+            exit "$code"
+          fi
+          if ! grep -q '^CAPTURE COMPLETE:' recording/playthrough.log; then
+            echo "PARTIAL OR FAILED: no completion marker" > recording/status.txt
+            exit 1
+          fi
+          if [ "$SHOW_RECORD_SCOPE" = "show" ]; then
+            grep -q '^CAPTURE COMPLETE: first show$' recording/playthrough.log
+          else
+            grep -q '^CAPTURE COMPLETE: first act$' recording/playthrough.log
+          fi
+          if grep -Eq 'SCRIPT ERROR:|ERROR:.*(Failed to load|Cannot open)' recording/playthrough.log; then
+            echo "PARTIAL OR FAILED: runtime errors" > recording/status.txt
+            exit 1
+          fi
+          echo "ROUTE COMPLETE: $SHOW_RECORD_SCOPE" > recording/status.txt
+
+      - name: Convert recording to MP4
+        if: always()
+        shell: bash
+        run: |
+          if [ ! -s "$RUNNER_TEMP/act1.ogv" ]; then
+            echo "No movie produced" >> recording/status.txt
+            exit 1
+          fi
+          ffmpeg -hide_banner -loglevel warning -y -i "$RUNNER_TEMP/act1.ogv" \
+            -map 0:v:0 -map 0:a:0 -c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p \
+            -c:a aac -b:a 160k -movflags +faststart recording/playthrough.mp4
+          ffprobe -v error -show_format -show_streams -of json recording/playthrough.mp4 > recording/video-info.json
+          test -s recording/playthrough.mp4
+
+      - name: Upload video, screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: show-${{ env.SHOW_RECORD_SCOPE }}-${{ github.run_id }}
+          path: recording/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Report capture status
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## SHOW assisted gameplay capture"
+            echo "Commit: $(git rev-parse HEAD)"
+            echo "Scope: $SHOW_RECORD_SCOPE"
+            if [ -f recording/status.txt ]; then
+              echo '~~~'
+              cat recording/status.txt
+              echo '~~~'
+            else
+              echo "Setup or import failed before gameplay."
+            fi
+            echo "Download the artifact for video, screenshots and logs. A failed job may contain a partial recording."
+          } >> "$GITHUB_STEP_SUMMARY"
