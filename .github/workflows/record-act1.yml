@@ -44,6 +44,7 @@ jobs:
           echo "SHOW_RECORD_DIR=$GITHUB_WORKSPACE/recording" >> "$GITHUB_ENV"
           echo "XDG_DATA_HOME=$RUNNER_TEMP/show-user" >> "$GITHUB_ENV"
           echo "$RUNNER_TEMP/show-bin" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/show-bin:$PATH"
           archive="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
           curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/$archive" -o "$RUNNER_TEMP/godot.zip"
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/show-bin"
