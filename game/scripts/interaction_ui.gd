@@ -118,7 +118,7 @@ func _stop_remark() -> void:
 	_voice.hush()
 
 
-func show_remark(text: String) -> void:
+func show_remark(text: String, seconds := 0.0) -> void:
 	remark_id += 1
 	_remark.write(text)
 	_said = 0.0
@@ -127,7 +127,7 @@ func show_remark(text: String) -> void:
 	else:
 		_voice.hush()
 	# Longer lines stay on screen longer.
-	_remark_timer.start(2.0 + text.length() * 0.05)
+	_remark_timer.start(seconds if seconds > 0.0 else 2.0 + text.length() * 0.05)
 
 
 func open_text(title: String, text: String) -> void:

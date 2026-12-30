@@ -1,5 +1,5 @@
 extends Node
-## One Thursday shift. Only the live studio starts it, never a tape, dream or flashback.
+## Thursday blocking and the two days of conversations heard on the studio floor.
 ## No errand waits for a member of the crew.
 
 const WORKER = preload("res://scripts/studio_worker.gd")
@@ -11,6 +11,7 @@ const HALL := Vector3(7.56, 0, 1.15)
 var _words: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORDS))
 var _finished := false
 var _exchange := false
+var _heard := {}
 var _editing: Tween
 var _desk: Vector3
 var _ui: InteractionUI
@@ -23,6 +24,7 @@ var _ui: InteractionUI
 @onready var _player: Player = _room.get_node("Location/Player")
 @onready var _door: Door = _room.get_node("Location/CommonCorridor/StudioDoor")
 @onready var _lera_reach: Remark = _room.get_node("Objects/Lera")
+@onready var _visit: Visit = _room.get_node("Visit")
 @onready var _lera: Reporter = _room.get_node("Visit/Lera")
 
 
@@ -55,14 +57,12 @@ func wrap() -> void:
 	await _director.release()
 
 
-func free_floor() -> void:
+func free_floor(reaction := "") -> void:
 	_edit_sequence()
 	_check_tripod()
-	_chat_by_camera()
-	await _wait(0.65)
-	if not Story.known.has(TapeErrand.HAS_TAPE):
-		await _chat("ready", _director, _player, 8.0)
-	await _wait(3.0)
+	_wrap_talk(reaction)
+	_background()
+	await _wait(10.0)
 	await _director.leave_console(_room.get_node("Location/Studio/ControlCorner/Chair"), _room.get_node("Location"))
 	await _director.walk(BOOTH, _player)
 	await _director.walk(AISLE, _player)
@@ -73,7 +73,7 @@ func free_floor() -> void:
 	await _wait(21.0)
 	await _director.walk(HALL, _player)
 	await _cross_door(AISLE)
-	await _chat("copies", _director, _corner.editor, 4.0)
+	await _chat(_words["copies"], 4.5)
 	await _director.walk(BOOTH, _player)
 	await _director.walk(Vector3(7.46, 0, -5.05), _player)
 	_director.look(_director.to_local(Vector3(7.25, 1.95, -7.0)))
@@ -139,35 +139,133 @@ func _check_tripod() -> void:
 	_operator.look(Vector3(-0.55, 1.45, 1.0))
 
 
-func _chat_by_camera() -> void:
-	await _wait(15.0)
-	if _lera.reading and not _lera.listener:
-		await _chat("lens", _operator, _lera, 4.7)
+## No one takes the player's camera. Walking away also ends Anton's side of the talk.
+func _wrap_talk(reaction: String) -> void:
+	await _wait(0.5)
+	if not Story.known.has(TapeErrand.HAS_TAPE):
+		await _chat(_words["ready"], 8.0)
+	if reaction.is_empty():
+		return
+	await _visit.come_up(_player)
+	if not Story.known.has(TapeErrand.HAS_TAPE):
+		await _chat(_words[reaction], 5.2)
+		var remarks: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dialogue/act1_lera.json"))
+		await _chat(remarks[reaction] + remarks["plan"], 4.5, _lera)
+	_visit.go_for_tea()
 
 
-## A single subtitle slot. An interaction can replace a line and cancels its reply.
-func _chat(key: String, first: Node3D, second: Node3D, radius: float) -> void:
-	if _exchange or not _ui.can_remark() or not _player.can_move:
+func memory(ui: InteractionUI) -> void:
+	_ui = ui
+	set_process(false)
+	await _chat(_words["guests"], 8.0)
+
+
+func friday(ui: InteractionUI) -> void:
+	_ui = ui
+	# Friday has its own blocking and interaction areas.
+	set_process(false)
+	_background()
+
+
+func weekend(reaction: String) -> void:
+	await _chat(_words["end"] + _words["friday_" + reaction], 8.0)
+
+
+## Only count time on the floor. Pick the next exchange from the current errand,
+## so there is no backlog of instructions when a tape or a menu closes.
+func _background() -> void:
+	var quiet := 0.0
+	while true:
+		await _wait(0.5)
+		if _exchange or not _player.can_move or not _ui.can_remark():
+			quiet = 0.0
+			continue
+		quiet += 0.5
+		if quiet < 6.0:
+			continue
+		var key := _next_exchange()
+		if key.is_empty():
+			continue
+		_heard[key] = true
+		quiet = 0.0
+		await _chat(_words[key], 7.0)
+
+
+func _next_exchange() -> String:
+	if Story.day == 2:
+		if Story.known.has("recorded_848"):
+			return _nearby(["weekend"])
+		if Story.known.has("talked_after_tape"):
+			return _nearby(["chair"])
+		return _nearby(["friday"])
+	if Story.known.has(TapeErrand.SENT):
+		if not Story.known.has("table") and _lera.reading:
+			return _nearby(["booking", "tea"])
+		return _nearby(["tea", "cut"])
+	if Story.known.has(TapeErrand.HAS_READY):
+		return _nearby(["box"])
+	if Story.known.has(TapeErrand.SIGNED):
+		return _nearby(["collect"])
+	if Story.known.has(TapeErrand.HAS_TAPE):
+		return _nearby(["cut", "tea"])
+	return _nearby(["jacket", "lens", "coffee", "cut", "tea"])
+
+
+func _nearby(keys: Array) -> String:
+	for key: String in keys:
+		if _heard.has(key):
+			continue
+		var nearby := true
+		for line: String in _words[key]:
+			var person := _speaker(line)
+			if not _in_range(person, 6.5) or (person == _lera and (not _lera.reading or _lera.listener)):
+				nearby = false
+				break
+		if nearby:
+			return key
+	return ""
+
+
+func _speaker(line: String) -> Node3D:
+	match OnAir.speaker_of(line):
+		"Палыч": return _director
+		"Витя": return _operator
+		"Лера": return _lera
+		"Монтажер": return _corner.editor
+	return _player
+
+
+func _in_range(person: Node3D, radius: float) -> bool:
+	return person.is_visible_in_tree() and person.global_position.distance_to(_player.global_position) <= radius
+
+
+## An interaction immediately replaces the subtitle and cancels any remaining replies.
+func _chat(lines: Array, radius: float, partner: Node3D = null) -> void:
+	if _exchange:
 		return
 	_exchange = true
-	var speaker := first
-	for line: String in _words[key]:
-		if not _ui.can_remark() or not _player.can_move or speaker.global_position.distance_to(_player.global_position) > radius:
+	for line: String in lines:
+		var speaker := _speaker(line)
+		if not _ui.can_remark() or not _player.can_move or not _in_range(speaker, radius):
 			break
-		if speaker == _lera and (_lera.listener or not _lera.reading):
+		if partner and not _in_range(partner, radius):
+			break
+		if speaker == _lera and not partner and (_lera.listener or not _lera.reading):
 			break
 		if speaker != _player:
 			speaker.set("talking", true)
-		_ui.show_remark(line)
+		var duration := 1.05 + line.length() * 0.045
+		_ui.show_remark(line, duration)
 		var ticket := _ui.remark_id
-		var voice := clampf(line.length() / InteractionUI.LETTERS_PER_SECOND, 0.9, 2.8)
+		var voice := clampf(line.length() / InteractionUI.LETTERS_PER_SECOND, 0.8, 3.2)
 		await _wait(voice)
 		if speaker != _player:
 			speaker.set("talking", false)
-		await _wait(2.15 + line.length() * 0.05 - voice)
 		if _ui.remark_id != ticket:
 			break
-		speaker = second
+		await _wait(duration + 0.14 - voice)
+		if _ui.remark_id != ticket:
+			break
 	_exchange = false
 
 

@@ -363,12 +363,8 @@ script = ExtResource("visit")
 tea = NodePath("../TeaBreak")
 small_talk = NodePath("../Objects/Lera")
 
-[node name="Camera" type="Camera3D" parent="Screen/World/Visit"]
+[node name="Desk" type="Marker3D" parent="Screen/World/Visit"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.3, 1.38, -8.35)
-fov = 60.0
-near = 0.05
-far = 40.0
-
 [node name="Lera" parent="Screen/World/Visit" instance=ExtResource("reporter")]
 
 [node name="Light" type="SpotLight3D" parent="Screen/World/Visit"]
@@ -379,12 +375,6 @@ light_specular = 0.0
 spot_range = 3.2
 spot_angle = 26.0
 spot_angle_attenuation = 1.4
-
-[node name="Talk" type="Node" parent="Screen/World/Visit" node_paths=PackedStringArray("ui", "answers_ui")]
-script = ExtResource("talk")
-talk_file = "res://dialogue/act1_lera.json"
-ui = NodePath("../../../../BroadcastUI")
-answers_ui = NodePath("../../../../TalkUI")
 
 [node name="Way" type="Node3D" parent="Screen/World/Visit"]
 
@@ -763,7 +753,6 @@ objects = NodePath("../Screen/World/Objects")
 [connection signal="finished" from="Screen/World/Replay" to="." method="_on_replay_finished"]
 [connection signal="remark_requested" from="Screen/World/Replay" to="InteractionUI" method="show_remark"]
 [connection signal="finished" from="Screen/World/Broadcast" to="." method="_on_broadcast_finished"]
-[connection signal="finished" from="Screen/World/Visit" to="." method="_on_visit_finished"]
 [connection signal="remark_requested" from="Screen/World/Objects/Operator" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Editor" to="InteractionUI" method="show_remark"]
 [connection signal="interacted" from="Screen/World/Objects/Editor" to="Screen/World/EditingCorner" method="answer"]

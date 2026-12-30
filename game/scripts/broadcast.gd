@@ -14,6 +14,7 @@ signal music_requested(part: AudioStream)
 signal music_level_requested(db: float)
 
 ## {"show": [step, ...], "after": {"start": [...], "read": [...], "joke": [...], "snap": [...], "end": [...]}}
+## Without an after section the crew speak during free play instead.
 ## A step may have, in the order they happen: "music", "silence" instead of it, "title" over the picture, "view" of the
 ## camera, "photo" with its "place", "caption" and "sound" of the audience, "look_up" of the host,
 ## "line" (and "loud"), "seconds" of waiting, "choice", "report" with "backstage", "credits".
@@ -87,10 +88,11 @@ func play() -> void:
 	ui.show_hint("")
 	await _play_steps(_script.get("show", []))
 	await _open_eyes()
-	await _after_show()
+	if _script.has("after"):
+		await _after_show()
+		_look(OWN_EYES, 0.0, 1.0)
+		await _wait(1.0)
 	ui.show_hint("")
-	_look(OWN_EYES, 0.0, 1.0)
-	await _wait(1.0)
 	finished.emit(_said)
 
 

@@ -1,11 +1,11 @@
 extends Node
 ## The first episode: the opening and the news on air, where the player answers for the host,
-## then the reporter comes to talk, and the player is free to walk around the studio
+## then the reporter talks as the player is free to walk around the studio
 ## and to watch the tape with the show. Whoever comes in from another location finds the show over.
 
 ## The player has been told how to walk.
 const CAN_WALK := "can_walk"
-## The table in the cafe, and the name it is booked for: "anton" or "show".
+## Optional reservation at the cafe.
 const TABLE := "table"
 const SHIFT = preload("res://scripts/studio_shift.gd")
 const SHOW_OVER := "show_847"
@@ -83,14 +83,8 @@ func _on_intro_finished() -> void:
 
 func _on_broadcast_finished(said: Array[String]) -> void:
 	_room_sounds.begin()
-	_music.stay_under_speech()
 	_shift.wrap()
-	_visit.play(said)
-
-
-func _on_visit_finished(looking_at: Vector3) -> void:
 	_menu.can_skip = false
-	_player.look_at_point(looking_at)
 	_player.can_move = true
 	_music.come_forward()
 	_player.look_through_own_eyes()
@@ -100,10 +94,10 @@ func _on_visit_finished(looking_at: Vector3) -> void:
 	_ui.idle_hint = "Встать из-за стола"
 	_ui.show()
 	_ui.show_prompt(null)
-	_shift.free_floor()
+	_shift.free_floor(said.back() if not said.is_empty() else "read")
 
 
-## The reservation is optional and still uses the two names recognized at the cafe.
+## The cafe also recognizes the old booking under the name of the show.
 func _on_phone_picked_up() -> void:
 	var talk: Talk = _phone.get_node("Talk")
 	var dialing: AudioStreamPlayer3D = _phone.get_node("Dialing")
