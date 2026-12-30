@@ -31,7 +31,7 @@ var _eyes := Vector3.ZERO
 func _ready() -> void:
 	_talk.line_started.connect(func(line: String) -> void: _lera.talking = OnAir.speaker_of(line) == NAME)
 	_talk.line_spoken.connect(func() -> void: _lera.talking = false)
-	tea.settled.connect(_let_talk.bind(true))
+	tea.settled.connect(_settled)
 	small_talk.interacted.connect(_on_small_talk)
 	_let_talk(false)
 	_lera.position = _way[0].position + Vector3.UP * _lera.standing_height
@@ -41,6 +41,9 @@ func _ready() -> void:
 ## For a moment she copies the presenter's solemn delivery, then drops the pose.
 func mimic() -> void:
 	_lera.listener = _camera
+	_light.look_at(_lera.global_position)
+	_light.light_energy = 5.2
+	_light.spot_range = 5.0
 	_lera.smiling = true
 	var chin := Marker3D.new()
 	_lera.add_child(chin)
@@ -57,15 +60,20 @@ func behind_camera(who: String) -> void:
 
 
 func play(said: Array[String]) -> void:
+	_light.light_energy = 0.0
+	_light.spot_range = 3.2
 	_camera.fov = OWN_EYES
 	_camera.make_current()
 	_eyes = _camera.global_position - _camera.global_basis.z * 2.0
 	await _come_up()
+	_light.look_at(_lera.global_position)
 	_zoom(CLOSE, LIGHT, 1.4)
 	await get_tree().create_timer(0.9, false).timeout
 	await _talk.play(said.back() if not said.is_empty() else "read")
 	_zoom(OWN_EYES, 0.0, 1.2)
 	_lera.listener = null
+	(small_talk as Remark).key = "lera_walking"
+	_let_talk(true)
 	tea.start(_lera)
 	await get_tree().create_timer(1.3, false).timeout
 	_watching = false
@@ -87,6 +95,13 @@ func _come_up() -> void:
 	await _lera.arrived
 
 
+func _settled() -> void:
+	var remark := small_talk as Remark
+	if remark.key == "lera_walking":
+		remark.key = "lera"
+	_let_talk(true)
+
+
 func _let_talk(yes: bool) -> void:
 	small_talk.get_node("Reach").set_deferred("disabled", not yes)
 
@@ -94,7 +109,8 @@ func _let_talk(yes: bool) -> void:
 ## She looks up from the newspaper for a moment.
 func _on_small_talk() -> void:
 	var who := get_viewport().get_camera_3d()
-	_lera.listener = who
+	if _lera.reading:
+		_lera.listener = who
 	_lera.talking = true
 	await get_tree().create_timer(1.6, false).timeout
 	_lera.talking = false

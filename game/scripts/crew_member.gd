@@ -1,6 +1,6 @@
 class_name CrewMember
 extends RetroModel
-## Somebody of the crew: works on the same place all the time, and turns to the one who talks to them.
+## Crew face and attention. A workstation can drive the hands independently.
 ## The model has a skeleton with the animations "idle" and "talk".
 
 const BLEND := 0.45

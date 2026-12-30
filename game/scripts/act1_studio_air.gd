@@ -7,7 +7,11 @@ extends Node
 const CAN_WALK := "can_walk"
 ## The table in the cafe, and the name it is booked for: "anton" or "show".
 const TABLE := "table"
+const SHIFT = preload("res://scripts/studio_shift.gd")
 const SHOW_OVER := "show_847"
+const ANSWERS_847 := "answers_847"
+
+var _shift: SHIFT
 
 @onready var _player: Player = $Screen/World/Location/Player
 @onready var _ui: InteractionUI = $InteractionUI
@@ -33,17 +37,24 @@ func _ready() -> void:
 	_broadcast.break_ended.connect(func() -> void: _on_air.speaker_changed.disconnect(_visit.behind_camera))
 	# The way to the other places is only for those who make the game.
 	$Screen/World/Objects/ToOffice/Reach.disabled = not OS.is_debug_build()
+	_shift = SHIFT.new()
+	$Screen/World.add_child(_shift)
+	_shift.begin(_ui)
 	_phone.waiting = not Story.known.has(TABLE)
 	($TapeErrand as TapeErrand).begin()
 	($BucketRequest as BucketRequest).begin()
 	# After the shapes of the walls are counted.
 	WarmUp.draw.call_deferred($Screen/World)
 	if Passage.entrance != "":
+		Broadcast.put_answers(Story.known.get(ANSWERS_847, []))
 		_begin_after_show(_entrances.get_node(Passage.entrance))
+		_shift.wrap()
+		_shift.free_floor()
 		return
 	_ui.hide()
 	_player.can_move = false
 	_menu.can_skip = true
+	_broadcast_ui.show_hint("")
 	_intro.play()
 
 
@@ -73,6 +84,7 @@ func _on_intro_finished() -> void:
 func _on_broadcast_finished(said: Array[String]) -> void:
 	_room_sounds.begin()
 	_music.stay_under_speech()
+	_shift.wrap()
 	_visit.play(said)
 
 
@@ -83,10 +95,12 @@ func _on_visit_finished(looking_at: Vector3) -> void:
 	_music.come_forward()
 	_player.look_through_own_eyes()
 	Story.known[SHOW_OVER] = true
+	Story.known[ANSWERS_847] = Broadcast.answers()
 	Story.arrive(scene_file_path, "Desk")
 	_ui.idle_hint = "Встать из-за стола"
 	_ui.show()
 	_ui.show_prompt(null)
+	_shift.free_floor()
 
 
 ## The reservation is optional and still uses the two names recognized at the cafe.

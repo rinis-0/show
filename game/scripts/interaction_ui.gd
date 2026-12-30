@@ -17,6 +17,7 @@ const LETTERS_PER_SECOND := 26.0
 
 ## Offered when the player looks at nothing in particular, for example to stand up.
 var idle_hint := ""
+var remark_id := 0
 
 @onready var _feel: SoftPress = $SoftPress
 @onready var _hud: Control = $Hud
@@ -42,6 +43,10 @@ var _papers: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PAPERS
 
 func _ready() -> void:
 	_remark_timer.timeout.connect(_remark.hide)
+	visibility_changed.connect(func() -> void:
+		if not visible:
+			_stop_remark()
+	)
 	super()
 	if Passage.came_through_door:
 		Passage.came_through_door = false
@@ -102,7 +107,19 @@ func show_prompt(target: Interactable) -> void:
 	_prompt.text = "[E] " + text
 
 
+func can_remark() -> bool:
+	return visible and _hud.visible and not _remark.visible and not _fade.visible
+
+
+func _stop_remark() -> void:
+	remark_id += 1
+	_remark_timer.stop()
+	_remark.hide()
+	_voice.hush()
+
+
 func show_remark(text: String) -> void:
+	remark_id += 1
 	Settings.fit_subtitle(_remark, text, REMARK_SIZE)
 	_said = 0.0
 	if OnAir.speaker_of(text) != "":
@@ -126,8 +143,7 @@ func open_paper(paper: String) -> void:
 func _open(title: String, text: String, paper: String) -> void:
 	_paper = paper
 	_show_copy()
-	_remark.hide()
-	_voice.hush()
+	_stop_remark()
 	_feel.rustle()
 	_title.text = title
 	_text.text = text
