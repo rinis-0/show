@@ -3,16 +3,7 @@
 [ext_resource type="Script" path="res://scripts/prompter_ui.gd" id="ui"]
 [ext_resource type="PackedScene" path="res://scenes/soft_press.tscn" id="press"]
 [ext_resource type="FontFile" path="res://assets/fonts/pt_sans_bold.ttf" id="bold"]
-
-[sub_resource type="StyleBoxFlat" id="Glass"]
-bg_color = Color(0.065, 0.045, 0.04, 0.94)
-border_width_top = 1
-border_color = Color(0.94, 0.73, 0.45, 0.38)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_left = 10
-corner_radius_bottom_right = 10
-shadow_size = 8
+[ext_resource type="StyleBoxFlat" path="res://scenes/prompter_glass.tres" id="glass"]
 
 [sub_resource type="StyleBoxFlat" id="Line"]
 bg_color = Color(0.15, 0.11, 0.09, 0.52)
@@ -45,7 +36,7 @@ mouse_filter = 2
 
 [node name="Glass" type="Panel" parent="View"]
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Glass")
+theme_override_styles/panel = ExtResource("glass")
 
 [node name="Cue" type="Label" parent="View/Glass"]
 theme_override_colors/font_color = Color(0.96, 0.8, 0.58, 1)

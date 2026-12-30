@@ -78,8 +78,12 @@ func choose(choice: Dictionary) -> int:
 	return result
 
 
+static func panel_width(view_width: float) -> float:
+	return minf(880.0, view_width - 56.0)
+
+
 func _layout() -> void:
-	var width := minf(880.0, $View.size.x - 56.0)
+	var width := panel_width($View.size.x)
 	_glass.size = Vector2(width, 46.0 + HEIGHT * _count)
 	_glass.position = Vector2(($View.size.x - width) / 2.0, BASE_HEIGHT - 14.0 - _glass.size.y)
 	_cue.position = Vector2(26, 3)

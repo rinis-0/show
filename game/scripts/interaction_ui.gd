@@ -9,7 +9,7 @@ signal reading_finished
 const PAPERS := "res://dialogue/papers.json"
 const PUT_BACK := "[E] Положить на место"
 const KEEP := "[F] Оставить себе копию"
-const REMARK_SIZE := 22
+const STRIP = preload("res://scripts/speech_strip.gd")
 ## How to walk is shown until the player has walked for so many seconds.
 const ENOUGH_WALKING := 1.4
 ## People speak a remark at this pace. The thoughts of the host are silent.
@@ -22,7 +22,7 @@ var remark_id := 0
 @onready var _feel: SoftPress = $SoftPress
 @onready var _hud: Control = $Hud
 @onready var _prompt: Label = $Hud/Prompt
-@onready var _remark: Label = $Hud/Remark
+@onready var _remark: STRIP = $Hud/Remark
 @onready var _remark_timer: Timer = $RemarkTimer
 @onready var _reader: Control = $Reader
 @onready var _fade: ColorRect = $Fade
@@ -120,13 +120,12 @@ func _stop_remark() -> void:
 
 func show_remark(text: String) -> void:
 	remark_id += 1
-	Settings.fit_subtitle(_remark, text, REMARK_SIZE)
+	_remark.write(text)
 	_said = 0.0
 	if OnAir.speaker_of(text) != "":
 		_voice.begin(text)
 	else:
 		_voice.hush()
-	_remark.show()
 	# Longer lines stay on screen longer.
 	_remark_timer.start(2.0 + text.length() * 0.05)
 
