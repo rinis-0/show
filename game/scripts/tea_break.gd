@@ -66,7 +66,7 @@ func _rest() -> void:
 	_newspaper.hide()
 	_lera.reading = true
 	settled.emit()
-	while is_inside_tree():
+	for sip in 2:
 		await _wait(randf_range(PAUSE.x, PAUSE.y))
 		await _sip()
 

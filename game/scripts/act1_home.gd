@@ -24,7 +24,7 @@ const NOT_THERE := "not_there"
 const LOOKED := "looked_everywhere"
 ## Things about which he thinks differently in the morning: name, key of the remark.
 const MORNING_KEYS := {"Window": "window_morning", "Phone": "phone_morning", "Fridge": "fridge_morning", "Stove": "stove_morning"}
-const FRIDAY_KEYS := {"Window": "window_second", "Phone": "phone_second", "Fridge": "fridge_second", "Zucchini": "zucchini_second", "Calendar": "calendar_second"}
+const FRIDAY_KEYS := {"Window": "window_second", "Phone": "phone_second", "Fridge": "fridge_second", "Calendar": "calendar_second"}
 ## He sits quietly for so long before he notices the silence, in seconds.
 const QUIET := 5.0
 const NIGHT_LENGTH := 2.6

@@ -28,6 +28,9 @@ const SHOW_OVER := "show_847"
 func _ready() -> void:
 	Passage.remember(scene_file_path)
 	_broadcast.beat_requested.connect(_intro.perform)
+	_broadcast.break_started.connect(_visit.mimic)
+	_broadcast.break_started.connect(func() -> void: _on_air.speaker_changed.connect(_visit.behind_camera))
+	_broadcast.break_ended.connect(func() -> void: _on_air.speaker_changed.disconnect(_visit.behind_camera))
 	# The way to the other places is only for those who make the game.
 	$Screen/World/Objects/ToOffice/Reach.disabled = not OS.is_debug_build()
 	_phone.waiting = not Story.known.has(TABLE)
@@ -86,7 +89,7 @@ func _on_visit_finished(looking_at: Vector3) -> void:
 	_ui.show_prompt(null)
 
 
-## The operator is right: there will be no free tables in the evening.
+## The reservation is optional and still uses the two names recognized at the cafe.
 func _on_phone_picked_up() -> void:
 	var talk: Talk = _phone.get_node("Talk")
 	var dialing: AudioStreamPlayer3D = _phone.get_node("Dialing")

@@ -43,8 +43,13 @@ def newspaper():
     def center(x, y, text, f): d.text((x - d.textlength(text, f) / 2, y), text, ink, f)
     left, right = 75 * k, 225 * k                                                   # the back page is on the left, the front page on the right
     center(right, 6 * k, 'ГОРОДСКОЙ ВЕСТНИК', font(11)); d.line((158 * k, 24 * k, 292 * k, 24 * k), fill=ink, width=k)
-    center(right, 28 * k, 'КАБАЧОК', font(22)); center(right, 53 * k, 'ПОБЕДИЛ ТЫКВУ', font(13))
-    d.rectangle((160 * k, 74 * k, 226 * k, 122 * k), fill=(118, 114, 106)); d.ellipse((168 * k, 86 * k, 218 * k, 108 * k), fill=(186, 182, 168)); d.rectangle((214 * k, 92 * k, 222 * k, 98 * k), fill=(70, 68, 64))
+    center(right, 28 * k, 'ЯРМАРКА', font(20)); center(right, 53 * k, 'УЖЕ ОТКРЫТА', font(13))
+    for i in range(7):
+        x0 = (160 + i * 9) * k
+        d.rectangle((x0, 76 * k, x0 + 9 * k, 92 * k), fill=(94, 86, 74) if i % 2 else (168, 158, 142))
+    for x0 in (162, 219):
+        d.rectangle((x0 * k, 92 * k, (x0 + 2) * k, 121 * k), fill=ink)
+    d.rectangle((160 * k, 109 * k, 223 * k, 122 * k), fill=(123, 115, 98))
     column(232 * k, 76 * k, 200 * k, 58 * k); column(160 * k, 128 * k, 200 * k, 66 * k)
     center(left, 8 * k, 'ОБЪЯВЛЕНИЯ', font(12))
     for i in range(3):
@@ -54,7 +59,6 @@ def newspaper():
 
 
 y, x = np.mgrid[0:256, 0:256]
-z = paint((74, 92, 54), 7, 3); spots = noise(256, 256, 16, 6); z += (np.clip(spots - .7, 0, 1) * 26 + np.clip(np.sin(x / 256 * 2 * np.pi * 6), 0, 1) ** 3 * 12)[..., None]; save('zucchini', z)
 rib = np.abs(np.sin(np.pi * x / 32)); save('pumpkin', paint((204, 112, 40), 8, 4) * (.62 + .44 * rib ** .6 + noise(256, 256, 60, 3) * .025)[..., None])
 save('awning_red', awning((150, 48, 42))); save('awning_blue', awning((58, 84, 118)))
 save('facade_panel', facade((150, 148, 140), (188, 184, 172))); save('facade_yellow', facade((176, 152, 104), (206, 200, 186)))

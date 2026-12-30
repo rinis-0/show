@@ -1,6 +1,6 @@
 class_name Visit
 extends Node3D
-## After the show Lera comes up from the sofa, praises the host, talks a little and goes back to have her tea.
+## After the show Lera comes up from behind the camera, praises the host, talks a little and goes back to have her tea.
 ## The host is still at the desk: the camera is his eyes, they follow her.
 
 ## The talk is over. The player looks at this point.
@@ -9,19 +9,11 @@ signal finished(looking_at: Vector3)
 const NAME := "Лера"
 const OWN_EYES := 60.0
 const CLOSE := 25.0
-## Wide enough to see what she holds out.
-const HANDS := 34.0
 ## Where the eyes rest, from the base of her neck.
 const FACE := Vector3(0.0, 0.03, 0.0)
 ## The lamp on the desk side, so that her face is not in the shadow.
 const LIGHT := 2.6
-## She holds the zucchini out, then gives it to the player.
-const OFFER := Vector3(0.03, -0.26, 0.3)
-const GIVE := Vector3(0.05, -0.5, 0.42)
-
 @export var tea: TeaBreak
-## The zucchini after the talk, on the desk.
-@export var gift: Node3D
 ## Lets the player talk to her on the sofa.
 @export var small_talk: Interactable
 
@@ -32,20 +24,36 @@ var _eyes := Vector3.ZERO
 @onready var _lera: Reporter = $Lera
 @onready var _talk: Talk = $Talk
 @onready var _light: SpotLight3D = $Light
-## The way from the sofa to the desk.
+## The way from behind the camera to the desk.
 @onready var _way: Array[Node] = $Way.get_children()
 
 
 func _ready() -> void:
 	_talk.line_started.connect(func(line: String) -> void: _lera.talking = OnAir.speaker_of(line) == NAME)
 	_talk.line_spoken.connect(func() -> void: _lera.talking = false)
-	_talk.part_started.connect(_on_part_started)
 	tea.settled.connect(_let_talk.bind(true))
 	small_talk.interacted.connect(_on_small_talk)
 	_let_talk(false)
-	gift.hide()
 	_lera.position = _way[0].position + Vector3.UP * _lera.standing_height
 	_lera.turn_to(_camera.global_position)
+
+
+## For a moment she copies the presenter's solemn delivery, then drops the pose.
+func mimic() -> void:
+	_lera.listener = _camera
+	_lera.smiling = true
+	var chin := Marker3D.new()
+	_lera.add_child(chin)
+	chin.position = Vector3(-0.06, -0.085, 0.18)
+	await _lera.take(0, chin, 0.45)
+	await get_tree().create_timer(0.85, false).timeout
+	await _lera.let_go(0, 0.55)
+	chin.queue_free()
+	_lera.smiling = false
+
+
+func behind_camera(who: String) -> void:
+	_lera.talking = who == NAME
 
 
 func play(said: Array[String]) -> void:
@@ -56,7 +64,6 @@ func play(said: Array[String]) -> void:
 	_zoom(CLOSE, LIGHT, 1.4)
 	await get_tree().create_timer(0.9, false).timeout
 	await _talk.play(said.back() if not said.is_empty() else "read")
-	await _give()
 	_zoom(OWN_EYES, 0.0, 1.2)
 	_lera.listener = null
 	tea.start(_lera)
@@ -65,34 +72,19 @@ func play(said: Array[String]) -> void:
 	finished.emit(_eyes)
 
 
-## She has given the zucchini and sits on the sofa already.
+## Arriving later in the day.
 func skip() -> void:
-	gift.show()
 	tea.start_seated(_lera)
 
 
 func _come_up() -> void:
 	_lera.listener = _camera
-	_lera.holding = Reporter.Thing.ZUCCHINI
 	_watching = true
 	var points: Array[Vector3] = []
 	for i in range(2, _way.size()):
 		points.append(_way[i].position)
 	_lera.walk_to(_way[1].position, points)
 	await _lera.arrived
-
-
-func _on_part_started(part: String) -> void:
-	if part == "gift":
-		_zoom(HANDS, LIGHT, 1.2)
-		_lera.move_hand(OFFER, 0.9)
-
-
-## Out of the picture, to the desk in front of the player.
-func _give() -> void:
-	await _lera.move_hand(GIVE, 0.6)
-	_lera.holding = Reporter.Thing.NOTHING
-	gift.show()
 
 
 func _let_talk(yes: bool) -> void:

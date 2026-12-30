@@ -6,6 +6,8 @@ extends Node3D
 
 ## How the host dealt with the doubtful texts, in order: "read", "joke" or "snap".
 signal finished(said: Array[String])
+signal break_started
+signal break_ended
 signal beat_requested(beat: String)
 signal music_requested(part: AudioStream)
 ## 0 is as usual, less is quieter.
@@ -219,15 +221,19 @@ func _run_report(lines: Array, backstage: Array) -> void:
 	await _show_report(lines)
 	music_level_requested.emit(FROM_MONITOR)
 	_show_own_eyes()
+	break_started.emit()
 	_camera.fov = OWN_EYES
 	# Leans back in the chair.
-	_lean(Vector3(0.0, -0.05, -0.12), 7.0, 1.4)
+	_lean(Vector3(0.0, -0.05, -0.12), 4.5, 1.4)
+	var home := mug[0].global_position + MUG
 	for step: Dictionary in backstage:
 		match step.get("do", ""):
 			"sip":
-				await _sip()
+				await _move_mug(home, _camera.global_transform * SIP, 0.0, -34.0, 0.75)
+			"down":
+				await _move_mug(mug[0].global_transform * MUG, home, -34.0, 0.0, 0.55)
 			"look":
-				_look(RELAXED, 4.5, 1.6)
+				create_tween().set_trans(Tween.TRANS_SINE).tween_property(_camera, "fov", RELAXED, 1.4)
 			"sit_up":
 				_lean(Vector3.ZERO, 3.0, 0.7)
 		if step.has("line"):
@@ -235,6 +241,8 @@ func _run_report(lines: Array, backstage: Array) -> void:
 		ui.hide_line()
 		if step.has("seconds"):
 			await ui.wait(step["seconds"])
+	break_ended.emit()
+	beat_requested.emit("welcome")
 	# The professional smile is back at once.
 	on_air.start()
 	_frame_host("desk")
@@ -270,23 +278,13 @@ func _after_show() -> void:
 	await _say(after.get("start", []))
 	await _say(after.get(_said.back() if not _said.is_empty() else "read", []))
 	await _say(after.get("end", []))
-	# Nobody answers.
-	await ui.wait(1.6)
+	await ui.wait(0.35)
 
 
 func _say(lines: Array) -> void:
 	for line: String in lines:
 		await on_air.say(line)
 	ui.hide_line()
-
-
-func _sip() -> void:
-	await _wait(0.9)
-	var mouth := _camera.global_transform * SIP
-	var home: Vector3 = mug[0].global_position + MUG
-	await _move_mug(home, mouth, 0.0, -38.0, 0.9)
-	await _wait(0.7)
-	await _move_mug(mouth, home, -38.0, 0.0, 0.8)
 
 
 ## Moves the middle of the mug and tips it over to the eyes.
