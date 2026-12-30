@@ -42,6 +42,7 @@ var pace := 1.0:
 		pace = value
 		camera.pace = value
 		host.pace = value
+		ui.viewfinder.slow_motion = 1.0 - value
 
 @onready var camera: TvCamera = $Camera
 @onready var host: Host = $Host

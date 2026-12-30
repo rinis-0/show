@@ -56,7 +56,11 @@ func speak(line: String) -> void:
 	_line.visible_characters = -1
 	_voice.hush()
 	line_spoken.emit()
-	await wait(line_pause + line.length() * 0.02)
+	# Keep the reading speed and explicit comedy beats. Trim the dead air after the host.
+	var hold := line_pause + line.length() * 0.02
+	if _strip.on_air and Story.day <= 2 and OnAir.speaker_of(line).is_empty():
+		hold = 0.34 + line.length() * 0.012
+	await wait(hold)
 
 
 ## A pause. E makes it shorter.

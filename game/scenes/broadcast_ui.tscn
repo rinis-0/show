@@ -15,6 +15,7 @@ font_names = PackedStringArray("Georgia", "Times New Roman", "Liberation Serif",
 font_italic = true
 
 [sub_resource type="ShaderMaterial" id="Scanlines"]
+resource_local_to_scene = true
 shader = ExtResource("3_scanlines")
 
 [sub_resource type="SystemFont" id="TitleFont"]
@@ -99,6 +100,7 @@ script = ExtResource("2_viewfinder")
 channel_font = SubResource("ChannelFont")
 
 [node name="Scanlines" type="ColorRect" parent="Viewfinder"]
+show_behind_parent = true
 material = SubResource("Scanlines")
 layout_mode = 1
 anchors_preset = 15
