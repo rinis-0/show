@@ -6,6 +6,13 @@ extends Camera3D
 ## The text at the bottom covers a part of the picture, so everything is shown a little higher.
 const TEXT_BAR := 0.115
 
+## Only the live host and the camera share this clock. Real input and audio keep their pace.
+var pace := 1.0:
+	set(value):
+		pace = value
+		if _zoom and _zoom.is_valid():
+			_zoom.set_speed_scale(value)
+
 var _aim := Vector3.ZERO
 var _time := 0.0
 var _zoom: Tween
@@ -27,7 +34,7 @@ func cut(from: Vector3, at: Vector3, angle: float) -> void:
 func zoom(angle: float, at: Vector3, time: float) -> void:
 	if _zoom:
 		_zoom.kill()
-	_zoom = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_zoom = create_tween().set_speed_scale(pace).set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_zoom.tween_property(self, "fov", angle, time)
 	_zoom.tween_property(self, "_aim", at, time)
 
@@ -39,7 +46,7 @@ func follow(target: Node3D, offset: Vector3) -> void:
 
 
 func _process(delta: float) -> void:
-	_time += delta
+	_time += delta * pace
 	if _target:
 		var at := Vector3(_target.position.x, 0.0, _target.position.z) + _offset
 		_aim = at if delta == 0.0 else _aim.lerp(at, 1.0 - exp(-5.0 * delta))

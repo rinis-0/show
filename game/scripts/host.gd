@@ -20,11 +20,16 @@ const ELBOWS := {
 const DESK_WRIST := Vector3(0.188, -0.362, 0.53)
 const DESK_FINGERS := Vector3(-0.06, 0.017, 0.125)
 
+var pace := 1.0
 var _pose := Pose.WAIT
 var _at_desk := false
 var _tilt := 0.0
 ## Degrees, up.
 var _raised := 0.0
+
+
+func _process(delta: float) -> void:
+	super(delta * pace)
 
 
 func _ready() -> void:

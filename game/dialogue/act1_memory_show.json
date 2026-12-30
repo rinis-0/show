@@ -29,7 +29,6 @@
 			"choice": {
 				"usual": 0,
 				"prompter": "(здесь что-нибудь про кассу)",
-				"seconds": 16,
 				"answers": [
 					{
 						"kind": "improvise",

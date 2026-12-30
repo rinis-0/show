@@ -44,8 +44,6 @@ const FROM_MONITOR := -9.0
 const NO_MUSIC := -60.0
 const OFF_AIR := preload("res://assets/music/broadcast/06_off_air.wav")
 const PHOTOS := "res://assets/photos/%s.png"
-const SPEECH_HINT := "[E] дальше     [Esc] меню"
-const CHOICE_HINT := "Мышь: выбрать ответ     Клик или [E]: сказать"
 ## Only these answers tell how the host copes.
 const COPING: Array[String] = ["read", "joke", "snap"]
 ## The mug stands here, from its own origin, and comes to the mouth in the space of the camera.
@@ -83,7 +81,7 @@ static func put_answers(answers_: Array) -> void:
 func play() -> void:
 	_answers.clear()
 	_frame_host("desk")
-	ui.show_hint(SPEECH_HINT)
+	ui.show_hint("")
 	await _play_steps(_script.get("show", []))
 	await _open_eyes()
 	await _after_show()
@@ -103,7 +101,7 @@ func play_recording() -> void:
 	_recorded = false
 
 
-## Keep room for the prompter on the left. Only the first show uses these lenses.
+## Keep room for the news photos on the left. Only the first show uses these lenses.
 func _frame_host(view: String) -> void:
 	on_air.show_desk(view)
 	var camera := on_air.camera
@@ -168,9 +166,16 @@ func _ask(choice: Dictionary) -> void:
 	if _recorded:
 		await _repeat_answer(choice)
 		return
-	ui.show_hint(CHOICE_HINT)
+	ui.under_prompter(true)
+	music_level_requested.emit(-5.0)
+	var slow := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	slow.tween_property(on_air, "pace", 0.13, 0.25)
 	var index: int = await prompter.choose(choice)
-	ui.show_hint(SPEECH_HINT)
+	slow.kill()
+	music_level_requested.emit(0.0)
+	var resume := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await resume.tween_property(on_air, "pace", 1.0, 0.2).finished
+	ui.under_prompter(false)
 	_answers.append(index)
 	if index == PrompterUI.LATE:
 		await _play_steps(choice.get("late", []))

@@ -37,6 +37,12 @@ const ROOM_ON_AIR := 0.12
 ## Sounds that are fading out: name and tween.
 var _hushed := {}
 
+var pace := 1.0:
+	set(value):
+		pace = value
+		camera.pace = value
+		host.pace = value
+
 @onready var camera: TvCamera = $Camera
 @onready var host: Host = $Host
 

@@ -75,6 +75,7 @@ func _turn(bone: String, degrees: Vector3) -> void:
 	rig.set_bone_pose_rotation(i,q*rig.get_bone_rest(i).basis.get_rotation_quaternion())
 
 func _process(delta: float) -> void:
+	delta *= host.pace
 	clock += delta
 	elapsed += delta
 	var pose: Array = POSES[cue]

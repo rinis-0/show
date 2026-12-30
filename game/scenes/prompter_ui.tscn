@@ -1,220 +1,81 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/prompter_ui.gd" id="ui"]
-[ext_resource type="Script" path="res://scripts/time_ring.gd" id="time_ring"]
-[ext_resource type="Script" path="res://scripts/answer_cards.gd" id="cards"]
-[ext_resource type="PackedScene" path="res://scenes/soft_press.tscn" id="soft_press"]
-[ext_resource type="Script" path="res://scripts/painted_box.gd" id="box"]
-[ext_resource type="Texture2D" path="res://assets/ui/card.png" id="card"]
-[ext_resource type="Texture2D" path="res://assets/ui/card_active.png" id="card_active"]
-[ext_resource type="FontFile" path="res://assets/fonts/pt_serif.ttf" id="serif"]
+[ext_resource type="PackedScene" path="res://scenes/soft_press.tscn" id="press"]
 [ext_resource type="FontFile" path="res://assets/fonts/pt_sans_bold.ttf" id="bold"]
 
-[sub_resource type="StyleBox" id="Card"]
-script = ExtResource("box")
-picture = ExtResource("card")
-corner = 16.0
-beyond = Vector4(6, 4, 6, 8)
-content_margin_left = 20.0
-content_margin_top = 10.0
-content_margin_right = 20.0
-content_margin_bottom = 12.0
-
-[sub_resource type="StyleBox" id="CardActive"]
-script = ExtResource("box")
-picture = ExtResource("card_active")
-corner = 16.0
-beyond = Vector4(6, 4, 6, 8)
-content_margin_left = 20.0
-content_margin_top = 10.0
-content_margin_right = 20.0
-content_margin_bottom = 12.0
-
 [sub_resource type="StyleBoxFlat" id="Glass"]
-bg_color = Color(0.03, 0.045, 0.05, 0.94)
-border_width_left = 6
-border_width_top = 6
-border_width_right = 6
-border_width_bottom = 6
-border_color = Color(0.13, 0.13, 0.14, 1)
+bg_color = Color(0.065, 0.045, 0.04, 0.94)
+border_width_top = 1
+border_color = Color(0.94, 0.73, 0.45, 0.38)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+shadow_size = 8
 
-[sub_resource type="StyleBoxFlat" id="CursorRing"]
-draw_center = false
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.97, 0.88, 1)
-shadow_color = Color(0.1, 0.05, 0.03, 0.9)
-shadow_size = 3
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_right = 9
-corner_radius_bottom_left = 9
+[sub_resource type="StyleBoxFlat" id="Line"]
+bg_color = Color(0.15, 0.11, 0.09, 0.52)
+border_width_top = 1
+border_width_bottom = 1
+border_width_right = 1
+border_width_left = 1
+border_color = Color(0.91, 0.72, 0.5, 0.72)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
 
-[sub_resource type="LabelSettings" id="PrompterText"]
-line_spacing = 4.0
-font_size = 24
-font_color = Color(0.86, 0.96, 0.93, 1)
+[sub_resource type="StyleBoxFlat" id="Focus"]
+bg_color = Color(0.9, 0.74, 0.41, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
 
 [node name="PrompterUI" type="CanvasLayer"]
 script = ExtResource("ui")
+normal = SubResource("Line")
+focus = SubResource("Focus")
 
 [node name="View" type="Control" parent="."]
-layout_mode = 3
-anchors_preset = 0
 offset_right = 1152.0
 offset_bottom = 648.0
 mouse_filter = 2
 
-[node name="Prompter" type="Panel" parent="View"]
-layout_mode = 1
-offset_left = 36.0
-offset_top = 92.0
-offset_right = 476.0
-offset_bottom = 262.0
+[node name="Glass" type="Panel" parent="View"]
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Glass")
 
-[node name="Screen" type="Control" parent="View/Prompter"]
-clip_contents = true
-layout_mode = 1
+[node name="Cue" type="Label" parent="View/Glass"]
+theme_override_colors/font_color = Color(0.96, 0.8, 0.58, 1)
+theme_override_font_sizes/font_size = 19
+vertical_alignment = 1
+
+[node name="Row" type="Control" parent="View/Glass"]
+mouse_filter = 2
+
+[node name="Ink" type="Panel" parent="View/Glass/Row"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 26.0
-offset_top = 8.0
-offset_right = -26.0
-offset_bottom = -12.0
+offset_top = 3.0
+offset_bottom = -3.0
 mouse_filter = 2
 
-[node name="Text" type="Label" parent="View/Prompter/Screen"]
-layout_mode = 0
-offset_right = 388.0
-offset_bottom = 40.0
-label_settings = SubResource("PrompterText")
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="TimeLeft" type="Control" parent="View/Prompter"]
-layout_mode = 1
-anchor_left = 1.0
-anchor_top = 1.0
+[node name="Line" type="Label" parent="View/Glass/Row/Ink"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -36.0
-offset_top = -36.0
-offset_right = 20.0
-offset_bottom = 20.0
-mouse_filter = 2
-script = ExtResource("time_ring")
+offset_left = 35.0
+offset_right = -10.0
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("bold")
 
-[node name="Answers" type="HBoxContainer" parent="View" node_paths=PackedStringArray("feel")]
-layout_mode = 1
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
+[node name="Mark" type="Label" parent="View/Glass/Row/Ink"]
 anchor_bottom = 1.0
-offset_top = -196.0
-offset_bottom = -72.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-theme_override_constants/separation = 20
-alignment = 1
-script = ExtResource("cards")
-style = SubResource("Card")
-style_active = SubResource("CardActive")
-feel = NodePath("../../SoftPress")
+offset_left = 10.0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.12, 0.08, 0.04, 1)
+text = "›"
 
-[node name="First" type="PanelContainer" parent="View/Answers"]
-custom_minimum_size = Vector2(330, 118)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("Card")
-
-[node name="Content" type="VBoxContainer" parent="View/Answers/First"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Kind" type="Label" parent="View/Answers/First/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.82, 0.86, 1)
-theme_override_fonts/font = ExtResource("bold")
-theme_override_font_sizes/font_size = 15
-text = "ЗАЧИТАТЬ"
-
-[node name="Line" type="Label" parent="View/Answers/First/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.16, 0.12, 0.1, 1)
-theme_override_fonts/font = ExtResource("serif")
-theme_override_font_sizes/font_size = 19
-text = "Так, как написано на суфлере."
-autowrap_mode = 2
-
-[node name="Second" type="PanelContainer" parent="View/Answers"]
-custom_minimum_size = Vector2(330, 118)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("Card")
-
-[node name="Content" type="VBoxContainer" parent="View/Answers/Second"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Kind" type="Label" parent="View/Answers/Second/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.78, 0.45, 1)
-theme_override_fonts/font = ExtResource("bold")
-theme_override_font_sizes/font_size = 15
-text = "СГЛАДИТЬ ШУТКОЙ"
-
-[node name="Line" type="Label" parent="View/Answers/Second/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.16, 0.12, 0.1, 1)
-theme_override_fonts/font = ExtResource("serif")
-theme_override_font_sizes/font_size = 19
-text = ""
-autowrap_mode = 2
-
-[node name="Third" type="PanelContainer" parent="View/Answers"]
-custom_minimum_size = Vector2(330, 118)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("Card")
-
-[node name="Content" type="VBoxContainer" parent="View/Answers/Third"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Kind" type="Label" parent="View/Answers/Third/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.93, 0.45, 0.38, 1)
-theme_override_fonts/font = ExtResource("bold")
-theme_override_font_sizes/font_size = 15
-text = "СОРВАТЬСЯ"
-
-[node name="Line" type="Label" parent="View/Answers/Third/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.16, 0.12, 0.1, 1)
-theme_override_fonts/font = ExtResource("serif")
-theme_override_font_sizes/font_size = 19
-text = ""
-autowrap_mode = 2
-
-[node name="Cursor" type="Control" parent="View"]
-anchors_preset = 0
-mouse_filter = 2
-
-[node name="Ring" type="Panel" parent="View/Cursor"]
-layout_mode = 0
-offset_left = -9.0
-offset_top = -9.0
-offset_right = 9.0
-offset_bottom = 9.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("CursorRing")
-
-[node name="SoftPress" parent="." instance=ExtResource("soft_press")]
+[node name="SoftPress" parent="." instance=ExtResource("press")]

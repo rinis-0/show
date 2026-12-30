@@ -53,6 +53,10 @@ func _ready() -> void:
 	_mouse.value_changed.connect(_feel.tick.unbind(1))
 	_letters.value = Settings.TEXT_SIZES.find(Settings.text_size) + 1
 	_letters.value_changed.connect(_on_letters_changed)
+	var motion: HSlider = $Card/Settings/Motion/Slider
+	motion.value = Settings.prompter_motion
+	motion.value_changed.connect(func(value: float) -> void: Settings.prompter_motion = value)
+	motion.value_changed.connect(_feel.tick.unbind(1))
 	_feel.wire(_window)
 	_window.pressed.connect(_on_window_pressed)
 	# Only while the game is being made: the player must never see the stress as a number.

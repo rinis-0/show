@@ -98,6 +98,10 @@ func _next_frame() -> float:
 	return 0.0 if get_tree().paused else get_process_delta_time()
 
 
+func under_prompter(active: bool) -> void:
+	_bar.visible = _is_on_air and not active
+
+
 func hide_line() -> void:
 	_line.hide()
 
