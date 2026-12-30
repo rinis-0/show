@@ -35,7 +35,7 @@ const HINT_LOOK := "Мышь: осмотреться"
 @export var bell: AudioStreamPlayer3D
 @export var later: Label
 
-## What the player has ordered: the node with this name is on the table.
+## The dish served after the order.
 var _dish := "Coffee"
 var _watching: Node3D
 var _eyes := Vector3.ZERO
@@ -279,10 +279,6 @@ func _on_part_started(part: String) -> void:
 	match part:
 		"order_borsch":
 			_dish = "Borsch"
-		"order_cutlet":
-			_dish = "Cutlet"
-		"leave_off":
-			tv.turn_off()
 		"sorry":
 			_turn_nina(_camera)
 		"phone":

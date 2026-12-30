@@ -112,8 +112,8 @@ func _on_phone_picked_up() -> void:
 	_music.stay_under_speech(1.0)
 	dialing.play()
 	await dialing.finished
-	talk.part_started.connect(func(part: String) -> void: if part != "order": Story.known[TABLE] = part)
 	await talk.play("order")
+	Story.known[TABLE] = "anton"
 	_phone.put_down()
 	_music.come_forward()
 	_ui.show()
