@@ -19,7 +19,8 @@ void fragment() {
 	// A warm pool of light stays on the desk as the edges go quiet.
 	if (focus > 0.0) {
 		vec2 edge = (UV - vec2(0.52, 0.42)) * vec2(1.6, 1.3);
-		float falloff = smoothstep(0.26, 0.96, length(edge));
-		COLOR = mix(COLOR, vec4(0.08, 0.035, 0.015, 0.87), focus * falloff * 0.86);
+		// The vignette closes in slightly as the camera slows.
+		float falloff = smoothstep(0.34 - 0.12 * focus, 1.0 - 0.12 * focus, length(edge));
+		COLOR = mix(COLOR, vec4(0.08, 0.035, 0.015, 0.87), focus * falloff * 0.96);
 	}
 }
