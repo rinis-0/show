@@ -37,8 +37,19 @@ func _show_state() -> void:
 	objects.get_node("Tape/Screen").visible = not is_out
 	_enable("Recorder", true)
 	_say("Recorder", "tape_gone" if is_out else "tape_out", "Осмотреть" if is_out else "Достать кассету")
-	_say("Palych", "palych" if _is(SENT) else "palych_go" if is_out else "palych_tape")
-	if _is(HAS_READY) or not is_out:
+	var ask := "palych_tape"
+	if _is(SENT):
+		ask = "palych"
+	elif _is(HAS_READY):
+		ask = "palych_box"
+	elif _is(GIVEN):
+		ask = "palych_edit"
+	elif is_out:
+		ask = "palych_go"
+	_say("Palych", ask)
+	if not is_out:
+		_say("Editor", "editor_waiting", "Поговорить с монтажером")
+	elif _is(HAS_READY):
 		_say("Editor", "editor", "Поговорить с монтажером")
 	elif _is(SIGNED):
 		_say("Editor", "editor_ready", "Поговорить с монтажером")
@@ -100,6 +111,7 @@ func _on_ledger_closed() -> void:
 func _on_ready_tape_taken() -> void:
 	player.hand.take(READY_TITLE)
 	_happened(HAS_READY)
+	_think("take_to_courier")
 
 
 func _on_courier_box_used(_said: String) -> void:
