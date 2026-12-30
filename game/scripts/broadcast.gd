@@ -50,7 +50,8 @@ const PHOTOS := "res://assets/photos/%s.png"
 const COPING: Array[String] = ["read", "joke", "snap"]
 ## The mug stands here, from its own origin, and comes to the mouth in the space of the camera.
 const MUG := Vector3(-0.36, 0.05, 0.12)
-const SIP := Vector3(0.05, -0.1, -0.2)
+const SIP := Vector3(0.035, -0.115, -0.21)
+const HOLD := Vector3(0.115, -0.17, -0.29)
 
 var _script: Dictionary
 var _said: Array[String] = []
@@ -169,14 +170,11 @@ func _ask(choice: Dictionary) -> void:
 		await _repeat_answer(choice)
 		return
 	ui.under_prompter(true)
-	music_level_requested.emit(-5.0)
-	var slow := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	slow.tween_property(on_air, "pace", 0.13, 0.25)
-	var index: int = await prompter.choose(choice)
-	slow.kill()
-	music_level_requested.emit(0.0)
-	var resume := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await resume.tween_property(on_air, "pace", 1.0, 0.2).finished
+	var index: int
+	if Story.day <= 2:
+		index = await _improvise(choice)
+	else:
+		index = await prompter.choose(choice)
 	ui.under_prompter(false)
 	_answers.append(index)
 	if index == PrompterUI.LATE:
@@ -187,6 +185,18 @@ func _ask(choice: Dictionary) -> void:
 		_said.append(answer["kind"])
 	await _deliver(answer)
 	await _play_steps(answer.get("then", []))
+
+
+func _improvise(choice: Dictionary) -> int:
+	music_level_requested.emit(-5.0)
+	var slow := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	slow.tween_property(on_air, "pace", 0.13, 0.25)
+	var index: int = await prompter.choose(choice)
+	slow.kill()
+	music_level_requested.emit(0.0)
+	var resume := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await resume.tween_property(on_air, "pace", 1.0, 0.2).finished
+	return index
 
 
 func _repeat_answer(choice: Dictionary) -> void:
@@ -230,8 +240,10 @@ func _run_report(lines: Array, backstage: Array) -> void:
 		match step.get("do", ""):
 			"sip":
 				await _move_mug(home, _camera.global_transform * SIP, 0.0, -34.0, 0.75)
+			"hold":
+				await _move_mug(mug[0].global_transform * MUG, _camera.global_transform * HOLD, -34.0, -4.0, 0.42)
 			"down":
-				await _move_mug(mug[0].global_transform * MUG, home, -34.0, 0.0, 0.55)
+				await _move_mug(mug[0].global_transform * MUG, home, -4.0, 0.0, 0.55)
 			"look":
 				create_tween().set_trans(Tween.TRANS_SINE).tween_property(_camera, "fov", RELAXED, 1.4)
 			"sit_up":

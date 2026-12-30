@@ -60,7 +60,7 @@ func _ready() -> void:
 	_feel.wire(_window)
 	_window.pressed.connect(_on_window_pressed)
 	# Only while the game is being made: the player must never see the stress as a number.
-	$Card/Settings/Stress.visible = OS.is_debug_build()
+	$Card/Settings/Stress.visible = OS.is_debug_build() and OS.get_cmdline_user_args().has("--test-stress")
 	_stress.value = Gloom.stress
 	_stress.value_changed.connect(_on_stress_tested)
 	_feel.wire($Card/Settings/Back)

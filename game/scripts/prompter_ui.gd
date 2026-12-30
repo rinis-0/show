@@ -1,7 +1,7 @@
 class_name PrompterUI
 extends ScaledLayer
 ## Captured mouse and directional controls share one vertical selector.
-## Only the ink moves. The three 44 px hit areas never animate.
+## Only the ink moves. The 44 px hit areas never animate.
 
 signal _chosen(index: int)
 
@@ -24,6 +24,7 @@ var _stress := 0.0
 var _snap := LATE
 var _idle := 0.0
 var _rows: Array[Control] = []
+var _count := 0
 var _text_size := 1.0
 
 @onready var _glass: Panel = $View/Glass
@@ -49,7 +50,11 @@ func choose(choice: Dictionary) -> int:
 	_stress = choice.get("stress", 0.0)
 	_idle = 0.0
 	var letters := _cue.text.length()
+	_count = choice["answers"].size()
 	for i in _rows.size():
+		_rows[i].visible = i < _count
+		if i >= _count:
+			continue
 		var answer: Dictionary = choice["answers"][i]
 		var line: Label = _rows[i].get_node("Ink/Line")
 		line.text = answer["text"]
@@ -58,7 +63,7 @@ func choose(choice: Dictionary) -> int:
 			_fallback = i
 		elif answer["kind"] == "snap":
 			_snap = i
-	_seconds = clampf(8.0 + (letters - 130) / 35.0, 8.0, 10.0)
+	_seconds = choice.get("seconds", clampf(8.0 + (letters - 130) / 35.0, 8.0, 10.0))
 	_time = 0.0
 	_stick = false
 	_layout()
@@ -75,7 +80,7 @@ func choose(choice: Dictionary) -> int:
 
 func _layout() -> void:
 	var width := minf(880.0, $View.size.x - 56.0)
-	_glass.size = Vector2(width, 46.0 + HEIGHT * _rows.size())
+	_glass.size = Vector2(width, 46.0 + HEIGHT * _count)
 	_glass.position = Vector2(($View.size.x - width) / 2.0, BASE_HEIGHT - 14.0 - _glass.size.y)
 	_cue.position = Vector2(26, 3)
 	_cue.size = Vector2(width - 52, 33)
@@ -109,7 +114,7 @@ func _process(delta: float) -> void:
 		_finish(_fallback)
 
 
-## Separate from the deadline. A small tremor cannot move a centered selection.
+## Separate from the deadline. Stress biases the virtual pointer only.
 func _hesitate(delta: float) -> void:
 	_idle += delta
 	var pull := 120.0 * smoothstep(0.35, 1.0, _stress) * delta
@@ -137,7 +142,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		var y: float = _pointer + event.screen_relative.y * Settings.mouse / scale.y
-		y = clampf(y, 0.0, HEIGHT * _rows.size() - 0.01)
+		y = clampf(y, 0.0, HEIGHT * _count - 0.01)
 		if int(y / HEIGHT) != _hovered:
 			_select(int(y / HEIGHT))
 		_pointer = y
@@ -146,7 +151,7 @@ func _input(event: InputEvent) -> void:
 			_stick = false
 		elif not _stick and absf(event.axis_value) > 0.6:
 			_stick = true
-			_select(_hovered + signi(roundi(event.axis_value)))
+			_select(_hovered + roundi(event.axis_value))
 	elif event.is_action_pressed("ui_up") or event.is_action_pressed("move_forward"):
 		_select(_hovered - 1)
 	elif event.is_action_pressed("ui_down") or event.is_action_pressed("move_back"):
@@ -163,7 +168,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _select(index: int) -> void:
-	_hovered = clampi(index, 0, _rows.size() - 1)
+	_hovered = clampi(index, 0, _count - 1)
 	_pointer = (_hovered + 0.5) * HEIGHT
 	for i in _rows.size():
 		var ink: Panel = _rows[i].get_node("Ink")
