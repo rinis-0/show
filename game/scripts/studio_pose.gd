@@ -14,6 +14,14 @@ var _rig: Skeleton3D
 func _process_modification() -> void:
 	_rig = get_skeleton()
 	if _rig.find_bone("RightHand") >= 0:
+		for i in 2:
+			if feet[i] != Vector3.ZERO:
+				var side := "Right" if i == 0 else "Left"
+				var foot := _rig.find_bone(side + "Foot")
+				var ankle := _rig.get_bone_global_pose(foot)
+				_bend(side + "UpperLeg", side + "LowerLeg", foot, _rig.to_local(feet[i]), Vector3.BACK)
+				ankle.origin = _rig.get_bone_global_pose(foot).origin
+				_rig.set_bone_global_pose(foot, ankle)
 		if reach > 0.0:
 			_camera_arm("Right", 0, -1.0)
 			_camera_arm("Left", 1, 1.0)

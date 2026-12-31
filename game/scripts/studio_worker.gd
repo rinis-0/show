@@ -81,9 +81,16 @@ func walk(to: Vector3, player: Player) -> void:
 	var count := ceili(position.distance_to(to) / STEP)
 	for i in count:
 		var next := position.lerp(to, 1.0 / (count - i))
-		# Finish the current step, then wait for the aisle or an answer.
-		while talking or player.global_position.distance_to(next) < 0.53:
+		while talking:
 			await get_tree().create_timer(0.2, false).timeout
+		# Step round a stationary host instead of waiting for him to leave.
+		var across := way.cross(Vector3.UP)
+		var offset := next - player.global_position
+		var distance := absf(offset.dot(way))
+		if distance < 0.85 and absf(offset.dot(across)) < 0.62:
+			var side := 1.0 if offset.dot(across) >= 0.0 else -1.0
+			var space := 0.62 * smoothstep(0.85, 0.1, distance)
+			next += across * side * clampf(space - absf(offset.dot(across)), 0.0, STEP)
 		await _step_to(Transform3D(basis, next), 0.36)
 	await _step_to(transform, 0.27)
 
