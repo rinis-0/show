@@ -142,7 +142,7 @@ func duck_deck(quiet: bool) -> void:
 	if _mix:
 		_mix.kill()
 	_mix = create_tween()
-	_mix.tween_property(_equipment.deck, "volume_db", -25.0 if quiet else -6.0, 0.35)
+	_mix.tween_property(_equipment.deck, "volume_db", -24.0 if quiet else BREAK.PLAY_DB, 0.35)
 
 
 func _play_game() -> void:

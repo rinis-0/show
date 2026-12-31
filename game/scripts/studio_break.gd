@@ -2,6 +2,7 @@ extends Node3D
 ## A small deck at the control desk and a pocket puzzle game for the camera operator.
 ## Only the local player's audio is loaded. It never goes into a game export.
 
+const PLAY_DB := 0.0
 const TAPE := "user://booth.ogg"
 const INK := Color("22311f")
 const LCD := Color("aec777")
@@ -45,11 +46,11 @@ func _ready() -> void:
 	add_child(_click)
 	deck.name = "BoothSpeaker"
 	deck.bus = &"Music"
-	deck.unit_size = 1.65
-	deck.max_distance = 13.0
-	deck.max_db = -5.0
-	deck.volume_db = -6.0
-	deck.attenuation_filter_cutoff_hz = 4200.0
+	deck.unit_size = 3.3
+	deck.max_distance = 15.0
+	deck.max_db = -0.5
+	deck.volume_db = PLAY_DB
+	deck.attenuation_filter_cutoff_hz = 6800.0
 	add_child(deck)
 	if FileAccess.file_exists(TAPE):
 		deck.stream = AudioStreamOggVorbis.load_from_file(TAPE)

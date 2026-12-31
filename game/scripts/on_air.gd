@@ -36,6 +36,7 @@ const ROOM_ON_AIR := 0.12
 
 ## Sounds that are fading out: name and tween.
 var _hushed := {}
+var missing_sounds: Array[String] = []
 
 var pace := 1.0:
 	set(value):
@@ -106,6 +107,8 @@ static func speaker_of(line: String) -> String:
 
 
 func sound(sound_name: String) -> void:
+	if sound_name in missing_sounds:
+		return
 	var player: AudioStreamPlayer = $Sounds.get_node(sound_name)
 	_stop_hushing(sound_name)
 	player.volume_db = player.get_meta("level", 0.0)

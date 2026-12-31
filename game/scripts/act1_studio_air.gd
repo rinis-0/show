@@ -30,6 +30,9 @@ var _shift: SHIFT
 
 
 func _ready() -> void:
+	# Leave room for the cassette after show 847, including after a replay.
+	_room_sounds.missing = ["Air"]
+	_on_air.missing_sounds = ["Hum"]
 	Passage.remember(scene_file_path)
 	_broadcast.beat_requested.connect(_intro.perform)
 	_broadcast.break_started.connect(_visit.mimic)
