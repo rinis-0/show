@@ -45,15 +45,15 @@ func speak(line: String) -> void:
 	_speaking = true
 	_next = false
 	_strip.write(line)
-	_line.visible_characters = 0
+	_strip.reveal(0)
 	_voice.begin(line)
 	var shown := 0.0
 	while shown < line.length() and not _next and not skipping:
 		var passed := await _next_frame()
 		shown += letters_per_second * passed
 		_voice.reach(int(shown), passed)
-		_line.visible_characters = int(shown)
-	_line.visible_characters = -1
+		_strip.reveal(int(shown))
+	_strip.reveal(-1)
 	_voice.hush()
 	line_spoken.emit()
 	# Keep the reading speed and explicit comedy beats. Trim the dead air after the host.
