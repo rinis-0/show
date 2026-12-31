@@ -65,10 +65,13 @@ func _begin_after_show(place: Marker3D) -> void:
 	_broadcast_ui.fade(false, 0.7)
 	_on_air.sound("Hum")
 	_room_sounds.begin()
-	_visit.skip()
 	_player.global_transform = place.global_transform
 	_player.look_through_own_eyes()
-	_music.come_forward(2.0)
+	if Story.day > 1:
+		_visit.skip()
+		_music.come_forward(2.0)
+	else:
+		_music.stop()
 	_teach_walking()
 
 
@@ -86,7 +89,8 @@ func _on_broadcast_finished(said: Array[String]) -> void:
 	_shift.wrap()
 	_menu.can_skip = false
 	_player.can_move = true
-	_music.come_forward()
+	_music.stop()
+	_music.end_show(0.1)
 	_player.look_through_own_eyes()
 	Story.known[SHOW_OVER] = true
 	Story.known[ANSWERS_847] = Broadcast.answers()
@@ -103,13 +107,13 @@ func _on_phone_picked_up() -> void:
 	var dialing: AudioStreamPlayer3D = _phone.get_node("Dialing")
 	_player.can_move = false
 	_ui.hide()
-	_music.stay_under_speech(1.0)
+	_shift.duck_deck(true)
 	dialing.play()
 	await dialing.finished
 	await talk.play("order")
 	Story.known[TABLE] = "anton"
 	_phone.put_down()
-	_music.come_forward()
+	_shift.duck_deck(false)
 	_ui.show()
 	_player.can_move = true
 
@@ -131,13 +135,13 @@ func _on_replay_started() -> void:
 	_player.can_move = false
 	_ui.hide()
 	_room_sounds.end()
-	_music.leave()
+	_shift.duck_deck(true)
 
 
 func _on_replay_tape_stopped() -> void:
 	_room_sounds.begin()
 	_music.end_show()
-	_music.come_forward()
+	_shift.duck_deck(false)
 
 
 func _on_replay_finished() -> void:

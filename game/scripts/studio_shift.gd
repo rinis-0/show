@@ -2,6 +2,7 @@ extends Node
 ## Thursday blocking and the two days of conversations heard on the studio floor.
 ## No errand waits for a member of the crew.
 
+const BREAK = preload("res://scripts/studio_break.gd")
 const WORKER = preload("res://scripts/studio_worker.gd")
 const WORDS := "res://dialogue/act1_shift.json"
 const BOOTH := Vector3(7.46, 0, -4.1)
@@ -12,6 +13,10 @@ var _words: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORDS))
 var _finished := false
 var _exchange := false
 var _heard := {}
+var _equipment: BREAK
+var _mix: Tween
+var _at_editor := false
+var _reply_pending := false
 var _editing: Tween
 var _desk: Vector3
 var _ui: InteractionUI
@@ -31,6 +36,9 @@ var _ui: InteractionUI
 func begin(ui: InteractionUI) -> void:
 	_ui = ui
 	_desk = _right.position
+	_equipment = BREAK.new()
+	_room.add_child(_equipment)
+	_room.get_node("Objects/Editor").remark_requested.connect(_editor_request)
 	_room.get_node("Objects/Editor").interacted.connect(_handle_tape)
 	_room.get_node("Objects/Ledger").interacted.connect(_check_journal)
 	_room.get_node("Broadcast").break_started.connect(_focus_camera)
@@ -51,15 +59,18 @@ func wrap() -> void:
 	_finished = true
 	_pack_camera()
 	_edit_sequence()
-	_director.look(Vector3(0.38, 1.02, 0.64))
-	await _director.reach(Vector3(-0.25, 0.84, 0.40), Vector3(0.16, 0.9, 0.35), 0.8)
-	await _director.reach(Vector3(-0.25, 0.88, 0.38), Vector3(0.23, 0.83, 0.41), 0.55)
+	_director.look(_director.to_local(_equipment.global_position))
+	await _wait(2.15)
+	await _director.reach(Vector3(-0.49, 0.96, 0.38), Vector3(0.2, 0.86, 0.37), 0.7)
+	await _director.reach(Vector3(-0.52, 0.906, 0.4), Vector3(0.2, 0.86, 0.37), 0.2)
+	_equipment.press_play()
+	await _wait(0.25)
 	await _director.release()
 
 
 func free_floor(reaction := "") -> void:
 	_edit_sequence()
-	_check_tripod()
+	_play_game()
 	_wrap_talk(reaction)
 	_background()
 	await _wait(10.0)
@@ -127,31 +138,67 @@ func _pack_camera() -> void:
 	await _operator.release()
 
 
-func _check_tripod() -> void:
-	await _wait(6.0)
-	_operator.look(Vector3(0, 0.96, 0.42))
-	await _operator.reach(Vector3(-0.09, 1.04, 0.32), Vector3(0.13, 1.08, 0.3), 0.8)
-	await _operator.reach(Vector3(-0.09, 1.02, 0.32), Vector3(0.19, 1.03, 0.28), 0.55)
-	await _wait(0.55)
-	await _focus_camera()
-	await _wait(2.0)
-	await _operator.release()
-	_operator.look(Vector3(-0.55, 1.45, 1.0))
+func duck_deck(quiet: bool) -> void:
+	if _mix:
+		_mix.kill()
+	_mix = create_tween()
+	_mix.tween_property(_equipment.deck, "volume_db", -25.0 if quiet else -6.0, 0.35)
+
+
+func _play_game() -> void:
+	await _wait(3.2)
+	var turn := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await turn.tween_property(_operator, "rotation:y", _operator.rotation.y - 1.15, 1.1).finished
+	_operator.look(Vector3(-0.16, 0.91, 0.13))
+	await _operator.reach(Vector3(-0.185, 0.97, 0.095), Vector3(0.16, 1.03, 0.14), 0.55)
+	_equipment.handheld(_operator)
+	create_tween().tween_property(_operator.pose, "grip", 1.0, 0.66)
+	_operator.look(Vector3(0, 1.25, 0.31))
+	while true:
+		await _operator.reach(Vector3(-0.102, 1.166, 0.253), Vector3(0.102, 1.166, 0.253), 0.66)
+		await _wait(1.4)
+		await _operator.reach(Vector3(-0.099, 1.174, 0.26), Vector3(0.099, 1.165, 0.25), 0.24)
+		await _wait(0.8)
 
 
 ## No one takes the player's camera. Walking away also ends Anton's side of the talk.
 func _wrap_talk(reaction: String) -> void:
-	await _wait(0.5)
+	await _wait(0.35)
 	if not Story.known.has(TapeErrand.HAS_TAPE):
-		await _chat(_words["ready"], 8.0)
-	if reaction.is_empty():
-		return
-	await _visit.come_up(_player)
-	if not Story.known.has(TapeErrand.HAS_TAPE):
+		await _chat(_words["music"] + _words["ready"], 8.0)
+	if not reaction.is_empty() and _in_range(_operator, 5.2) and not _reply_pending and not Story.known.has(TapeErrand.HAS_TAPE):
+		await _visit.come_up(_player)
 		await _chat(_words[reaction], 5.2)
 		var remarks: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dialogue/act1_lera.json"))
-		await _chat(remarks[reaction] + remarks["plan"], 4.5, _lera)
+		if not Story.known.has(TapeErrand.HAS_TAPE) and not _reply_pending:
+			await _chat(remarks[reaction] + remarks["plan"], 3.4, _lera)
+	await _visit.to_editor(_corner.editor)
+	_at_editor = true
+	# She stays by the editing chair long enough to finish the cut together.
+	for i in 65:
+		await _wait(1.0)
+		if i >= 22 and Story.known.has(TapeErrand.SENT) and not _exchange:
+			break
+	while _exchange or _reply_pending:
+		await _wait(0.4)
+	_at_editor = false
 	_visit.go_for_tea()
+
+
+## A response to the actual request. Drop it if another action takes priority.
+func _editor_request(_line: String) -> void:
+	if Story.known.has(TapeErrand.HAS_TAPE) or _heard.has("tape_reply") or _reply_pending:
+		return
+	_reply_pending = true
+	var ticket := _ui.remark_id
+	while ticket == _ui.remark_id and _player.can_move and not _ui.can_remark():
+		await _wait(0.1)
+	_reply_pending = false
+	if ticket != _ui.remark_id or Story.known.has(TapeErrand.HAS_TAPE) or not _player.can_move:
+		return
+	if _in_range(_lera, 7.0):
+		_heard["tape_reply"] = true
+		await _chat(_words["tape_reply"], 7.0, _lera)
 
 
 func memory(ui: InteractionUI) -> void:
@@ -177,7 +224,7 @@ func _background() -> void:
 	var quiet := 0.0
 	while true:
 		await _wait(0.5)
-		if _exchange or not _player.can_move or not _ui.can_remark():
+		if _exchange or _reply_pending or not _player.can_move or not _ui.can_remark():
 			quiet = 0.0
 			continue
 		quiet += 0.5
@@ -198,6 +245,10 @@ func _next_exchange() -> String:
 		if Story.known.has("talked_after_tape"):
 			return _nearby(["chair"])
 		return _nearby(["friday"])
+	if _at_editor:
+		var talk := _nearby(["edit", "again"])
+		if not talk.is_empty():
+			return talk
 	if Story.known.has(TapeErrand.SENT):
 		if not Story.known.has("table") and _lera.reading:
 			return _nearby(["booking", "tea"])
@@ -208,7 +259,7 @@ func _next_exchange() -> String:
 		return _nearby(["collect"])
 	if Story.known.has(TapeErrand.HAS_TAPE):
 		return _nearby(["cut", "tea"])
-	return _nearby(["jacket", "lens", "coffee", "cut", "tea"])
+	return _nearby(["game", "lens", "coffee", "cut", "tea"])
 
 
 func _nearby(keys: Array) -> String:
@@ -218,12 +269,16 @@ func _nearby(keys: Array) -> String:
 		var nearby := true
 		for line: String in _words[key]:
 			var person := _speaker(line)
-			if not _in_range(person, 6.5) or (person == _lera and (not _lera.reading or _lera.listener)):
+			if not _in_range(person, 6.5) or (person == _lera and not _lera_free()):
 				nearby = false
 				break
 		if nearby:
 			return key
 	return ""
+
+
+func _lera_free() -> bool:
+	return _at_editor or (_lera.reading and not _lera.listener)
 
 
 func _speaker(line: String) -> Node3D:
@@ -250,8 +305,10 @@ func _chat(lines: Array, radius: float, partner: Node3D = null) -> void:
 			break
 		if partner and not _in_range(partner, radius):
 			break
-		if speaker == _lera and not partner and (_lera.listener or not _lera.reading):
+		if speaker == _lera and not partner and not _lera_free():
 			break
+		if _at_editor and speaker == _corner.editor:
+			_corner.editor.listener = _lera
 		if speaker != _player:
 			speaker.set("talking", true)
 		var duration := 1.05 + line.length() * 0.045
@@ -266,6 +323,8 @@ func _chat(lines: Array, radius: float, partner: Node3D = null) -> void:
 		await _wait(duration + 0.14 - voice)
 		if _ui.remark_id != ticket:
 			break
+	if _corner.editor.listener == _lera:
+		_corner.editor.listener = null
 	_exchange = false
 
 

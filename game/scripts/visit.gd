@@ -51,11 +51,27 @@ func come_up(player: Player) -> void:
 	_lera.listener = player.get_node("Head")
 
 
+func to_editor(editor: Node3D) -> void:
+	_light.light_energy = 0.0
+	_lera.listener = null
+	(small_talk as Remark).key = "lera_editing"
+	_let_talk(true)
+	var route: Array[Vector3] = [Vector3(4.14, 0, -1.46)]
+	if _lera.global_position.z < -5.0:
+		route.push_front(Vector3(2.44, 0, -3.1))
+		_lera.walk_to(Vector3(2.4, 0, -5.6), route)
+	else:
+		_lera.walk_to(Vector3(2.44, 0, -3.1), route)
+	await _lera.arrived
+	_lera.turn_to(editor.global_position)
+	_lera.listener = editor
+
+
 func go_for_tea() -> void:
 	_lera.listener = null
 	(small_talk as Remark).key = "lera_walking"
 	_let_talk(true)
-	tea.start(_lera)
+	tea.start(_lera, true)
 
 
 ## Arriving later in the day.
@@ -92,5 +108,5 @@ func _on_small_talk() -> void:
 	await get_tree().create_timer(1.6, false).timeout
 	_lera.talking = false
 	await get_tree().create_timer(2.6, false).timeout
-	if not _lera.talking:
+	if _lera.reading and not _lera.talking:
 		_lera.listener = null

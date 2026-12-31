@@ -37,9 +37,14 @@ func _ready() -> void:
 	$Cup/Steam.emitting = false
 
 
-func start(lera: Reporter) -> void:
+func start(lera: Reporter, from_editor := false) -> void:
 	_lera = lera
-	await _walk([0, 1, 2, 3])
+	if from_editor:
+		_lera.walk_to(Vector3(4.0, 0, -2.35), [Vector3(6.32, 0, -2.34)])
+		await _lera.arrived
+		await _walk([2, 3])
+	else:
+		await _walk([0, 1, 2, 3])
 	_lera.turn_to(_kettle.global_position)
 	await _wait(0.5)
 	await _pour()
