@@ -1,31 +1,20 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/studio_worker.gd" id="worker"]
-[ext_resource type="PackedScene" path="res://assets/crew/vitya.glb" id="model"]
-[ext_resource type="Texture2D" path="res://assets/crew/vitya_face.png" id="face"]
-[ext_resource type="Texture2D" path="res://assets/crew/vitya_face_open.png" id="face_open"]
-[ext_resource type="Texture2D" path="res://assets/crew/vitya_face_wide.png" id="face_wide"]
-[ext_resource type="Texture2D" path="res://assets/crew/vitya_face_blink.png" id="face_blink"]
-[ext_resource type="Texture2D" path="res://assets/crew/vitya_body.png" id="body"]
-[ext_resource type="Texture2D" path="res://assets/crew/vitya_gear.png" id="gear"]
+[ext_resource type="PackedScene" path="res://assets/vitya/vitya.glb" id="model"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.21
-height = 1.3
+height = 1.75
 
 [node name="Operator" type="Node3D"]
 script = ExtResource("worker")
 person = "Витя"
-face = "vitya_face"
-mouth_open = ExtResource("face_open")
-mouth_wide = ExtResource("face_wide")
-eyes_shut = ExtResource("face_blink")
-textures = {"vitya_face": ExtResource("face"), "vitya_body": ExtResource("body"), "vitya_gear": ExtResource("gear")}
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Body" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
-position = Vector3(0, 0.68, 0)
+position = Vector3(0, 0.88, 0)
 shape = SubResource("body_shape")

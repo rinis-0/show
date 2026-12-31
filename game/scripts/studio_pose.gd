@@ -1,9 +1,10 @@
 extends SkeletonModifier3D
-## The two legacy crew rigs have the same joints but different rest poses.
+## The console and camera operators use different skeletons.
 ## Resolve the hands after the idle clip and keep the planted foot in room space.
 
 var hands := [Vector3.ZERO, Vector3.ZERO]
 var reach := 0.0
+var grip := 0.0
 var rise := 0.0
 var feet := [Vector3.ZERO, Vector3.ZERO]
 var stride := 0.0
@@ -12,6 +13,11 @@ var _rig: Skeleton3D
 
 func _process_modification() -> void:
 	_rig = get_skeleton()
+	if _rig.find_bone("RightHand") >= 0:
+		if reach > 0.0:
+			_camera_arm("Right", 0, -1.0)
+			_camera_arm("Left", 1, 1.0)
+		return
 	if rise > 0.0:
 		var hips := _rig.find_bone("hips")
 		var pose := _rig.get_bone_global_pose(hips)
@@ -33,6 +39,17 @@ func _process_modification() -> void:
 			at = at.lerp(Vector3(0.247 * sign_x, 0.92, 0.08 + sign_x * stride * 0.14), rise)
 			_bend("upper_arm" + side, "forearm" + side, hand, at.lerp(hands[i], reach),
 					Vector3(0.62 * sign_x, -1.0, -0.5))
+
+
+func _camera_arm(side: String, index: int, sign_x: float) -> void:
+	var hand := _rig.find_bone(side + "Hand")
+	var wrist := _rig.get_bone_global_pose(hand).origin
+	_bend(side + "UpperArm", side + "LowerArm", hand, wrist.lerp(hands[index], reach),
+			Vector3(0.55 * sign_x, -1.0, -0.5))
+	if grip > 0.0:
+		var palm := _rig.get_bone_global_pose(hand)
+		palm.basis = Basis(Vector3.BACK, -sign_x * 0.75 * grip) * palm.basis
+		_rig.set_bone_global_pose(hand, palm)
 
 
 func _bend(upper: String, lower: String, tip: int, target: Vector3, pole: Vector3) -> void:

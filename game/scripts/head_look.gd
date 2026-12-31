@@ -25,6 +25,9 @@ func _process_modification() -> void:
 	var neck := skeleton.find_bone("neck")
 	var head := skeleton.find_bone("head")
 	var chin := skeleton.find_bone("jaw")
+	if neck < 0:
+		neck = skeleton.find_bone("Neck")
+		head = skeleton.find_bone("Head")
 	# Asks for the whole skeleton only once in a frame, the rest is counted here.
 	var chest := skeleton.get_bone_global_pose(skeleton.get_bone_parent(neck))
 	var low := chest * skeleton.get_bone_pose(neck)
@@ -38,11 +41,12 @@ func _process_modification() -> void:
 	var turned_low := Transform3D(_turned(NECK) * low.basis, low.origin)
 	# The joints follow the neck, the turn of the head does not add to it.
 	var turned_head := Transform3D(_turned(1.0) * pose.basis, turned_low * (low.affine_inverse() * pose.origin))
-	var open := turned_head * skeleton.get_bone_pose(chin)
-	open.basis = Basis(_turned(1.0).x, deg_to_rad(jaw)) * open.basis
 	_put(skeleton, neck, chest, turned_low)
 	_put(skeleton, head, turned_low, turned_head)
-	_put(skeleton, chin, turned_head, open)
+	if chin >= 0:
+		var open := turned_head * skeleton.get_bone_pose(chin)
+		open.basis = Basis(_turned(1.0).x, deg_to_rad(jaw)) * open.basis
+		_put(skeleton, chin, turned_head, open)
 
 
 func _put(skeleton: Skeleton3D, bone: int, parent: Transform3D, place: Transform3D) -> void:

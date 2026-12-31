@@ -13,7 +13,7 @@ var _focus := Marker3D.new()
 
 func _ready() -> void:
 	super()
-	$Model/Skeleton/Skeleton3D.add_child(pose)
+	_look.get_skeleton().add_child(pose)
 	visibility_changed.connect(_body_visibility)
 	_body_visibility()
 	_sound.stream = Person.STEPS
