@@ -1,6 +1,6 @@
 class_name TapeErrand
 extends Node
-## Thursday after the show: the host carries the tape himself. From the recorder of the director to the editor,
+## Thursday after the show: Anton or the editor takes the tape from the recorder to the editing desk,
 ## then the journal, then the ready cassette into the box of the courier. In the evening it is not on.
 ## What is done is in Story, so the player can leave the game at any place and come back.
 
@@ -75,6 +75,19 @@ func _on_recorder_used(_said: String) -> void:
 	(objects.get_node("Recorder/Out") as AudioStreamPlayer3D).play()
 	player.hand.take(RAW_TITLE)
 	_happened(HAS_TAPE)
+
+
+## Save both flags together, including if Anton never touched the raw tape.
+func collected_by_editor() -> void:
+	if _is(GIVEN):
+		return
+	if _is(HAS_TAPE):
+		player.hand.put_away()
+	else:
+		(objects.get_node("Recorder/Out") as AudioStreamPlayer3D).play()
+		Story.known[HAS_TAPE] = true
+	_happened(GIVEN)
+	player.look_again()
 
 
 func _on_editor_used(_said: String) -> void:

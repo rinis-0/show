@@ -1,7 +1,7 @@
 class_name Visit
 extends Node3D
 ## Lera comes up to the desk while Anton can already stand up and walk.
-## StudioShift owns the subtitles and calls her away for tea after the exchange.
+## StudioShift handles the subtitles and the end of the shift on Thursday.
 
 const NAME := "Лера"
 
