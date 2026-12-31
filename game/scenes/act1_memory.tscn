@@ -52,9 +52,6 @@ visible = false
 [node name="Editor" parent="Screen/World/EditingCorner"]
 visible = false
 
-[node name="Zucchini" parent="Screen/World/Objects"]
-position = Vector3(3.72, -20, -4.86)
-
 [node name="Tape" parent="Screen/World/Objects"]
 position = Vector3(6.75, -20, -4.95)
 

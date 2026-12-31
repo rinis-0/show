@@ -16,7 +16,6 @@ func _ready() -> void:
 	for somebody: Node3D in [$Screen/World/Palych, $Screen/World/Operator, $Screen/World/Visit/Lera, $Screen/World/EditingCorner/Editor, $Screen/World/TeaBreak]:
 		somebody.hide()
 	DreamPlace.silence($Screen/World/Objects)
-	($Screen/World/Objects/Zucchini as Node3D).hide()
 	($Screen/World/Objects/ScriptSheet as Node3D).hide()
 	if is_new:
 		($Gloom as Gloom).stay_clean()

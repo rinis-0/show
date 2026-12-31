@@ -90,24 +90,6 @@ height = 0.002
 radial_segments = 20
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="MZucchini"]
-albedo_color = Color(0.2, 0.38, 0.14, 1)
-roughness = 0.4
-
-[sub_resource type="BoxShape3D" id="zucchiniDreamReach"]
-size = Vector3(0.35, 0.12, 0.13)
-
-[sub_resource type="BoxMesh" id="zucchiniBox0"]
-material = SubResource("MZucchini")
-size = Vector3(0.001, 0.001, 0.001)
-
-[sub_resource type="CapsuleMesh" id="ZucchiniBody"]
-material = SubResource("MZucchini")
-radius = 0.032
-height = 0.27
-radial_segments = 16
-rings = 4
-
 [sub_resource type="ShaderMaterial" id="CardTube"]
 shader = ExtResource("tv_card_gdshader")
 
@@ -240,25 +222,6 @@ mesh = SubResource("mugBox1")
 [node name="Part2" type="MeshInstance3D" parent="Screen/World/DreamThings/mug/Look"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.0965, 0)
 mesh = SubResource("mugCyl2")
-
-[node name="zucchini" type="Area3D" parent="Screen/World/DreamThings"]
-transform = Transform3D(0.342, 0, 0.9397, 0, 1, 0, -0.9397, 0, 0.342, 3.62, 0.94, -8.02)
-monitoring = false
-script = ExtResource("interactable_gd")
-
-[node name="Reach" type="CollisionShape3D" parent="Screen/World/DreamThings/zucchini"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.035, 0)
-shape = SubResource("zucchiniDreamReach")
-
-[node name="Look" type="Node3D" parent="Screen/World/DreamThings/zucchini"]
-
-[node name="Part0" type="MeshInstance3D" parent="Screen/World/DreamThings/zucchini/Look"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
-mesh = SubResource("zucchiniBox0")
-
-[node name="Body" type="MeshInstance3D" parent="Screen/World/DreamThings/zucchini/Look"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.005, 0)
-mesh = SubResource("ZucchiniBody")
 
 [node name="Card" type="Control" parent="InteractionUI"]
 visible = false

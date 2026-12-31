@@ -40,6 +40,9 @@ func _ready() -> void:
 	# He still has the cassette in his hand.
 	if Story.known.has(SAW_TAPES) and not Story.known.has(REMEMBERED):
 		_player.hand.take(OLD_TITLE, true, true)
+	_shift = SHIFT.new()
+	$Screen/World.add_child(_shift)
+	_shift.friday(_ui)
 	_show_day()
 	if not Story.known.has(ASKED):
 		_think.call_deferred("arrive")
@@ -87,6 +90,10 @@ func _on_cassettes_used() -> void:
 
 
 func _talk(part: String) -> void:
+	if part in ["busy", "weekend", "look_there", "right_monitor"]:
+		_corner.answer()
+		_think(part)
+		return
 	_music.stay_under_speech(1.0)
 	_conversation.play(part)
 
@@ -173,7 +180,7 @@ func _on_chair_used() -> void:
 	_broadcast.play()
 
 
-func _on_broadcast_finished(_said: Array[String]) -> void:
+func _on_broadcast_finished(said: Array[String]) -> void:
 	_menu.can_skip = false
 	_room_sounds.begin()
 	_happened(RECORDED)
@@ -185,6 +192,7 @@ func _on_broadcast_finished(_said: Array[String]) -> void:
 	_ui.idle_hint = "Встать из-за стола"
 	_ui.show()
 	_ui.show_prompt(null)
+	_shift.weekend(said.back() if not said.is_empty() else "read")
 
 
 func _on_pause_menu_skip_requested() -> void:

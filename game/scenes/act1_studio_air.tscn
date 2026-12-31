@@ -10,10 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/talk_ui.tscn" id="talk_ui"]
 [ext_resource type="PackedScene" path="res://scenes/tea_break.tscn" id="tea_break"]
 [ext_resource type="PackedScene" path="res://scenes/fair_report.tscn" id="fair_report"]
-[ext_resource type="PackedScene" path="res://scenes/palych.tscn" id="palych"]
-[ext_resource type="Script" path="res://scripts/low_poly_tube.gd" id="tube"]
-[ext_resource type="Texture2D" path="res://assets/textures/zucchini.png" id="tex_zucchini"]
-[ext_resource type="Texture2D" path="res://assets/textures/leaf.png" id="tex_leaf"]
+[ext_resource type="PackedScene" path="res://scenes/palych_work.tscn" id="palych"]
 [ext_resource type="PackedScene" path="res://scenes/studio_whitebox.tscn" id="location"]
 [ext_resource type="Script" path="res://scripts/retro_viewport.gd" id="retro_viewport"]
 [ext_resource type="Shader" path="res://assets/shaders/retro_screen.gdshader" id="screen"]
@@ -52,7 +49,7 @@
 [ext_resource type="PackedScene" path="res://scenes/broadcast_ui.tscn" id="broadcast_ui"]
 [ext_resource type="Script" path="res://scripts/broadcast.gd" id="broadcast"]
 [ext_resource type="PackedScene" path="res://scenes/prompter_ui.tscn" id="prompter_ui"]
-[ext_resource type="PackedScene" path="res://scenes/operator.tscn" id="operator"]
+[ext_resource type="PackedScene" path="res://scenes/vitya_work.tscn" id="operator"]
 [ext_resource type="PackedScene" path="res://scenes/curtain_set.tscn" id="curtain_set"]
 [ext_resource type="Script" path="res://scripts/music.gd" id="music"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause_menu"]
@@ -77,14 +74,6 @@ shader_parameter/cast = Color(1, 0.94, 0.85, 1)
 [sub_resource type="ShaderMaterial" id="ScriptPage"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_script_page")
-
-[sub_resource type="ShaderMaterial" id="Zucchini"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_zucchini")
-
-[sub_resource type="ShaderMaterial" id="Leaf"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_leaf")
 
 [sub_resource type="StandardMaterial3D" id="PrompterPlastic"]
 albedo_color = Color(0.06, 0.06, 0.07, 1)
@@ -120,9 +109,6 @@ albedo_color = Color(0.35, 0.95, 0.6, 1)
 [sub_resource type="BoxMesh" id="RecorderLampMesh"]
 material = SubResource("RecorderGreen")
 size = Vector3(0.006, 0.014, 0.045)
-
-[sub_resource type="BoxShape3D" id="ZucchiniReach"]
-size = Vector3(0.38, 0.16, 0.2)
 
 [sub_resource type="CylinderShape3D" id="SeatedReach"]
 height = 1.2
@@ -356,12 +342,11 @@ mesh = SubResource("TallyMesh")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -60, 0)
 ui = NodePath("../../../BroadcastUI")
 
-[node name="Replay" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("on_air", "intro", "broadcast", "later")]
+[node name="Replay" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("on_air", "intro", "broadcast")]
 script = ExtResource("replay")
 on_air = NodePath("../OnAir")
 intro = NodePath("../Intro")
 broadcast = NodePath("../Broadcast")
-later = [NodePath("../Objects/Zucchini")]
 text_file = "res://dialogue/act1_studio_remarks.json"
 key = "tape"
 
@@ -373,18 +358,13 @@ far = 40.0
 [node name="Near" type="Marker3D" parent="Screen/World/Replay"]
 transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, 7.225, 0.945, -5.034)
 
-[node name="Visit" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("tea", "gift", "small_talk")]
+[node name="Visit" type="Node3D" parent="Screen/World" node_paths=PackedStringArray("tea", "small_talk")]
 script = ExtResource("visit")
 tea = NodePath("../TeaBreak")
-gift = NodePath("../Objects/Zucchini")
 small_talk = NodePath("../Objects/Lera")
 
-[node name="Camera" type="Camera3D" parent="Screen/World/Visit"]
+[node name="Desk" type="Marker3D" parent="Screen/World/Visit"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.3, 1.38, -8.35)
-fov = 60.0
-near = 0.05
-far = 40.0
-
 [node name="Lera" parent="Screen/World/Visit" instance=ExtResource("reporter")]
 
 [node name="Light" type="SpotLight3D" parent="Screen/World/Visit"]
@@ -396,33 +376,29 @@ spot_range = 3.2
 spot_angle = 26.0
 spot_angle_attenuation = 1.4
 
-[node name="Talk" type="Node" parent="Screen/World/Visit" node_paths=PackedStringArray("ui", "answers_ui")]
-script = ExtResource("talk")
-talk_file = "res://dialogue/act1_lera.json"
-ui = NodePath("../../../../BroadcastUI")
-answers_ui = NodePath("../../../../TalkUI")
-
 [node name="Way" type="Node3D" parent="Screen/World/Visit"]
 
 [node name="Point1" type="Marker3D" parent="Screen/World/Visit/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.75, 0, -2.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.48, 0, -4.26)
 
 [node name="Point2" type="Marker3D" parent="Screen/World/Visit/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.95, 0, -3.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.34, 0, -4.95)
 
 [node name="Point3" type="Marker3D" parent="Screen/World/Visit/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, 0, -3.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.62, 0, -5.68)
 
 [node name="Point4" type="Marker3D" parent="Screen/World/Visit/Way"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 0, -5.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.33, 0.14, -6.31)
 
 [node name="Point5" type="Marker3D" parent="Screen/World/Visit/Way"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 0.14, -6.8)
 
 [node name="TeaBreak" parent="Screen/World" instance=ExtResource("tea_break")]
 
-[node name="Palych" parent="Screen/World" instance=ExtResource("palych")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.46, 0, -5.7)
+[node name="Palych" parent="Screen/World" node_paths=PackedStringArray("on_air", "remark") instance=ExtResource("palych")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.46, 0, -5.7)
+on_air = NodePath("../OnAir")
+remark = NodePath("../Objects/Palych")
 
 [node name="PrompterFrame" type="MeshInstance3D" parent="Screen/World"]
 transform = Transform3D(1, 0, 0, 0, 0.9063, 0.4226, 0, -0.4226, 0.9063, 3.3, 1.3, -5.22)
@@ -432,8 +408,10 @@ mesh = SubResource("PrompterFrameMesh")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.48, -5)
 mesh = SubResource("TallyPostMesh")
 
-[node name="Operator" parent="Screen/World" instance=ExtResource("operator")]
-transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, 3.72, 0, -4.32)
+[node name="Operator" parent="Screen/World" node_paths=PackedStringArray("on_air", "remark") instance=ExtResource("operator")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, 3.64, 0, -4.4)
+on_air = NodePath("../OnAir")
+remark = NodePath("../Objects/Operator")
 
 [node name="EditingCorner" parent="Screen/World" instance=ExtResource("editing_corner")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.72, 0, -0.82)
@@ -702,37 +680,6 @@ mesh = SubResource("RecorderSlotMesh")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.139, -0.02, -0.13)
 mesh = SubResource("RecorderLampMesh")
 
-[node name="Zucchini" type="Area3D" parent="Screen/World/Objects"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.72, 0.93, -7.86)
-monitoring = false
-script = ExtResource("remark")
-text_file = "res://dialogue/act1_studio_remarks.json"
-key = "zucchini"
-prompt = "Осмотреть кабачок"
-
-[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Zucchini"]
-shape = SubResource("ZucchiniReach")
-
-[node name="Body" type="MeshInstance3D" parent="Screen/World/Objects/Zucchini"]
-transform = Transform3D(0.9135, 0.0000, 0.4067, 0.0000, 1.0000, 0.0000, -0.4067, 0.0000, 0.9135, 0, 0, 0)
-material_override = SubResource("Zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(-0.175, 0, 0.012, -0.155, 0, 0.008, -0.09, 0, 0, 0.02, 0, 0, 0.12, 0, 0.006, 0.165, 0, 0.012, 0.18, 0, 0.014)
-radii = PackedFloat32Array(0.012, 0.03, 0.037, 0.04, 0.045, 0.034, 0.012)
-sides = 8
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Stem" type="MeshInstance3D" parent="Screen/World/Objects/Zucchini"]
-transform = Transform3D(0.9135, 0.0000, 0.4067, 0.0000, 1.0000, 0.0000, -0.4067, 0.0000, 0.9135, 0, 0, 0)
-material_override = SubResource("Leaf")
-script = ExtResource("tube")
-points = PackedVector3Array(-0.172, 0, 0.012, -0.21, 0, 0.02)
-radii = PackedFloat32Array(0.011, 0.014)
-sides = 5
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
 [node name="Music" type="AudioStreamPlayer" parent="."]
 process_mode = 3
 stream = ExtResource("studio_theme")
@@ -806,14 +753,12 @@ objects = NodePath("../Screen/World/Objects")
 [connection signal="finished" from="Screen/World/Replay" to="." method="_on_replay_finished"]
 [connection signal="remark_requested" from="Screen/World/Replay" to="InteractionUI" method="show_remark"]
 [connection signal="finished" from="Screen/World/Broadcast" to="." method="_on_broadcast_finished"]
-[connection signal="finished" from="Screen/World/Visit" to="." method="_on_visit_finished"]
 [connection signal="remark_requested" from="Screen/World/Objects/Operator" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Editor" to="InteractionUI" method="show_remark"]
 [connection signal="interacted" from="Screen/World/Objects/Editor" to="Screen/World/EditingCorner" method="answer"]
 [connection signal="remark_requested" from="Screen/World/Objects/Cassettes" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Palych" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Lera" to="InteractionUI" method="show_remark"]
-[connection signal="remark_requested" from="Screen/World/Objects/Zucchini" to="InteractionUI" method="show_remark"]
 [connection signal="stand_requested" from="Screen/World/Location/Player" to="." method="_on_player_stand_requested"]
 [connection signal="target_changed" from="Screen/World/Location/Player" to="InteractionUI" method="show_prompt"]
 [connection signal="picked_up" from="Screen/World/Objects/Phone" to="." method="_on_phone_picked_up"]

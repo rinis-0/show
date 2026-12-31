@@ -109,9 +109,6 @@ size = Vector3(0.66, 1.6, 0.74)
 [sub_resource type="BoxShape3D" id="StoveReach"]
 size = Vector3(0.56, 0.34, 0.66)
 
-[sub_resource type="BoxShape3D" id="ZucchiniReach"]
-size = Vector3(0.46, 0.18, 0.4)
-
 [sub_resource type="BoxShape3D" id="BulbReach"]
 size = Vector3(0.12, 0.24, 0.2)
 
@@ -503,17 +500,6 @@ prompt = "Поставить чайник"
 [node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Stove"]
 shape = SubResource("StoveReach")
 
-[node name="Zucchini" type="Area3D" parent="Screen/World/Objects"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.6, 0.98, -0.6)
-monitoring = false
-script = ExtResource("remark_s")
-text_file = "res://dialogue/act1_home_remarks.json"
-key = "zucchini"
-prompt = "Осмотреть"
-
-[node name="Reach" type="CollisionShape3D" parent="Screen/World/Objects/Zucchini"]
-shape = SubResource("ZucchiniReach")
-
 [node name="Bulb" type="Area3D" parent="Screen/World/Objects"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.65, 1.22, 3.86)
 monitoring = false
@@ -645,7 +631,6 @@ outside = NodePath("../Screen/World/Home/Yard")
 [connection signal="remark_requested" from="Screen/World/Objects/Jacket" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Fridge" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Stove" to="InteractionUI" method="show_remark"]
-[connection signal="remark_requested" from="Screen/World/Objects/Zucchini" to="InteractionUI" method="show_remark"]
 [connection signal="remark_requested" from="Screen/World/Objects/Bulb" to="InteractionUI" method="show_remark"]
 [connection signal="read_requested" from="Screen/World/Objects/Paper" to="InteractionUI" method="open_text"]
 [connection signal="remark_requested" from="Screen/World/Objects/Thoughts" to="InteractionUI" method="show_remark"]

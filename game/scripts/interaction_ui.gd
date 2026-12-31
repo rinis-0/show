@@ -9,7 +9,7 @@ signal reading_finished
 const PAPERS := "res://dialogue/papers.json"
 const PUT_BACK := "[E] Положить на место"
 const KEEP := "[F] Оставить себе копию"
-const REMARK_SIZE := 22
+const STRIP = preload("res://scripts/speech_strip.gd")
 ## How to walk is shown until the player has walked for so many seconds.
 const ENOUGH_WALKING := 1.4
 ## People speak a remark at this pace. The thoughts of the host are silent.
@@ -17,11 +17,12 @@ const LETTERS_PER_SECOND := 26.0
 
 ## Offered when the player looks at nothing in particular, for example to stand up.
 var idle_hint := ""
+var remark_id := 0
 
 @onready var _feel: SoftPress = $SoftPress
 @onready var _hud: Control = $Hud
 @onready var _prompt: Label = $Hud/Prompt
-@onready var _remark: Label = $Hud/Remark
+@onready var _remark: STRIP = $Hud/Remark
 @onready var _remark_timer: Timer = $RemarkTimer
 @onready var _reader: Control = $Reader
 @onready var _fade: ColorRect = $Fade
@@ -42,6 +43,10 @@ var _papers: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PAPERS
 
 func _ready() -> void:
 	_remark_timer.timeout.connect(_remark.hide)
+	visibility_changed.connect(func() -> void:
+		if not visible:
+			_stop_remark()
+	)
 	super()
 	if Passage.came_through_door:
 		Passage.came_through_door = false
@@ -102,16 +107,27 @@ func show_prompt(target: Interactable) -> void:
 	_prompt.text = "[E] " + text
 
 
-func show_remark(text: String) -> void:
-	Settings.fit_subtitle(_remark, text, REMARK_SIZE)
+func can_remark() -> bool:
+	return visible and _hud.visible and not _remark.visible and not _fade.visible
+
+
+func _stop_remark() -> void:
+	remark_id += 1
+	_remark_timer.stop()
+	_remark.hide()
+	_voice.hush()
+
+
+func show_remark(text: String, seconds := 0.0) -> void:
+	remark_id += 1
+	_remark.write(text)
 	_said = 0.0
 	if OnAir.speaker_of(text) != "":
 		_voice.begin(text)
 	else:
 		_voice.hush()
-	_remark.show()
 	# Longer lines stay on screen longer.
-	_remark_timer.start(2.0 + text.length() * 0.05)
+	_remark_timer.start(seconds if seconds > 0.0 else 2.0 + text.length() * 0.05)
 
 
 func open_text(title: String, text: String) -> void:
@@ -126,8 +142,7 @@ func open_paper(paper: String) -> void:
 func _open(title: String, text: String, paper: String) -> void:
 	_paper = paper
 	_show_copy()
-	_remark.hide()
-	_voice.hush()
+	_stop_remark()
 	_feel.rustle()
 	_title.text = title
 	_text.text = text

@@ -65,7 +65,9 @@ func _on_broadcast_finished(_said: Array[String]) -> void:
 	_broadcast_ui.fade(false, 1.2)
 	_ui.show()
 	_player.can_move = true
-	_say("guests")
+	_shift = SHIFT.new()
+	$Screen/World.add_child(_shift)
+	_shift.memory(_ui)
 
 
 func _on_old_man_used() -> void:
@@ -153,12 +155,6 @@ func _leave() -> void:
 func _on_pause_menu_skip_requested() -> void:
 	Story.known["remembered"] = true
 	Passage.go(get_tree(), PRESENT, "Editing")
-
-
-func _say(key: String) -> void:
-	var thoughts: Remark = _objects.get_node("Thoughts")
-	thoughts.key = key
-	thoughts.interact()
 
 
 func _enable(thing: String, yes: bool) -> void:

@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://33rm4umvxqcd"
-path="res://.godot/imported/zucchini.png-739e7f75d91c398a8cae38e2e1e716e6.ctex"
+uid="uid://c5qigpfuj4k38"
+path="res://.godot/imported/vitya_1.png-d103ef507b0c029eb2173475bb5b8dca.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "7d51989ed1ec8b5cbbe972129d89483a"
 }
 
 [deps]
 
-source_file="res://assets/textures/zucchini.png"
-dest_files=["res://.godot/imported/zucchini.png-739e7f75d91c398a8cae38e2e1e716e6.ctex"]
+source_file="res://assets/vitya/vitya_1.png"
+dest_files=["res://.godot/imported/vitya_1.png-d103ef507b0c029eb2173475bb5b8dca.ctex"]
 
 [params]
 

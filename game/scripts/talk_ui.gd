@@ -19,7 +19,15 @@ var _hovered := -1
 
 func _ready() -> void:
 	super()
+	_view.resized.connect(_fit_cards)
+	_fit_cards()
 	hide()
+
+
+func _fit_cards() -> void:
+	# Leave room for both margins and the two gaps on 4:3 screens.
+	for card: Control in _cards:
+		card.custom_minimum_size.x = minf(350.0, floorf((_view.size.x - 88.0) / 3.0))
 
 
 ## Waits for the player and returns the number of the answer. There is room for three.

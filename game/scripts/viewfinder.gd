@@ -16,6 +16,12 @@ var recorded := false:
 			_time = 0.0
 		recorded = value
 
+## Follows the same tween as the host, including an early answer on the way in.
+var slow_motion := 0.0:
+	set(value):
+		slow_motion = value
+		($Scanlines.material as ShaderMaterial).set_shader_parameter("focus", value)
+
 var _time := 0.0
 
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/broadcast_ui.gd" id="1_ui"]
 [ext_resource type="Script" path="res://scripts/viewfinder.gd" id="2_viewfinder"]
@@ -8,36 +8,15 @@
 [ext_resource type="Script" path="res://scripts/murmur.gd" id="murmur"]
 [ext_resource type="AudioStream" path="res://assets/sounds/voice.wav" id="voice"]
 
+[ext_resource type="PackedScene" path="res://scenes/speech_strip.tscn" id="strip"]
+
 [sub_resource type="SystemFont" id="ChannelFont"]
 font_names = PackedStringArray("Georgia", "Times New Roman", "Liberation Serif", "serif")
 font_italic = true
 
 [sub_resource type="ShaderMaterial" id="Scanlines"]
+resource_local_to_scene = true
 shader = ExtResource("3_scanlines")
-
-[sub_resource type="StyleBoxFlat" id="TextBack"]
-content_margin_left = 16.0
-content_margin_top = 6.0
-content_margin_right = 16.0
-content_margin_bottom = 6.0
-bg_color = Color(0.05, 0.05, 0.07, 0.6)
-
-[sub_resource type="LabelSettings" id="SpeechText"]
-font_size = 23
-font_color = Color(0.95, 0.92, 0.84, 1)
-
-[sub_resource type="SystemFont" id="Bold"]
-font_names = PackedStringArray("Arial", "Liberation Sans", "Noto Sans", "sans-serif")
-font_weight = 700
-
-[sub_resource type="LabelSettings" id="BarText"]
-line_spacing = 0.0
-font = SubResource("Bold")
-font_size = 27
-font_color = Color(0.97, 0.97, 0.98, 1)
-
-[sub_resource type="SystemFont" id="CaptionFont"]
-font_names = PackedStringArray("Menlo", "Consolas", "DejaVu Sans Mono", "monospace")
 
 [sub_resource type="SystemFont" id="TitleFont"]
 font_names = PackedStringArray("Georgia", "Times New Roman", "Liberation Serif", "serif")
@@ -57,7 +36,6 @@ outline_color = Color(0.05, 0.01, 0.03, 0.75)
 
 [node name="BroadcastUI" type="CanvasLayer"]
 script = ExtResource("1_ui")
-bar_settings = SubResource("BarText")
 
 [node name="Pictures" type="Control" parent="."]
 layout_mode = 3
@@ -122,42 +100,13 @@ script = ExtResource("2_viewfinder")
 channel_font = SubResource("ChannelFont")
 
 [node name="Scanlines" type="ColorRect" parent="Viewfinder"]
+show_behind_parent = true
 material = SubResource("Scanlines")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-
-[node name="Bar" type="Control" parent="."]
-visible = false
-layout_mode = 3
-anchors_preset = 0
-offset_right = 1152.0
-offset_bottom = 648.0
-mouse_filter = 2
-
-[node name="Back" type="ColorRect" parent="Bar"]
-layout_mode = 1
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -150.0
-mouse_filter = 2
-color = Color(0.043, 0.035, 0.11, 1)
-
-[node name="Caption" type="Label" parent="Bar"]
-layout_mode = 1
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 44.0
-offset_top = -142.0
-offset_right = -44.0
-offset_bottom = -116.0
-theme_override_colors/font_color = Color(0.96, 0.78, 0.24, 1)
-theme_override_fonts/font = SubResource("CaptionFont")
-theme_override_font_sizes/font_size = 17
 
 [node name="Text" type="Control" parent="."]
 layout_mode = 3
@@ -166,21 +115,7 @@ offset_right = 1152.0
 offset_bottom = 648.0
 mouse_filter = 2
 
-[node name="Line" type="Label" parent="Text"]
-visible = false
-layout_mode = 1
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_top = -112.0
-offset_bottom = -70.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_styles/normal = SubResource("TextBack")
-label_settings = SubResource("SpeechText")
-horizontal_alignment = 1
-visible_characters_behavior = 1
+[node name="Speech" parent="Text" instance=ExtResource("strip")]
 
 [node name="Hint" type="Label" parent="Text"]
 layout_mode = 1
@@ -188,14 +123,13 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_top = -58.0
-offset_bottom = -24.0
+offset_top = -42.0
+offset_bottom = -10.0
 grow_horizontal = 2
-theme_override_colors/font_color = Color(0.93, 0.93, 0.88, 0.9)
+theme_override_colors/font_color = Color(1, 0.9, 0.76, 0.95)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.6)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("TextBack")
 text = "[E] дальше     [Esc] пропустить вступление"
 horizontal_alignment = 1
 

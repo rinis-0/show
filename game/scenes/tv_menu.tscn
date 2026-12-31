@@ -140,6 +140,24 @@ value = 1.0
 script = ExtResource("block_slider")
 blocks = 3
 
+[node name="Motion" type="HBoxContainer" parent="Card/Settings"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Name" type="Label" parent="Card/Settings/Motion"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "ДРОЖЬ СТРОК"
+
+[node name="Slider" type="HSlider" parent="Card/Settings/Motion"]
+custom_minimum_size = Vector2(300, 36)
+layout_mode = 2
+max_value = 1.0
+step = 0.5
+value = 1.0
+script = ExtResource("block_slider")
+blocks = 2
+
 [node name="Window" type="HBoxContainer" parent="Card/Settings"]
 layout_mode = 2
 theme_override_constants/separation = 20

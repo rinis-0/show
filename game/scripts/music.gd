@@ -12,6 +12,9 @@ const SILENCE_DB := -60.0
 ## One part of the show gives way to the next.
 const CROSSFADE := 0.35
 
+## Optional replacement cues keyed by the original looping part.
+var cues: Dictionary = {}
+var _part: AudioStream
 var _fade: Tween
 ## One for the part that plays, one for the part that fades out.
 var _show_fade: Tween
@@ -23,6 +26,8 @@ var _last_fade: Tween
 
 
 func _ready() -> void:
+	_show.finished.connect(_after_cue.bind(_show))
+	_last.finished.connect(_after_cue.bind(_last))
 	volume_db = SILENCE_DB
 	# Silent at first: the opening has its own music.
 	play()
@@ -31,15 +36,24 @@ func _ready() -> void:
 ## The music of the next part of the show. The same part goes on without a new start.
 func play_show(part: AudioStream) -> void:
 	_fade_to(SILENCE_DB, 0.1)
-	if _show.playing and _show.stream == part:
+	if _show.playing and _part == part:
 		return
 	end_show(CROSSFADE)
-	_show.stream = part
+	_part = part
+	_show.stream = cues.get(part, part)
 	_show.volume_db = show_db
 	_show.play()
 
 
+func _after_cue(source: AudioStreamPlayer) -> void:
+	if source != _show or not cues.has(_part) or source.stream != cues[_part]:
+		return
+	source.stream = _part
+	source.play((_part as AudioStreamOggVorbis).loop_offset)
+
+
 func end_show(time := 1.0) -> void:
+	_part = null
 	for fade: Tween in [_show_fade, _last_fade]:
 		if fade:
 			fade.kill()

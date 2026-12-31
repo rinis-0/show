@@ -21,8 +21,6 @@
 [ext_resource type="Texture2D" path="res://assets/textures/set_blue.png" id="tex_set_blue"]
 [ext_resource type="Texture2D" path="res://assets/textures/skin.png" id="tex_skin"]
 [ext_resource type="Texture2D" path="res://assets/textures/suit.png" id="tex_suit"]
-[ext_resource type="Texture2D" path="res://assets/textures/zucchini.png" id="tex_zucchini"]
-
 [sub_resource type="ShaderMaterial" id="asphalt"]
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_asphalt")
@@ -67,10 +65,6 @@ shader_parameter/world_tiles = 1
 shader = ExtResource("surface")
 shader_parameter/albedo_tex = ExtResource("tex_cardboard")
 shader_parameter/world_tiles = 2
-
-[sub_resource type="ShaderMaterial" id="zucchini"]
-shader = ExtResource("surface")
-shader_parameter/albedo_tex = ExtResource("tex_zucchini")
 
 [sub_resource type="ShaderMaterial" id="pumpkin"]
 shader = ExtResource("surface")
@@ -387,46 +381,6 @@ mesh = SubResource("Crate11")
 transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 0.9781, -0.2079, 0.0000, 0.2079, 0.9781, 0.72, 0.93, 0.02)
 mesh = SubResource("Crate12")
 
-[node name="Z100" type="MeshInstance3D" parent="Set/Stall1"]
-transform = Transform3D(0.9987, -0.0106, -0.0497, 0.0000, 0.9781, -0.2079, 0.0508, 0.2076, 0.9769, -0.93, 1.05708, -0.0276201)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z101" type="MeshInstance3D" parent="Set/Stall1"]
-transform = Transform3D(0.9988, -0.0100, -0.0470, 0.0000, 0.9781, -0.2079, 0.0481, 0.2077, 0.9770, -0.79, 1.05465, -0.0320182)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z102" type="MeshInstance3D" parent="Set/Stall1"]
-transform = Transform3D(0.9916, 0.0269, 0.1264, 0.0000, 0.9781, -0.2079, -0.1292, 0.2062, 0.9699, -0.65, 1.07754, 0.0560543)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z103" type="MeshInstance3D" parent="Set/Stall1"]
-transform = Transform3D(0.9941, -0.0226, -0.1065, 0.0000, 0.9781, -0.2079, 0.1089, 0.2067, 0.9723, -0.51, 1.05666, 0.0244016)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
 [node name="P110" type="MeshInstance3D" parent="Set/Stall1"]
 transform = Transform3D(0.9438, 0.0460, 0.3272, 0.0000, 0.9903, -0.1392, -0.3304, 0.1314, 0.9346, -0.2, 1.08, 0.02)
 material_override = SubResource("pumpkin")
@@ -455,46 +409,6 @@ points = PackedVector3Array(0, -0.08, 0, 0, -0.05, 0, 0, 0.03, 0, 0, 0.08, 0)
 radii = PackedFloat32Array(0.05, 0.105, 0.105, 0.04)
 sides = 9
 up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Z120" type="MeshInstance3D" parent="Set/Stall1"]
-transform = Transform3D(0.9797, -0.0417, -0.1962, 0.0000, 0.9781, -0.2079, 0.2006, 0.2037, 0.9583, 0.51, 1.07564, 0.0656061)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z121" type="MeshInstance3D" parent="Set/Stall1"]
-transform = Transform3D(1.0000, 0.0006, 0.0028, 0.0000, 0.9781, -0.2079, -0.0029, 0.2079, 0.9781, 0.65, 1.06818, 0.0406042)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z122" type="MeshInstance3D" parent="Set/Stall1"]
-transform = Transform3D(0.9799, -0.0414, -0.1950, 0.0000, 0.9781, -0.2079, 0.1993, 0.2037, 0.9585, 0.79, 1.05533, 0.0168305)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z123" type="MeshInstance3D" parent="Set/Stall1"]
-transform = Transform3D(0.9997, 0.0048, 0.0228, 0.0000, 0.9781, -0.2079, -0.0233, 0.2079, 0.9779, 0.93, 1.07804, 0.0638581)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
 thickness = 1.0
 
 [node name="Stall2" type="Node3D" parent="Set"]
@@ -570,46 +484,6 @@ sides = 9
 up = Vector3(0, 0, 1)
 thickness = 1.0
 
-[node name="Z210" type="MeshInstance3D" parent="Set/Stall2"]
-transform = Transform3D(0.9755, -0.0457, -0.2151, 0.0000, 0.9781, -0.2079, 0.2199, 0.2028, 0.9542, -0.21, 1.07438, -0.0348114)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z211" type="MeshInstance3D" parent="Set/Stall2"]
-transform = Transform3D(0.9999, 0.0035, 0.0165, 0.0000, 0.9781, -0.2079, -0.0169, 0.2079, 0.9780, -0.07, 1.06879, -0.00634801)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z212" type="MeshInstance3D" parent="Set/Stall2"]
-transform = Transform3D(0.9706, 0.0500, 0.2354, 0.0000, 0.9781, -0.2079, -0.2406, 0.2018, 0.9494, 0.07, 1.06414, 0.00114119)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z213" type="MeshInstance3D" parent="Set/Stall2"]
-transform = Transform3D(0.9895, -0.0301, -0.1416, 0.0000, 0.9781, -0.2079, 0.1448, 0.2057, 0.9678, 0.21, 1.05587, 0.00953536)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
 [node name="P220" type="MeshInstance3D" parent="Set/Stall2"]
 transform = Transform3D(0.8478, 0.0738, 0.5251, 0.0000, 0.9903, -0.1392, -0.5303, 0.1180, 0.8396, 0.52, 1.08, 0.02)
 material_override = SubResource("pumpkin")
@@ -682,86 +556,6 @@ mesh = SubResource("Crate31")
 [node name="Crate32" type="MeshInstance3D" parent="Set/Stall3"]
 transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 0.9781, -0.2079, 0.0000, 0.2079, 0.9781, 0.72, 0.93, 0.02)
 mesh = SubResource("Crate32")
-
-[node name="Z300" type="MeshInstance3D" parent="Set/Stall3"]
-transform = Transform3D(0.9966, -0.0171, -0.0807, 0.0000, 0.9781, -0.2079, 0.0825, 0.2072, 0.9748, -0.93, 1.06846, -0.0115099)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z301" type="MeshInstance3D" parent="Set/Stall3"]
-transform = Transform3D(0.9751, -0.0461, -0.2167, 0.0000, 0.9781, -0.2079, 0.2216, 0.2027, 0.9538, -0.79, 1.05533, 0.0150823)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z302" type="MeshInstance3D" parent="Set/Stall3"]
-transform = Transform3D(0.9754, 0.0458, 0.2156, 0.0000, 0.9781, -0.2079, -0.2204, 0.2028, 0.9541, -0.65, 1.07092, 0.0675113)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z303" type="MeshInstance3D" parent="Set/Stall3"]
-transform = Transform3D(0.9724, -0.0485, -0.2282, 0.0000, 0.9781, -0.2079, 0.2333, 0.2022, 0.9512, -0.51, 1.07205, 0.0751841)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z310" type="MeshInstance3D" parent="Set/Stall3"]
-transform = Transform3D(0.9910, 0.0279, 0.1312, 0.0000, 0.9781, -0.2079, -0.1341, 0.2060, 0.9693, -0.21, 1.05867, 0.0759208)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z311" type="MeshInstance3D" parent="Set/Stall3"]
-transform = Transform3D(0.9983, 0.0122, 0.0576, 0.0000, 0.9781, -0.2079, -0.0589, 0.2076, 0.9765, -0.07, 1.06231, 0.073197)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z312" type="MeshInstance3D" parent="Set/Stall3"]
-transform = Transform3D(0.9887, -0.0312, -0.1469, 0.0000, 0.9781, -0.2079, 0.1502, 0.2056, 0.9670, 0.07, 1.07454, -0.00479077)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z313" type="MeshInstance3D" parent="Set/Stall3"]
-transform = Transform3D(0.9983, -0.0120, -0.0565, 0.0000, 0.9781, -0.2079, 0.0578, 0.2076, 0.9765, 0.21, 1.06332, -0.0236275)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
 
 [node name="P320" type="MeshInstance3D" parent="Set/Stall3"]
 transform = Transform3D(0.9999, 0.0021, 0.0146, 0.0000, 0.9903, -0.1392, -0.0148, 0.1392, 0.9902, 0.52, 1.08, 0.02)
@@ -864,86 +658,6 @@ points = PackedVector3Array(0, -0.08, 0, 0, -0.05, 0, 0, 0.03, 0, 0, 0.08, 0)
 radii = PackedFloat32Array(0.05, 0.105, 0.105, 0.04)
 sides = 9
 up = Vector3(0, 0, 1)
-thickness = 1.0
-
-[node name="Z410" type="MeshInstance3D" parent="Set/Stall4"]
-transform = Transform3D(0.9990, -0.0092, -0.0433, 0.0000, 0.9781, -0.2079, 0.0443, 0.2077, 0.9772, -0.21, 1.06588, 0.0528551)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z411" type="MeshInstance3D" parent="Set/Stall4"]
-transform = Transform3D(0.9921, -0.0262, -0.1231, 0.0000, 0.9781, -0.2079, 0.1258, 0.2063, 0.9704, -0.07, 1.07963, 0.0173314)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z412" type="MeshInstance3D" parent="Set/Stall4"]
-transform = Transform3D(0.9993, -0.0080, -0.0376, 0.0000, 0.9781, -0.2079, 0.0385, 0.2078, 0.9774, 0.07, 1.06232, -0.0355757)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z413" type="MeshInstance3D" parent="Set/Stall4"]
-transform = Transform3D(0.9869, 0.0335, 0.1576, 0.0000, 0.9781, -0.2079, -0.1611, 0.2052, 0.9654, 0.21, 1.05746, 0.066716)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z420" type="MeshInstance3D" parent="Set/Stall4"]
-transform = Transform3D(0.9928, -0.0249, -0.1171, 0.0000, 0.9781, -0.2079, 0.1197, 0.2064, 0.9711, 0.51, 1.06496, -0.036202)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z421" type="MeshInstance3D" parent="Set/Stall4"]
-transform = Transform3D(0.9914, -0.0272, -0.1280, 0.0000, 0.9781, -0.2079, 0.1309, 0.2061, 0.9697, 0.65, 1.05727, -0.0150321)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z422" type="MeshInstance3D" parent="Set/Stall4"]
-transform = Transform3D(0.9761, -0.0452, -0.2128, 0.0000, 0.9781, -0.2079, 0.2175, 0.2029, 0.9547, 0.79, 1.07609, -0.0229958)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
-thickness = 1.0
-
-[node name="Z423" type="MeshInstance3D" parent="Set/Stall4"]
-transform = Transform3D(0.9714, 0.0494, 0.2323, 0.0000, 0.9781, -0.2079, -0.2374, 0.2020, 0.9502, 0.93, 1.07784, 0.0278413)
-material_override = SubResource("zucchini")
-script = ExtResource("tube")
-points = PackedVector3Array(0, 0, -0.19, 0, 0, -0.15, 0, 0, 0.12, 0, 0, 0.18)
-radii = PackedFloat32Array(0.02, 0.05, 0.06, 0.025)
-sides = 7
-up = Vector3(0, 1, 0)
 thickness = 1.0
 
 [node name="Guest0" type="Node3D" parent="Set"]

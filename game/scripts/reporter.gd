@@ -3,7 +3,7 @@ extends Person
 ## Lera, the reporter of the channel and a friend of the host. In reports she has a microphone,
 ## in the studio her hands are free for other things.
 
-enum Thing { NOTHING, MIC, ZUCCHINI }
+enum Thing { NOTHING, MIC }
 
 ## Where the held thing is, from the base of the neck: raised as in the reference picture, and on the way.
 const HAND_UP := Vector3(0.033, -0.133, 0.2)
@@ -15,13 +15,13 @@ const PAPER_EDGES: Array[Vector3] = [Vector3(-0.2, -0.13, -0.05), Vector3(0.2, -
 
 const LERA_MODEL = preload("res://scripts/lera_model.gd")
 var _lera: LERA_MODEL
+var smiling := false
 
 var holding := Thing.NOTHING:
 	set(value):
 		holding = value
 		$Grip.visible = value != Thing.NOTHING
 		$Grip/Mic.visible = value == Thing.MIC
-		$Grip/Zucchini.visible = value == Thing.ZUCCHINI
 		_parts["palm"].visible = value == Thing.NOTHING
 ## Sits with an open newspaper.
 var reading := false:
@@ -47,7 +47,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	if is_visible_in_tree():
-		_lera.update(_time, talking, holding != Thing.NOTHING, reading)
+		_lera.update(_time, talking, holding != Thing.NOTHING, reading, smiling)
 
 
 func _group_of(part: MeshInstance3D) -> String:

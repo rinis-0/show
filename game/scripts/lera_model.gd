@@ -49,7 +49,7 @@ func _put(key: String, rotation: Basis, location: Vector3) -> void:
 func _joint(key: String) -> Vector3:
 	return bones.joint(parts[key])
 
-func update(time: float, talking: bool, grip: bool, reading: bool) -> void:
+func update(time: float, talking: bool, grip: bool, reading: bool, smiling: bool) -> void:
 	hand.visible = not grip
 	var hip := _turn("Hips")
 	var chest := _turn("Spine")
@@ -90,7 +90,7 @@ func update(time: float, talking: bool, grip: bool, reading: bool) -> void:
 	if blink>2.12 and blink<2.31:
 		lid = 2 if blink>2.17 and blink<2.26 else 1
 	face.set_shader_parameter("eyelid",lid)
-	face.set_shader_parameter("friendly",not reading and (grip or talking))
+	face.set_shader_parameter("friendly",not reading and (grip or talking or smiling))
 	face.set_shader_parameter("mouth",SPEECH[int(time*8.0)%SPEECH.size()] if talking else 0)
 
 func _align(turn: Basis, axis: Vector3, to: Vector3) -> Basis:

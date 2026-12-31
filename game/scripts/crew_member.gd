@@ -1,6 +1,6 @@
 class_name CrewMember
 extends RetroModel
-## Somebody of the crew: works on the same place all the time, and turns to the one who talks to them.
+## Crew face and attention. A workstation can drive the hands independently.
 ## The model has a skeleton with the animations "idle" and "talk".
 
 const BLEND := 0.45
@@ -25,7 +25,8 @@ var talking := false:
 	set(value):
 		if talking != value:
 			talking = value
-			_player.play("talk" if value else "idle", BLEND)
+			if _player.has_animation("talk"):
+				_player.play("talk" if value else "idle", BLEND)
 
 var _listener: Node3D
 var _attention := 0.0
@@ -48,11 +49,12 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
-	_material = material_named(face)
-	_calm = _material.get_shader_parameter("albedo_tex")
 	var skeleton: Skeleton3D = find_children("*", "Skeleton3D", true, false)[0]
-	# The cap and the glasses are not bent, they only follow the head.
-	BodyParts.join(skeleton, func(part: MeshInstance3D) -> String: return part.name)
+	# The portrait model has a single skinned face, without expression textures.
+	if not face.is_empty():
+		_material = material_named(face)
+		_calm = _material.get_shader_parameter("albedo_tex")
+		BodyParts.join(skeleton, func(part: MeshInstance3D) -> String: return part.name)
 	skeleton.add_child(_look)
 	_look.target = to_global(Vector3(0.0, 1.4, 3.0))
 	for animation in _player.get_animation_list():
@@ -86,7 +88,8 @@ func _process(delta: float) -> void:
 	if not talking:
 		_attention -= delta
 	_choose_look(delta)
-	_move_face(delta)
+	if _material:
+		_move_face(delta)
 
 
 func _choose_look(delta: float) -> void:

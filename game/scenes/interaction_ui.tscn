@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/interaction_ui.gd" id="1_ui"]
 [ext_resource type="PackedScene" path="res://scenes/soft_press.tscn" id="soft_press"]
@@ -8,6 +8,8 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/door_open.wav" id="door_open"]
 [ext_resource type="AudioStream" path="res://assets/sounds/door_close.wav" id="door_close"]
 [ext_resource type="PackedScene" path="res://scenes/errand_slip.tscn" id="errand_slip"]
+
+[ext_resource type="PackedScene" path="res://scenes/speech_strip.tscn" id="strip"]
 
 [sub_resource type="StyleBoxFlat" id="Stamp"]
 content_margin_left = 12.0
@@ -42,12 +44,6 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
 [sub_resource type="LabelSettings" id="HudText"]
-font_size = 22
-font_color = Color(0.95, 0.92, 0.84, 1)
-outline_size = 6
-outline_color = Color(0, 0, 0, 0.8)
-
-[sub_resource type="LabelSettings" id="RemarkText"]
 font_size = 22
 font_color = Color(0.95, 0.92, 0.84, 1)
 outline_size = 6
@@ -91,20 +87,7 @@ theme_override_styles/normal = SubResource("TextBack")
 label_settings = SubResource("HudText")
 horizontal_alignment = 1
 
-[node name="Remark" type="Label" parent="Hud"]
-visible = false
-layout_mode = 1
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_top = -88.0
-offset_bottom = -50.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_styles/normal = SubResource("TextBack")
-label_settings = SubResource("RemarkText")
-horizontal_alignment = 1
+[node name="Remark" parent="Hud" instance=ExtResource("strip")]
 
 [node name="Keys" type="Label" parent="Hud"]
 visible = false

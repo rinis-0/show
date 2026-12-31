@@ -70,9 +70,6 @@ transform = Transform3D(-0.967, 0, 0.2546, 0, 1, 0, -0.2546, 0, -0.967, 5.35, 0,
 [node name="Broadcast" parent="Screen/World"]
 script_file = "res://dialogue/act1_friday_show.json"
 
-[node name="Zucchini" parent="Screen/World/Objects"]
-position = Vector3(3.72, -20, -4.86)
-
 [node name="ScriptSheet" parent="Screen/World/Objects"]
 text_file = "res://dialogue/act1_friday_script_sheet.json"
 

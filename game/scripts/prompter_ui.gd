@@ -1,191 +1,189 @@
 class_name PrompterUI
 extends ScaledLayer
-## The teleprompter and the answers of the host. The text moves up while the player
-## chooses. When the time is gone, the host says whatever the cursor is on.
-##
-## The stress of the host is never shown. It only spoils the cursor: at first a rare tiny
-## jerk towards the outburst while the mouse lies still, easy to take for a bad mouse.
-## Later in the game the jerks grow, come more often and turn into a steady pull.
+## Captured mouse and directional controls share one vertical selector.
+## Only the ink moves. The 44 px hit areas never animate.
 
-## The number of the answer, or LATE.
 signal _chosen(index: int)
 
-## The time is over and there is nothing to say.
 const LATE := -1
-## Kinds of answers: the title of the card and its color.
-const KINDS := {
-	"read": ["ЗАЧИТАТЬ", Color(0.13, 0.34, 0.42)],
-	"joke": ["СГЛАДИТЬ ШУТКОЙ", Color(0.56, 0.34, 0.04)],
-	"snap": ["СОРВАТЬСЯ", Color(0.66, 0.13, 0.08)],
-	"improvise": ["ПОШУТИТЬ", Color(0.56, 0.34, 0.04)],
-	"news": ["ЭТО ЛОЖЬ", Color(0.13, 0.34, 0.42)],
-}
+const HEIGHT := 44.0
+const PAPER := Color(1.0, 0.9, 0.76)
+const DARK := Color(0.11, 0.08, 0.05)
 
-const START := Vector2(576, 385)
-## Cursor speed for the movement keys, in pixels per second.
-const KEY_SPEED := 480.0
-
-## The steady pull starts only above this stress.
-const PULL_FROM := 0.35
-## Speed of the pull at full stress, in pixels per second.
-const PULL_SPEED := 280.0
-## The cursor jumps back a moment after a jerk, but not all the way.
-const JERK_TIME := 0.09
-const JERK_RETURN := 0.6
+@export var normal: StyleBox
+@export var focus: StyleBox
 
 var _choosing := false
 var _time := 0.0
 var _seconds := 1.0
-## From 0 (calm) to 1 (cannot hold back any more).
+var _hovered := 0
+var _pointer := 0.0
+var _fallback := LATE
+var _stick := false
 var _stress := 0.0
-## Seconds since the player last moved the cursor.
+var _snap := LATE
 var _idle := 0.0
-var _next_jerk := 0.0
-var _jerk := Vector2.ZERO
-var _hovered := LATE
-## Kinds of the answers on the cards, in order.
-var _kinds: Array[String] = []
+var _rows: Array[Control] = []
+var _count := 0
+var _text_size := 1.0
 
-@onready var _view: Control = $View
-@onready var _screen: Control = $View/Prompter/Screen
-@onready var _text: Label = $View/Prompter/Screen/Text
-@onready var _time_left: TimeRing = $View/Prompter/TimeLeft
-@onready var _answers: AnswerCards = $View/Answers
-@onready var _cursor: Control = $View/Cursor
-@onready var _cards: Array[Node] = _answers.get_children()
+@onready var _glass: Panel = $View/Glass
+@onready var _cue: Label = $View/Glass/Cue
+@onready var _feel: SoftPress = $SoftPress
 
 
 func _ready() -> void:
 	super()
 	hide()
+	_rows.append($View/Glass/Row)
+	for i in 2:
+		var row := _rows[0].duplicate() as Control
+		_glass.add_child(row)
+		_rows.append(row)
+	get_window().size_changed.connect(_layout)
 
 
-func open() -> void:
-	_text.text = ""
-	_time_left.hide()
-	_answers.hide()
-	_cursor.hide()
-	show()
-
-
-## The new line slides in from below.
-func show_text(text: String) -> void:
-	_text.text = text
-	_text.size = Vector2(_screen.size.x, 0.0)
-	_text.position.y = _screen.size.y
-	create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).tween_method(_slide, 0.0, 1.0, 0.5)
-
-
-## Waits for the player and returns the number of the answer. There is room for three.
-## Without an answer the host reads the prompter, if that is offered.
-## {"prompter": "...", "seconds": 9, "stress": 0.1, "answers": [{"kind": "joke", "text": "..."}]}
 func choose(choice: Dictionary) -> int:
-	open()
-	show_text(choice["prompter"])
-	var answers: Array = choice["answers"]
-	_kinds.clear()
-	for i in _cards.size():
-		_cards[i].visible = i < answers.size()
-		if i < answers.size():
-			var kind: String = answers[i]["kind"]
-			_kinds.append(kind)
-			_cards[i].get_node("Content/Kind").text = KINDS[kind][0]
-			_cards[i].get_node("Content/Kind").add_theme_color_override("font_color", KINDS[kind][1])
-			_cards[i].get_node("Content/Line").text = answers[i]["text"]
-	_seconds = choice.get("seconds", 10.0)
-	_stress = choice.get("stress", 0.0) if _kinds.has("snap") else 0.0
+	_cue.text = choice["prompter"]
+	_fallback = LATE if choice.has("late") else choice.get("usual", 0)
+	_snap = LATE
+	_stress = choice.get("stress", 0.0)
 	_idle = 0.0
-	_jerk = Vector2.ZERO
-	_plan_jerk()
+	var letters := _cue.text.length()
+	_count = choice["answers"].size()
+	for i in _rows.size():
+		_rows[i].visible = i < _count
+		if i >= _count:
+			continue
+		var answer: Dictionary = choice["answers"][i]
+		var line: Label = _rows[i].get_node("Ink/Line")
+		line.text = answer["text"]
+		letters += line.text.length()
+		if answer["kind"] == "read":
+			_fallback = i
+		elif answer["kind"] == "snap":
+			_snap = i
+	_seconds = choice.get("seconds", clampf(8.0 + (letters - 130) / 35.0, 8.0, 10.0))
 	_time = 0.0
-	_cursor.position = Vector2(_view.size.x / 2.0, START.y)
-	_answers.appear()
-	_cursor.show()
-	_time_left.show()
-	# The cards get their places one frame later.
-	await get_tree().process_frame
-	_move_cursor(Vector2.ZERO)
+	_stick = false
+	_layout()
+	_select(0)
+	_signal_noise(0.0)
+	_glass.modulate.a = 1.0
+	show()
 	_choosing = true
-	return await _chosen
+	var result: int = await _chosen
+	await create_tween().tween_property(_glass, "modulate:a", 0.0, 0.13).finished
+	hide()
+	return result
+
+
+static func panel_width(view_width: float) -> float:
+	return minf(880.0, view_width - 56.0)
+
+
+func _layout() -> void:
+	var width := panel_width($View.size.x)
+	_glass.size = Vector2(width, 46.0 + HEIGHT * _count)
+	_glass.position = Vector2(($View.size.x - width) / 2.0, BASE_HEIGHT - 14.0 - _glass.size.y)
+	_cue.position = Vector2(26, 3)
+	_cue.size = Vector2(width - 52, 33)
+	_text_size = Settings.text_size
+	_fit(_cue, 19, width - 52)
+	for i in _rows.size():
+		_rows[i].position = Vector2(20, 35 + i * HEIGHT)
+		_rows[i].size = Vector2(width - 40, HEIGHT)
+		_fit(_rows[i].get_node("Ink/Line"), 21, width - 92)
+
+
+func _fit(label: Label, base: int, width: float) -> void:
+	var font := label.get_theme_font("font")
+	var letters := roundi(base * _text_size)
+	while letters > 14 and font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x > width:
+		letters -= 1
+	label.add_theme_font_size_override("font_size", letters)
 
 
 func _process(delta: float) -> void:
-	# The time stands still while the mouse is free, for example after Esc.
-	if not _choosing or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if not _choosing:
 		return
+	if Settings.text_size != _text_size:
+		_layout()
+	# The studio camera runs on its own clock. This layer pauses with the tree.
 	_time += delta
-	var gone := _time / _seconds
-	var move := Input.get_vector("move_left", "move_right", "move_forward", "move_back") * KEY_SPEED
-	if move != Vector2.ZERO:
+	_signal_noise(_time / _seconds)
+	if _stress > 0.0 and _snap != LATE:
+		_hesitate(delta)
+	if _time >= _seconds:
+		_finish(_fallback)
+
+
+## Separate from the deadline. Stress biases the virtual pointer only.
+func _hesitate(delta: float) -> void:
+	_idle += delta
+	var pull := 120.0 * smoothstep(0.35, 1.0, _stress) * delta
+	if _idle > lerpf(1.9, 0.45, _stress):
+		pull += 14.0 * _stress
 		_idle = 0.0
-		_move_cursor(move * delta)
-	if _stress > 0.0:
-		_disturb(delta, gone)
-	_text.position.y = lerpf(_resting_place(), -_text.size.y * 0.6, gone)
-	_time_left.left = 1.0 - gone
-	if gone >= 1.0:
-		_choose(_hovered if _hovered != LATE else _kinds.find("read"))
+	var y := move_toward(_pointer, (_snap + 0.5) * HEIGHT, pull)
+	if int(y / HEIGHT) != _hovered:
+		_select(int(y / HEIGHT))
+	_pointer = y
+
+
+func _signal_noise(progress: float) -> void:
+	var amount := Settings.prompter_motion * (0.32 * smoothstep(0.5, 0.8, progress)
+			+ 0.68 * smoothstep(0.75, 1.0, progress))
+	for i in _rows.size():
+		var ink: Panel = _rows[i].get_node("Ink")
+		var phase := _time * 13.0 + i * 2.3
+		ink.position.x = amount * (1.6 * sin(phase) + 0.65 * sin(phase * 2.1))
+		ink.modulate.a = 1.0 - amount * 0.055 * (1.0 + sin(phase * 0.55))
 
 
 func _input(event: InputEvent) -> void:
 	if not _choosing or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 	if event is InputEventMouseMotion:
-		_idle = 0.0
-		_move_cursor(event.screen_relative / scale * Settings.mouse)
-	elif event.is_action_pressed("interact") or (event is InputEventMouseButton
-			and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
-		get_viewport().set_input_as_handled()
-		if _hovered != LATE:
-			_choose(_hovered)
-
-
-## What the stress does to the cursor.
-func _disturb(delta: float, gone: float) -> void:
-	var to_snap: Vector2 = _cards[_kinds.find("snap")].get_global_rect().get_center() - _cursor.position
-	var pull := maxf(0.0, inverse_lerp(PULL_FROM, 1.0, _stress)) * PULL_SPEED
-	if pull > 0.0:
-		# The less time is left, the harder it is to hold back.
-		_move_cursor(to_snap.limit_length(pull * (0.4 + gone) * delta))
-	_idle += delta
-	if _idle < lerpf(1.2, 0.0, _stress):
-		# A hand on the mouse hides the jerks.
-		_jerk = Vector2.ZERO
-		return
-	_next_jerk -= delta
-	if _next_jerk > 0.0:
-		return
-	if _jerk == Vector2.ZERO:
-		_jerk = to_snap.limit_length(lerpf(4.0, 34.0, _stress))
-		_next_jerk = JERK_TIME
-		_move_cursor(_jerk)
+		var y: float = _pointer + event.screen_relative.y * Settings.mouse / scale.y
+		y = clampf(y, 0.0, HEIGHT * _count - 0.01)
+		if int(y / HEIGHT) != _hovered:
+			_select(int(y / HEIGHT))
+		_pointer = y
+	elif event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_Y:
+		if absf(event.axis_value) < 0.3:
+			_stick = false
+		elif not _stick and absf(event.axis_value) > 0.6:
+			_stick = true
+			_select(_hovered + roundi(event.axis_value))
+	elif event.is_action_pressed("ui_up") or event.is_action_pressed("move_forward"):
+		_select(_hovered - 1)
+	elif event.is_action_pressed("ui_down") or event.is_action_pressed("move_back"):
+		_select(_hovered + 1)
+	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or (
+			event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		if event is InputEventJoypadButton:
+			Input.start_joy_vibration(event.device, 0.18, 0.0, 0.06)
+		_finish(_hovered)
 	else:
-		_move_cursor(-_jerk * JERK_RETURN)
-		_jerk = Vector2.ZERO
-		_plan_jerk()
+		return
+	_idle = 0.0
+	get_viewport().set_input_as_handled()
 
 
-func _plan_jerk() -> void:
-	_next_jerk = lerpf(1.7, 0.4, _stress) * randf_range(0.6, 1.4)
+func _select(index: int) -> void:
+	_hovered = clampi(index, 0, _count - 1)
+	_pointer = (_hovered + 0.5) * HEIGHT
+	for i in _rows.size():
+		var ink: Panel = _rows[i].get_node("Ink")
+		ink.add_theme_stylebox_override("panel", focus if i == _hovered else normal)
+		ink.get_node("Line").add_theme_color_override("font_color", DARK if i == _hovered else PAPER)
+		ink.get_node("Mark").visible = i == _hovered
 
 
-func _choose(index: int) -> void:
+func _finish(index: int) -> void:
 	_choosing = false
-	_cursor.hide()
-	_time_left.hide()
-	_answers.leave(index, hide)
+	if index != LATE:
+		_select(index)
+		_feel.tap(_rows[index].get_node("Ink"))
 	_chosen.emit(index)
-
-
-func _move_cursor(by: Vector2) -> void:
-	_cursor.position = (_cursor.position + by).clamp(Vector2.ZERO, _view.size)
-	_hovered = _answers.point_at(_cursor.position)
-
-
-func _slide(progress: float) -> void:
-	if not _choosing:
-		_text.position.y = lerpf(_screen.size.y, _resting_place(), progress)
-
-
-func _resting_place() -> float:
-	return (_screen.size.y - _text.size.y) / 2.0
