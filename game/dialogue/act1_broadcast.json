@@ -153,16 +153,6 @@
 							{ "line": "Со среды сидят на табличке.", "beat": "deadpan", "view": "close" },
 							{ "sound": "Laughter", "caption": "СМЕХ В ЗАЛЕ", "seconds": 1.9, "beat": "smile" }
 						]
-					},
-					{
-						"kind": "snap",
-						"text": "Палыч, кто это написал? Какая работа с голубями?",
-						"beat": "frustrated",
-						"then": [
-							{ "silence": true, "caption": "ТИШИНА В СТУДИИ", "beat": "listen", "seconds": 1.15 },
-							{ "line": "Палыч: Антон, микрофон включён.", "beat": "listen" },
-							{ "line": "Я знаю.", "beat": "deadpan" }
-						]
 					}
 				]
 			},

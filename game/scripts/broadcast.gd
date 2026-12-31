@@ -205,6 +205,9 @@ func _repeat_answer(choice: Dictionary) -> void:
 	# The show was skipped: nobody has answered.
 	var index: int = _answers[_replayed] if _replayed < _answers.size() else choice.get("usual", 0)
 	_replayed += 1
+	# Older recordings of 847 may still point at the retired third reply.
+	if index >= choice["answers"].size():
+		index = choice.get("usual", 0)
 	for line: String in choice.get("aired", []):
 		await on_air.say(line)
 	if index == PrompterUI.LATE:

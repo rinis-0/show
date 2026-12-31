@@ -31,6 +31,13 @@ var _shift: SHIFT
 
 func _ready() -> void:
 	# Leave room for the cassette after show 847, including after a replay.
+	_music.cues = {
+		preload("res://assets/music/show/news.ogg"): preload("res://assets/music/847/news.ogg"),
+		preload("res://assets/music/show/quiz.ogg"): preload("res://assets/music/847/quiz.ogg"),
+		preload("res://assets/music/show/fair.ogg"): preload("res://assets/music/847/fair.ogg"),
+		preload("res://assets/music/show/pigeons.ogg"): preload("res://assets/music/847/pigeons.ogg"),
+	}
+	_on_air.get_node("Sounds/Laughter").set_meta("level", -11.0)
 	_room_sounds.missing = ["Air"]
 	_on_air.missing_sounds = ["Hum"]
 	Passage.remember(scene_file_path)
